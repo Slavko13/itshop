@@ -555,6 +555,17 @@ function itsoft_assets() {
 		);
 	}
 
+	if ( is_singular( 'post' ) || is_category() || is_page_template( 'page-all-posts.php' ) ) {
+		$articles_style_path = get_template_directory() . '/assets/css/articles-paper.css';
+
+		wp_enqueue_style(
+			'itsoft-articles-paper',
+			get_template_directory_uri() . '/assets/css/articles-paper.css',
+			array( 'itsoft-style' ),
+			file_exists( $articles_style_path ) ? (string) filemtime( $articles_style_path ) : $ver
+		);
+	}
+
 	if ( is_category() || is_page_template( 'page-all-posts.php' ) ) {
 		global $wp_query;
 

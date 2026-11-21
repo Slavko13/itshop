@@ -15,6 +15,19 @@
 	};
 
 	document.addEventListener('DOMContentLoaded', () => {
+		const reviewProduct = document.querySelector('[data-review-product]');
+
+		if (reviewProduct) {
+			const ensureMobileProduct = () => {
+				if (window.matchMedia('(max-width: 767px)').matches && !reviewProduct.value && reviewProduct.options.length > 1) {
+					reviewProduct.selectedIndex = 1;
+				}
+			};
+
+			ensureMobileProduct();
+			window.addEventListener('resize', ensureMobileProduct, { passive: true });
+		}
+
 		document.querySelectorAll('[data-all-reviews]').forEach((container) => {
 			const list = container.querySelector('[data-reviews-list]');
 			const button = container.querySelector('[data-reviews-more]');
