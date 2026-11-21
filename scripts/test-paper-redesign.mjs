@@ -173,6 +173,46 @@ try {
 	await evaluate(`document.querySelector('.header-help__toggle')?.click()`);
 	const helpOpen = await evaluate(`document.querySelector('.header-help')?.classList.contains('is-open') && document.querySelector('.header-help__toggle')?.getAttribute('aria-expanded') === 'true'`);
 	assert('help menu opens with accessible state', helpOpen);
+	await capture('home-1440-help-menu.png');
+	await evaluate(`document.querySelector('.header-help__toggle')?.click()`);
+	await evaluate(`document.querySelector('.catalog-btn')?.click()`);
+	await delay(100);
+	const catalogMenu = await evaluate(`(() => {
+		const menu = document.querySelector('.catalog__nav');
+		const rect = menu?.getBoundingClientRect();
+		return {
+			open: menu?.classList.contains('active'),
+			inside: rect && rect.left >= 0 && rect.right <= innerWidth,
+			parents: document.querySelectorAll('.catalog-nav__parent-item').length,
+			expanded: document.querySelectorAll('.catalog-nav__toggle-btn[aria-expanded="true"]').length,
+		};
+	})()`);
+	assert('desktop catalogue menu opens inside the viewport', catalogMenu.open && catalogMenu.inside && catalogMenu.parents >= 6, JSON.stringify(catalogMenu));
+	await capture('home-1440-catalog-menu.png');
+	await evaluate(`document.querySelector('.catalog-nav__toggle-btn')?.click()`);
+	await delay(100);
+	const catalogueBranch = await evaluate(`Boolean(document.querySelector('.catalog-nav__toggle-btn[aria-expanded="true"]'))`);
+	assert('desktop catalogue branch expands without navigation', catalogueBranch);
+	await capture('home-1440-catalog-office.png');
+	await evaluate(`document.querySelector('[data-catalog-close]')?.click()`);
+
+	await evaluate(`document.querySelector('.header-main__search .search__mobile-button')?.click()`);
+	await delay(100);
+	await evaluate(`(() => {
+		const input = document.querySelector('.header-main__search input[name="s"]');
+		if (!input) return;
+		input.value = 'Windows';
+		input.focus();
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+	})()`);
+	await delay(350);
+	const desktopSuggestions = await evaluate(`(() => ({
+		open: document.querySelector('.search-suggestions')?.classList.contains('search-suggestions--open'),
+		products: document.querySelectorAll('.search-suggestions__product').length,
+		expanded: document.querySelector('.header-main__search input[name="s"]')?.getAttribute('aria-expanded'),
+	}))()`);
+	assert('desktop product search opens accessible suggestions', desktopSuggestions.open && desktopSuggestions.products >= 1 && desktopSuggestions.expanded === 'true', JSON.stringify(desktopSuggestions));
+	await capture('home-1440-search-suggestions.png');
 
 	await navigate(390, 844);
 	const mobile = await evaluate(`(() => {
@@ -219,6 +259,39 @@ try {
 	})()`);
 	assert('mobile search opens inside the viewport', mobileSearch.active && mobileSearch.left >= 20 && mobileSearch.right >= 20 && mobileSearch.overflow <= 1, JSON.stringify(mobileSearch));
 	await capture('home-390-search.png');
+	await evaluate(`(() => {
+		const input = document.querySelector('.header-main__search input[name="s"]');
+		if (!input) return;
+		input.value = 'Windows';
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+	})()`);
+	await delay(350);
+	const mobileSuggestions = await evaluate(`(() => ({
+		open: document.querySelector('.search-suggestions')?.classList.contains('search-suggestions--open'),
+		products: document.querySelectorAll('.search-suggestions__product').length,
+		overflow: document.documentElement.scrollWidth - innerWidth,
+	}))()`);
+	assert('mobile search suggestions stay inside the viewport', mobileSuggestions.open && mobileSuggestions.products >= 1 && mobileSuggestions.overflow <= 1, JSON.stringify(mobileSuggestions));
+	await capture('home-390-search-suggestions.png');
+	await evaluate(`document.querySelector('.search__mobile-close')?.click()`);
+	await evaluate(`document.querySelector('.mobile-nav__burger')?.click()`);
+	await delay(100);
+	const mobileMenu = await evaluate(`(() => ({
+		open: document.querySelector('.catalog__nav')?.classList.contains('active'),
+		parents: document.querySelectorAll('.catalog-nav__parent-item').length,
+		overflow: document.documentElement.scrollWidth - innerWidth,
+	}))()`);
+	assert('mobile catalogue drawer opens without horizontal overflow', mobileMenu.open && mobileMenu.parents >= 6 && mobileMenu.overflow <= 1, JSON.stringify(mobileMenu));
+	await capture('home-390-catalog-menu.png');
+	await evaluate(`document.querySelector('.catalog-nav__toggle-btn')?.click()`);
+	await delay(100);
+	const mobileBranch = await evaluate(`(() => ({
+		open: Boolean(document.querySelector('.catalog-nav__parent-item.open .catalog-nav__children-panel')),
+		back: Boolean(document.querySelector('.catalog-nav__parent-item.open .catalog-nav__mobile-back')),
+		overflow: document.documentElement.scrollWidth - innerWidth,
+	}))()`);
+	assert('mobile catalogue branch opens in place with a back action', mobileBranch.open && mobileBranch.back && mobileBranch.overflow <= 1, JSON.stringify(mobileBranch));
+	await capture('home-390-catalog-office.png');
 
 	await navigate(1440, 1000, '/product-category/microsoft-office/');
 	const desktopCatalog = await evaluate(`(() => {

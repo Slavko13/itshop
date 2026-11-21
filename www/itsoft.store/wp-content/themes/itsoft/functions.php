@@ -520,6 +520,14 @@ function itsoft_assets() {
 		if ( is_singular( 'distribution' ) ) {
 			wp_enqueue_style( 'fanccybox-css', get_template_directory_uri() . '/assets/css/fancybox.css', array(), '6.1' );
 			wp_enqueue_script( 'fanccybox-js', get_template_directory_uri() . '/assets/js/fancybox.umd.js', array(), '6.1', true );
+			$single_distribution_script_path = get_template_directory() . '/assets/js/single-distribution.js';
+			wp_enqueue_script(
+				'itsoft-single-distribution',
+				get_template_directory_uri() . '/assets/js/single-distribution.js',
+				array(),
+				file_exists( $single_distribution_script_path ) ? (string) filemtime( $single_distribution_script_path ) : $ver,
+				true
+			);
 		}
 	}
 

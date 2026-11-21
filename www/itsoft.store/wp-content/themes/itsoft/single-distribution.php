@@ -21,33 +21,78 @@ $primary_image   = has_post_thumbnail() ? get_the_post_thumbnail_url( $distribut
 if ( ! $primary_image && is_array( $gallery ) && ! empty( $gallery[0]['sizes']['large'] ) ) {
 	$primary_image = $gallery[0]['sizes']['large'];
 }
+$active_files  = array_values( array_filter( $files, static function ( $file ) { return 'active' === $file['status']; } ) );
+$display_title = trim( (string) preg_replace( array( '/^Образ\s+/ui', '/\s+скачать$/ui' ), '', get_the_title() ) );
+$letter_source = trim( (string) preg_replace( '/^Microsoft\s+/ui', '', $display_title ) );
+$product_mark  = function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $letter_source, 0, 1 ) ) : strtoupper( substr( $letter_source, 0, 1 ) );
+$picker_files  = array();
+$languages     = array();
+$architectures = array();
+foreach ( $active_files as $file ) {
+	$language     = trim( (string) $file['language'] );
+	$architecture = trim( (string) $file['architecture'] );
+	if ( $language ) {
+		$languages[ strtolower( $language ) ] = $language;
+	}
+	if ( $architecture ) {
+		$architectures[ strtolower( $architecture ) ] = $architecture;
+	}
+	$picker_files[] = array(
+		'label'        => $file['label'] ?: __( 'Установочный файл', 'itsoft' ),
+		'language'     => strtolower( $language ),
+		'architecture' => strtolower( $architecture ),
+		'format'       => strtoupper( (string) $file['file_format'] ),
+		'source'       => (string) $file['source_name'],
+		'url'          => 'temporary' === $file['link_mode'] ? '' : itsoft_dist_get_public_url( $file ),
+		'protected'    => 'temporary' === $file['link_mode'],
+	);
+}
 ?>
 <main class="distribution-single distribution-surface">
 	<div class="grid-container distribution-single__shell">
 		<nav class="breadcrumbs distribution-breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
 			<?php kama_breadcrumbs( ' ' ); ?>
 		</nav>
+		<h1 class="distribution-single-mobile-title"><?php esc_html_e( 'Дистрибутив', 'itsoft' ); ?></h1>
 
-		<header class="distribution-single-hero">
+		<header class="distribution-single-hero distribution-single-hero--paper">
+			<span class="distribution-single-hero__mark" aria-hidden="true"><?php echo esc_html( $product_mark ?: '↓' ); ?></span>
 			<div class="distribution-single-hero__content">
-				<h1><?php the_title(); ?></h1>
-				<p><?php esc_html_e( 'Проверьте язык и архитектуру, скачайте нужный файл и выполните шаги установки ниже.', 'itsoft' ); ?></p>
+				<h1><?php echo esc_html( $display_title ); ?></h1>
+				<p><?php esc_html_e( 'Образ для Windows', 'itsoft' ); ?> <span aria-hidden="true">·</span> <?php printf( esc_html__( 'Обновлено %s', 'itsoft' ), esc_html( get_the_modified_date( 'd.m.Y' ) ) ); ?></p>
 				<div class="distribution-single-hero__meta">
 					<span><?php esc_html_e( 'Обновлено', 'itsoft' ); ?>: <strong><?php echo esc_html( get_the_modified_date( 'd.m.Y' ) ); ?></strong></span>
 					<span><?php esc_html_e( 'Вариантов', 'itsoft' ); ?>: <strong><?php echo esc_html( (string) count( array_filter( $files, static function ( $file ) { return 'active' === $file['status']; } ) ) ); ?></strong></span>
 					<?php if ( ! empty( $summary['sources'] ) ) : ?><span><?php esc_html_e( 'Источник', 'itsoft' ); ?>: <strong><?php echo esc_html( implode( ', ', $summary['sources'] ) ); ?></strong></span><?php endif; ?>
 				</div>
 			</div>
-			<?php if ( $primary_image ) : ?>
-				<div class="distribution-single-hero__visual"><img src="<?php echo esc_url( $primary_image ); ?>" alt="" loading="eager"></div>
-			<?php else : ?>
-				<div class="distribution-single-hero__visual distribution-single-hero__visual--placeholder" aria-hidden="true">↓</div>
-			<?php endif; ?>
 		</header>
+
+		<?php if ( $picker_files ) : ?>
+			<section class="distribution-paper-picker" data-distribution-picker data-files="<?php echo esc_attr( wp_json_encode( $picker_files ) ); ?>">
+				<div class="distribution-paper-picker__options">
+					<h2><?php esc_html_e( 'Параметры установки', 'itsoft' ); ?></h2>
+					<?php if ( $languages ) : ?><div class="distribution-paper-picker__row"><strong><?php esc_html_e( 'Язык программы', 'itsoft' ); ?></strong><div data-picker-group="language">
+						<?php foreach ( $languages as $value => $label ) : ?><button type="button" data-picker-value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $label ); ?></button><?php endforeach; ?>
+					</div></div><?php endif; ?>
+					<?php if ( $architectures ) : ?><div class="distribution-paper-picker__row"><strong><?php esc_html_e( 'Разрядность', 'itsoft' ); ?></strong><div data-picker-group="architecture">
+						<?php foreach ( $architectures as $value => $label ) : ?><button type="button" data-picker-value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( strtoupper( $label ) ); ?></button><?php endforeach; ?>
+					</div></div><?php endif; ?>
+					<p class="distribution-paper-picker__hint">ⓘ <?php esc_html_e( 'Если программа уже установлена, выберите ту же разрядность.', 'itsoft' ); ?></p>
+				</div>
+				<aside class="distribution-paper-picker__selected">
+					<h2><?php esc_html_e( 'Выбранный файл', 'itsoft' ); ?></h2>
+					<strong data-picker-summary></strong>
+					<p><span><?php esc_html_e( 'Источник', 'itsoft' ); ?></span><b data-picker-source></b></p>
+					<a href="#" data-picker-download rel="nofollow"><?php esc_html_e( 'Скачать образ', 'itsoft' ); ?> <span data-picker-format></span> ↓</a>
+					<span class="distribution-paper-picker__protected" data-picker-protected hidden><?php esc_html_e( 'Ссылка выдаётся администратором на 24 часа.', 'itsoft' ); ?></span>
+				</aside>
+			</section>
+		<?php endif; ?>
 
 		<div class="distribution-single__layout">
 			<div class="distribution-single__main">
-				<section class="distribution-download-panel" aria-labelledby="distribution-files-title">
+				<section class="distribution-download-panel distribution-download-panel--fallback" aria-labelledby="distribution-files-title" <?php echo $picker_files ? 'hidden' : ''; ?>>
 					<div class="distribution-download-panel__head">
 						<div><span><?php esc_html_e( 'Шаг 1', 'itsoft' ); ?></span><h2 id="distribution-files-title"><?php esc_html_e( 'Выберите файл', 'itsoft' ); ?></h2></div>
 						<p><?php esc_html_e( 'Постоянные ссылки проходят через безопасный внутренний маршрут; защищённые выдаются администратором на 24 часа.', 'itsoft' ); ?></p>

@@ -170,7 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			const closeSearch = () => {
 				headerSearch.classList.remove('active');
 				openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
-				headerSearch.querySelector('.search__input')?.blur();
+				const input = headerSearch.querySelector('.search__input');
+				input?.blur();
+				input?.setAttribute('aria-expanded', 'false');
+				headerSearch.querySelectorAll('.search-suggestions--open').forEach((list) => list.classList.remove('search-suggestions--open'));
 			};
 
             if (closeBtn) {
@@ -257,7 +260,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const containerRect = container.getBoundingClientRect();
         const btnRect = catalogBtn.getBoundingClientRect();
-        const menuWidth = Math.min(800, containerRect.width);
+		const expandedWidth = popNav.classList.contains('has-open-branch') ? 800 : 272;
+        const menuWidth = Math.min(expandedWidth, containerRect.width);
         const desiredLeft = btnRect.left - containerRect.left;
         const maxLeft = Math.max(0, containerRect.width - menuWidth);
         const menuLeft = Math.min(Math.max(0, desiredLeft), maxLeft);
@@ -277,6 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				button.setAttribute('aria-label', 'Открыть каталог');
 			});
 			document.body.classList.remove('no-scroll');
+			document.body.classList.remove('catalog-menu-open');
 			document.body.style.overflowY = '';
 		};
 
@@ -284,6 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isOpen = popNav.classList.toggle('active');
             this.classList.toggle('active', isOpen);
             this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+			document.body.classList.toggle('catalog-menu-open', isOpen);
 
             if (isOpen) positionCatalogMenu();
         });
@@ -310,6 +316,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', () => {
             if (popNav.classList.contains('active')) positionCatalogMenu();
         });
+
+		document.addEventListener('itsoft:catalog-layout-change', () => {
+			if (popNav.classList.contains('active')) positionCatalogMenu();
+		});
     }
 
 });

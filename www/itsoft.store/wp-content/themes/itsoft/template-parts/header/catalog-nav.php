@@ -84,7 +84,15 @@
         <?php get_template_part( 'template-parts/header/lang-switcher' ); ?>
     </div>
 
+	<nav class="catalog-nav__mobile-utility" aria-label="<?php esc_attr_e( 'Быстрые ссылки', 'itsoft' ); ?>">
+		<a href="<?php echo esc_url( home_url( '/how-to-buy/' ) ); ?>"><?php esc_html_e( 'Как купить', 'itsoft' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/download/' ) ); ?>"><?php esc_html_e( 'Скачать программы', 'itsoft' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/reviews/' ) ); ?>"><?php esc_html_e( 'Отзывы', 'itsoft' ); ?></a>
+		<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Помощь', 'itsoft' ); ?></a>
+	</nav>
+
     <div class="catalog-nav__layout">
+		<div class="catalog-nav__mobile-title"><h2><?php esc_html_e( 'Каталог программ', 'itsoft' ); ?></h2></div>
         <?php if ( ! empty( $category_nodes ) ) : ?>
             <ul class="catalog-nav__parents">
                 <?php foreach ( $category_nodes as $category_node ) :
@@ -113,9 +121,11 @@
 
                         <?php if ($has_children) : ?>
                             <div class="catalog-nav__children-panel">
+								<button class="catalog-nav__mobile-back" type="button">← <?php esc_html_e( 'Каталог программ', 'itsoft' ); ?></button>
                                 <div class="catalog-nav__children-title">
                                     <?php echo esc_html($category->name); ?>
                                 </div>
+								<p class="catalog-nav__children-copy"><?php esc_html_e( 'Выберите версию или посмотрите все продукты.', 'itsoft' ); ?></p>
                                 <ul class="catalog-nav__children-list">
                                     <?php foreach ( $children as $child_node ) :
                                         $child      = $child_node['term'];
@@ -130,6 +140,7 @@
                                             </a>
                                         </li>
                                     <?php endforeach; ?>
+									<li class="catalog-nav__child-item catalog-nav__child-item--all"><a href="<?php echo esc_url( get_term_link( $category ) ); ?>" class="catalog-nav__child-link"><?php printf( esc_html__( 'Все продукты %s', 'itsoft' ), esc_html( $category->name ) ); ?> ↗</a></li>
                                 </ul>
                             </div>
                         <?php endif; ?>
@@ -608,6 +619,317 @@
                 padding-bottom: 46px;
             }
         }
+
+		.catalog-nav__mobile-utility,
+		.catalog-nav__mobile-title,
+		.catalog-nav__mobile-back,
+		.catalog-nav__children-copy {
+			display: none;
+		}
+
+		@media (min-width: 1025px) {
+			body.catalog-menu-open::before {
+				content: '';
+				position: fixed;
+				z-index: 998;
+				inset: 80px 0 0;
+				background: rgba(32, 25, 54, .18);
+				backdrop-filter: blur(1px);
+			}
+
+			.catalog__nav.active {
+				top: 66px;
+				border-radius: 18px;
+				box-shadow: 0 20px 50px rgba(38, 29, 65, .16);
+			}
+
+			.catalog-nav__layout {
+				min-height: 388px;
+				border-radius: 18px;
+			}
+
+			.catalog-nav__parents {
+				width: 272px;
+				flex: 0 0 272px;
+				padding: 46px 16px 18px;
+				border-right: 0;
+				border-radius: 18px;
+			}
+
+			.catalog-nav__parents::before {
+				content: 'КАТАЛОГ ПРОГРАММ';
+				position: absolute;
+				top: 25px;
+				left: 32px;
+				color: #9a94a3;
+				font-size: 10px;
+				font-weight: 600;
+				letter-spacing: .16em;
+			}
+
+			.catalog-nav__parent-row {
+				min-height: 48px;
+				padding: 0 4px;
+				border-radius: 8px;
+			}
+
+			.catalog-nav__parent-link {
+				padding: 13px 12px;
+				font-size: 14px;
+			}
+
+			.catalog-nav__toggle-btn {
+				width: 32px;
+				min-width: 32px;
+				min-height: 40px;
+				justify-content: center;
+				padding: 0;
+			}
+
+			.catalog-nav__parent-item.is-default .catalog-nav__parent-row,
+			.catalog-nav__parent-item.open .catalog-nav__parent-row {
+				background: #f2edfd;
+			}
+
+			.catalog-nav__parent-item.is-default .catalog-nav__parent-link,
+			.catalog-nav__parent-item.open .catalog-nav__parent-link {
+				color: #7045e8;
+			}
+
+			.catalog-nav__children-panel {
+				left: 272px;
+				width: calc(100% - 272px);
+				padding: 30px 32px;
+				border-left: 1px solid #f0edf3;
+				border-radius: 0 18px 18px 0;
+			}
+
+			.catalog-nav__children-title {
+				margin-bottom: 8px;
+				font-size: 24px;
+			}
+
+			.catalog-nav__children-copy {
+				display: block;
+				margin: 0 0 28px;
+				color: #8a8391;
+				font-size: 13px;
+			}
+
+			.catalog-nav__children-list {
+				gap: 0 34px;
+			}
+
+			.catalog-nav__child-item {
+				padding: 12px 0;
+			}
+
+			.catalog-nav__child-item--all {
+				grid-column: 1 / -1;
+				margin-top: 12px;
+				padding-top: 18px;
+				border-top: 1px solid #eeeaf3;
+			}
+
+			.catalog-nav__child-item--all .catalog-nav__child-link {
+				color: #7045e8;
+			}
+
+			.catalog__nav:not(.has-open-branch) .catalog-nav__close {
+				display: none;
+			}
+		}
+
+		@media (max-width: 1024px) {
+			body.catalog-menu-open {
+				overflow: hidden;
+			}
+
+			.catalog__nav.active {
+				top: 64px;
+				height: calc(100dvh - 64px);
+				padding: 22px 20px 32px;
+				overflow-y: auto;
+				background: #faf9fd;
+			}
+
+			.admin-bar .catalog__nav.active {
+				top: 96px;
+				height: calc(100dvh - 96px);
+				padding-top: 22px;
+				padding-bottom: 32px;
+			}
+
+			.catalog-nav__mobile-header,
+			.catalog-nav__mobile-language,
+			.catalog-nav__footer {
+				display: none;
+			}
+
+			.catalog-nav__mobile-utility {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 22px 14px;
+				margin-bottom: 28px;
+			}
+
+			.catalog-nav__mobile-utility a {
+				color: #7045e8;
+				font-size: 14px;
+				font-weight: 500;
+			}
+
+			.catalog-nav__layout {
+				display: block;
+				min-height: 0;
+				height: auto;
+				overflow: visible;
+				border-radius: 18px;
+				background: #fff;
+			}
+
+			.catalog-nav__mobile-title {
+				display: block;
+				padding: 20px 54px 8px 14px;
+			}
+
+			.catalog-nav__mobile-title h2 {
+				margin: 0;
+				font-size: 22px;
+				line-height: 28px;
+			}
+
+			.catalog-nav__close {
+				display: grid;
+				top: 8px;
+				right: 8px;
+				border: 0;
+				background: transparent;
+				box-shadow: none;
+			}
+
+			.catalog-nav__parents {
+				width: 100%;
+				padding: 0 14px 14px;
+				border-radius: 0 0 18px 18px;
+			}
+
+			.catalog-nav__parent-item {
+				border-bottom: 1px solid #eeeaf3;
+			}
+
+			.catalog-nav__parent-item:last-child {
+				border-bottom: 0;
+			}
+
+			.catalog-nav__parent-row {
+				min-height: 56px;
+				padding: 0;
+			}
+
+			.catalog-nav__parent-link {
+				padding: 16px 10px;
+				font-size: 15px;
+			}
+
+			.catalog-nav__toggle-btn {
+				width: 42px;
+				min-height: 52px;
+				justify-content: center;
+				padding: 0;
+				transform: none;
+			}
+
+			.catalog-nav__toggle-btn svg,
+			.catalog-nav__parent-item.open .catalog-nav__toggle-btn svg {
+				transform: none;
+			}
+
+			.catalog-nav__parent-item.is-default .catalog-nav__parent-row {
+				border-radius: 8px;
+				background: #f2edfd;
+			}
+
+			.catalog-nav__parent-item.is-default .catalog-nav__parent-link {
+				color: #7045e8;
+			}
+
+			.catalog-nav__parents:has(.catalog-nav__parent-item.open) > .catalog-nav__parent-item:not(.open),
+			.catalog-nav__parents:has(.catalog-nav__parent-item.open) > .catalog-nav__parent-item.open > .catalog-nav__parent-row,
+			.catalog__nav.has-open-branch .catalog-nav__mobile-title {
+				display: none;
+			}
+
+			.catalog-nav__children-panel,
+			.catalog-nav__parent-item.open .catalog-nav__children-panel {
+				position: static;
+				display: none;
+				width: 100%;
+				padding: 18px 0 0;
+				background: #fff;
+			}
+
+			.catalog-nav__parent-item.open .catalog-nav__children-panel {
+				display: block;
+			}
+
+			.catalog-nav__mobile-back {
+				display: inline-flex;
+				min-height: 24px;
+				margin: 0 0 14px;
+				padding: 0;
+				border: 0;
+				background: transparent;
+				color: #7045e8;
+				font: inherit;
+				font-size: 14px;
+				font-weight: 500;
+				cursor: pointer;
+			}
+
+			.catalog-nav__children-title {
+				display: block;
+				margin-bottom: 12px;
+				font-size: 22px;
+				line-height: 28px;
+			}
+
+			.catalog-nav__children-copy {
+				display: block;
+				margin: 0 0 10px;
+				color: #716a80;
+				font-size: 14px;
+				line-height: 21px;
+			}
+
+			.catalog-nav__children-list {
+				display: block;
+				padding: 0;
+			}
+
+			.catalog-nav__child-item {
+				border-bottom: 1px solid #eeeaf3;
+			}
+
+			.catalog-nav__child-link {
+				display: flex;
+				min-height: 56px;
+				padding: 0 10px !important;
+				align-items: center;
+				justify-content: space-between;
+				font-size: 15px;
+			}
+
+			.catalog-nav__child-link::after {
+				content: '›';
+				color: #7045e8;
+				font-size: 22px;
+			}
+
+			.catalog-nav__child-item--all .catalog-nav__child-link {
+				color: #292331;
+			}
+		}
     </style>
 
     <script>
@@ -616,11 +938,13 @@
             const toggleBtns = document.querySelectorAll('.catalog-nav__toggle-btn');
 
 			const firstParent = nav ? nav.querySelector('.catalog-nav__parent-item.has-children') : null;
-			if (firstParent && !nav.querySelector('.catalog-nav__parent-item.open')) {
-				firstParent.classList.add('open');
-				const firstToggle = firstParent.querySelector('.catalog-nav__toggle-btn');
-				if (firstToggle) firstToggle.setAttribute('aria-expanded', 'true');
-			}
+			if (firstParent) firstParent.classList.add('is-default');
+
+			const syncLayout = () => {
+				const hasOpenBranch = Boolean(nav?.querySelector('.catalog-nav__parent-item.open'));
+				nav?.classList.toggle('has-open-branch', hasOpenBranch);
+				document.dispatchEvent(new CustomEvent('itsoft:catalog-layout-change'));
+			};
 
             // Accordion Toggles
             toggleBtns.forEach(btn => {
@@ -641,9 +965,21 @@
                         });
 
                     const isOpen = parentItem.classList.toggle('open');
+					parentItem.classList.remove('is-default');
                     this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+					syncLayout();
                 });
             });
+
+			nav?.querySelectorAll('.catalog-nav__mobile-back').forEach((button) => {
+				button.addEventListener('click', () => {
+					const parentItem = button.closest('.catalog-nav__parent-item');
+					parentItem?.classList.remove('open');
+					parentItem?.querySelector('.catalog-nav__toggle-btn')?.setAttribute('aria-expanded', 'false');
+					if (firstParent) firstParent.classList.add('is-default');
+					syncLayout();
+				});
+			});
             
             // Toggle Body Scroll Observer
             // Watch for class changes on nav to set overflow

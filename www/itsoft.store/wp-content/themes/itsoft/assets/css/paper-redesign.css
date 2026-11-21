@@ -2778,6 +2778,28 @@ body {
 	place-items: center;
 }
 
+@media (min-width: 1025px) {
+	body:has(.header-main__search.active)::before {
+		content: '';
+		position: fixed;
+		z-index: 1000;
+		inset: 80px 0 0;
+		background: rgba(32, 25, 54, .18);
+		backdrop-filter: blur(1px);
+	}
+
+	.header-main__search.active {
+		left: 50%;
+		right: auto;
+		width: min(760px, calc(100% - 40px));
+		transform: translateX(-50%);
+	}
+
+	.header-main__search .search-suggestions__product:nth-of-type(n + 4) {
+		display: none;
+	}
+}
+
 .header-main__user {
 	margin-left: 25px;
 }
@@ -3526,6 +3548,10 @@ body {
 	.header-main__search.active {
 		inset: 8px 20px;
 		height: 56px;
+	}
+
+	.header-main__search .search-suggestions__product ~ .search-suggestions__product {
+		display: none;
 	}
 
 	.home-hero__grid.grid-container {
