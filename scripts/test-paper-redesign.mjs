@@ -343,8 +343,14 @@ try {
 	await capture('account-guest-390.png');
 
 	const supportingPages = [
+		['articles', '/articles/'],
 		['faq', '/faq/?faq_style_test=1'],
 		['reviews', '/reviews/'],
+		['how-to-buy', '/how-to-buy/'],
+		['returns', '/obmen-i-vozvrat/'],
+		['terms', '/terms/'],
+		['privacy', '/privacy/'],
+		['offer', '/offer/'],
 		['downloads', '/download/'],
 		['distribution', '/distribution/microsoft-visio-2021-professional/'],
 		['article', '/stati/kak-aktivirovat-windows-10-11-po-czifrovomu-klyuchu/'],

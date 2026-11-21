@@ -566,6 +566,17 @@ function itsoft_assets() {
 		);
 	}
 
+	if ( is_page( array( 'terms', 'privacy', 'offer', 'obmen-i-vozvrat', 'how-to-buy' ) ) ) {
+		$information_style_path = get_template_directory() . '/assets/css/page-information.css';
+
+		wp_enqueue_style(
+			'itsoft-page-information',
+			get_template_directory_uri() . '/assets/css/page-information.css',
+			array( 'itsoft-style' ),
+			file_exists( $information_style_path ) ? (string) filemtime( $information_style_path ) : $ver
+		);
+	}
+
 	if ( is_category() || is_page_template( 'page-all-posts.php' ) ) {
 		global $wp_query;
 
