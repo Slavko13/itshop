@@ -162,7 +162,7 @@ async function openProduct(path, width, height, name) {
 	}
 	if (result.upsells.count) {
 		const buttonsAreStable = result.upsells.buttonHeights.every((height) => height === 46)
-			&& result.upsells.buttonColors.every((color) => color === 'rgb(108, 76, 255)')
+			&& result.upsells.buttonColors.every((color) => color === 'rgb(112, 69, 232)')
 			&& result.upsells.buttonTransforms.every((transform) => transform === 'none');
 		if (!buttonsAreStable) {
 			throw new Error(`${name} upsell button styles failed: ${JSON.stringify(result.upsells)}`);

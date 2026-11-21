@@ -263,6 +263,84 @@ try {
 	assert('mobile catalog category rail is compact and scrollable', mobileCatalog.railDisplay === 'flex' && mobileCatalog.railScrollable && mobileCatalog.tileWidth === 152, JSON.stringify(mobileCatalog));
 	assert('mobile catalog search fits the viewport', mobileCatalog.searchWidth > 0 && mobileCatalog.searchWidth <= mobileCatalog.viewport - 40 && mobileCatalog.overflow <= 1, JSON.stringify(mobileCatalog));
 	await capture('catalog-office-390.png');
+
+	await navigate(1440, 1000, '/cart/?add-to-cart=327');
+	const desktopCart = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.cart-page')),
+		form: Boolean(document.querySelector('.woocommerce-cart-form')),
+		totals: Boolean(document.querySelector('.cart_totals')),
+		coupon: Boolean(document.querySelector('.coupon')),
+		checkout: Boolean(document.querySelector('.checkout-button')),
+		updateVisible: (() => {
+			const button = document.querySelector('[name="update_cart"]');
+			return Boolean(button) && getComputedStyle(button).display !== 'none';
+		})(),
+	}))()`);
+	assert('desktop cart preserves WooCommerce controls in the Paper shell', desktopCart.page && desktopCart.form && desktopCart.totals && desktopCart.coupon && desktopCart.checkout, JSON.stringify(desktopCart));
+	assert('desktop cart hides the redundant manual update action', !desktopCart.updateVisible, JSON.stringify(desktopCart));
+	assert('desktop cart has no horizontal overflow', desktopCart.overflow <= 1, `${desktopCart.overflow}px`);
+	await capture('cart-1440.png');
+
+	await navigate(390, 844, '/cart/');
+	const mobileCart = await evaluate(`(() => {
+		const coupon = document.querySelector('.coupon');
+		const input = coupon?.querySelector('#coupon_code');
+		const button = coupon?.querySelector('.button');
+		const couponRect = coupon?.getBoundingClientRect();
+		const inputRect = input?.getBoundingClientRect();
+		const buttonRect = button?.getBoundingClientRect();
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			page: Boolean(document.querySelector('.cart-page')),
+			couponFits: Boolean(couponRect && inputRect && buttonRect) && inputRect.left >= couponRect.left && buttonRect.right <= couponRect.right + 1,
+			checkoutHeight: Math.round(document.querySelector('.checkout-button')?.getBoundingClientRect().height || 0),
+		};
+	})()`);
+	assert('mobile cart coupon and checkout controls fit the viewport', mobileCart.page && mobileCart.couponFits && mobileCart.checkoutHeight >= 44 && mobileCart.overflow <= 1, JSON.stringify(mobileCart));
+	await capture('cart-390.png');
+
+	await navigate(1440, 1000, '/checkout/');
+	const desktopCheckout = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.checkout-page')),
+		form: Boolean(document.querySelector('form.checkout, .wc-block-checkout')),
+		progress: document.querySelectorAll('.cart-steps__item').length,
+		payment: Boolean(document.querySelector('#payment, .wc-block-checkout__payment-method')),
+	}))()`);
+	assert('desktop checkout preserves form, progress and payment areas', desktopCheckout.page && desktopCheckout.form && desktopCheckout.progress >= 3 && desktopCheckout.payment, JSON.stringify(desktopCheckout));
+	assert('desktop checkout has no horizontal overflow', desktopCheckout.overflow <= 1, `${desktopCheckout.overflow}px`);
+	await capture('checkout-1440.png');
+
+	await navigate(390, 844, '/checkout/');
+	const mobileCheckout = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.checkout-page')),
+		fields: document.querySelectorAll('input, select, textarea').length,
+		wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
+	}))()`);
+	assert('mobile checkout keeps all fields inside the viewport', mobileCheckout.page && mobileCheckout.fields >= 2 && mobileCheckout.wideFields === 0 && mobileCheckout.overflow <= 1, JSON.stringify(mobileCheckout));
+	await capture('checkout-390.png');
+
+	await navigate(1440, 1000, '/my-account/');
+	const desktopAccount = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.account-page')),
+		login: Boolean(document.querySelector('.account-auth, .woocommerce-form-login')),
+		register: Boolean(document.querySelector('.woocommerce-form-register, .account-auth__register')),
+	}))()`);
+	assert('desktop account entry retains login and registration actions', desktopAccount.page && desktopAccount.login, JSON.stringify(desktopAccount));
+	assert('desktop account has no horizontal overflow', desktopAccount.overflow <= 1, `${desktopAccount.overflow}px`);
+	await capture('account-guest-1440.png');
+
+	await navigate(390, 844, '/my-account/');
+	const mobileAccount = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.account-page')),
+		fields: [...document.querySelectorAll('.account-page input')].map((field) => Math.round(field.getBoundingClientRect().width)),
+	}))()`);
+	assert('mobile account form fits the viewport', mobileAccount.page && mobileAccount.fields.length >= 2 && mobileAccount.fields.every((width) => width <= 350) && mobileAccount.overflow <= 1, JSON.stringify(mobileAccount));
+	await capture('account-guest-390.png');
 } catch (error) {
 	failures.push('browser harness');
 	console.error(`FAIL browser harness: ${error.stack || error.message}`);

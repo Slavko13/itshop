@@ -44,9 +44,9 @@ Pre-existing local notices (not caused by this redesign):
 | Articles | `template-parts/useful-articles.php` | Planned |
 | Shared footer | `footer.php` | In progress |
 | Catalog/category/search | WooCommerce archive templates | Implemented locally |
-| Product page | WooCommerce single-product templates | Planned |
-| Cart / checkout | WooCommerce page templates | Planned |
-| Account | WooCommerce account templates and `account.css` | Planned |
+| Product page | WooCommerce single-product templates | Verified against Paper locally |
+| Cart / checkout | WooCommerce page templates | Verified against Paper locally |
+| Account | WooCommerce account templates and `account.css` | Guest entry verified locally |
 | Information pages, articles, 404 | Page/post/search templates | Planned |
 
 ## First observed design gaps
@@ -104,3 +104,15 @@ The legacy storefront suite still reports visual-contract failures for the super
 - Preserved WooCommerce ordering, category-scoped search, AJAX pagination, product variations and add-to-cart behavior.
 - Extended `scripts/test-paper-redesign.mjs` with desktop/mobile catalogue checks and screenshots.
 - All 27 Paper checks pass, including category navigation, four-column desktop products, one-column mobile products, search/sort presence and zero horizontal overflow.
+
+### 2026-11-21 — commerce and account verification slice
+
+- Compared the existing product, cart, checkout and account compositions with their Paper artboards after the shared shell/token migration.
+- Kept the mature WooCommerce templates instead of duplicating them: their card geometry, progress steps, form grouping and responsive order already match the Paper system.
+- Verified simple, variable, unavailable and already-in-cart product states at 320, 393, 768, 1280 and 1440 px.
+- Verified that a second click on an already-added product opens the cart without increasing quantity.
+- Added Paper acceptance checks and desktop/mobile screenshots for filled cart, checkout and guest account entry.
+- Confirmed that the redundant manual cart update button stays hidden, the coupon remains inside its card, and checkout/account fields stay inside the viewport.
+- `node scripts/test-product-redesign.mjs` passes all product and cart-state checks.
+- `node scripts/test-interface-system.mjs` passes all 70 cross-page checks at 320, 393, 768, 1280 and 1440 px.
+- `node scripts/test-paper-redesign.mjs` passes all 37 Paper shell, catalogue, cart, checkout and guest-account checks.
