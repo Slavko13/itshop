@@ -52,6 +52,7 @@ Thumbs.db
 !/www/itsoft.store/wp-content/plugins/itsoft-license-fulfillment/**
 /www/itsoft.store/wp-content/mu-plugins/*
 !/www/itsoft.store/wp-content/mu-plugins/itsoft-metrika.php
+!/www/itsoft.store/wp-content/mu-plugins/itsoft-seo-safety.php
 !/www/itsoft.store/wp-content/mu-plugins/itsoft-metrika-assets/
 !/www/itsoft.store/wp-content/mu-plugins/itsoft-metrika-assets/**
 

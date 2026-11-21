@@ -341,6 +341,46 @@ try {
 	}))()`);
 	assert('mobile account form fits the viewport', mobileAccount.page && mobileAccount.fields.length >= 2 && mobileAccount.fields.every((width) => width <= 350) && mobileAccount.overflow <= 1, JSON.stringify(mobileAccount));
 	await capture('account-guest-390.png');
+
+	const supportingPages = [
+		['faq', '/faq/?faq_style_test=1'],
+		['reviews', '/reviews/'],
+		['downloads', '/download/'],
+		['distribution', '/distribution/microsoft-visio-2021-professional/'],
+		['article', '/stati/kak-aktivirovat-windows-10-11-po-czifrovomu-klyuchu/'],
+		['search', '/?s=Windows%2011'],
+		['not-found', '/paper-redesign-not-found/'],
+	];
+	const notFoundResponse = await fetch(new URL('/paper-redesign-not-found/', baseUrl), { redirect: 'manual' });
+	assert('missing URL keeps a real HTTP 404 response', notFoundResponse.status === 404, `HTTP ${notFoundResponse.status}`);
+
+	for (const [name, path] of supportingPages) {
+		await navigate(1280, 800, path);
+		const desktopSupporting = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			headerHeight: Math.round(document.querySelector('.header-main')?.getBoundingClientRect().height || 0),
+			font: getComputedStyle(document.body).fontFamily,
+			h1: document.querySelectorAll('h1').length,
+			footer: Boolean(document.querySelector('.footer')),
+			status404: document.body.classList.contains('error404'),
+		}))()`);
+		assert(`desktop ${name} follows the shared Paper shell`, desktopSupporting.overflow <= 1 && desktopSupporting.headerHeight === 104 && /Inter/i.test(desktopSupporting.font) && desktopSupporting.footer && (desktopSupporting.h1 >= 1 || (name === 'not-found' && desktopSupporting.status404)), JSON.stringify(desktopSupporting));
+		await capture(`${name}-1280.png`);
+
+		await navigate(390, 844, path);
+		const mobileSupporting = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			headerHeight: Math.round(document.querySelector('.header-main')?.getBoundingClientRect().height || 0),
+			wideMainControls: [...document.querySelectorAll('main input, main select, main textarea, main button')].filter((element) => {
+				const rect = element.getBoundingClientRect();
+				const style = getComputedStyle(element);
+				return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && (rect.left < -1 || rect.right > innerWidth + 1);
+			}).length,
+			footer: Boolean(document.querySelector('.footer')),
+		}))()`);
+		assert(`mobile ${name} follows the shared Paper shell`, mobileSupporting.overflow <= 1 && mobileSupporting.headerHeight === 64 && mobileSupporting.wideMainControls === 0 && mobileSupporting.footer, JSON.stringify(mobileSupporting));
+		await capture(`${name}-390.png`);
+	}
 } catch (error) {
 	failures.push('browser harness');
 	console.error(`FAIL browser harness: ${error.stack || error.message}`);

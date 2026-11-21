@@ -47,7 +47,8 @@ Pre-existing local notices (not caused by this redesign):
 | Product page | WooCommerce single-product templates | Verified against Paper locally |
 | Cart / checkout | WooCommerce page templates | Verified against Paper locally |
 | Account | WooCommerce account templates and `account.css` | Guest entry verified locally |
-| Information pages, articles, 404 | Page/post/search templates | Planned |
+| Information pages and articles | Page/post/search templates | Shared shell verified locally |
+| 404 | Theme template + SEO safety MU-plugin | Implemented and verified locally |
 
 ## First observed design gaps
 
@@ -116,3 +117,14 @@ The legacy storefront suite still reports visual-contract failures for the super
 - `node scripts/test-product-redesign.mjs` passes all product and cart-state checks.
 - `node scripts/test-interface-system.mjs` passes all 70 cross-page checks at 320, 393, 768, 1280 and 1440 px.
 - `node scripts/test-paper-redesign.mjs` passes all 37 Paper shell, catalogue, cart, checkout and guest-account checks.
+
+### 2026-11-21 — supporting pages and hard-404 slice
+
+- Verified FAQ, reviews, downloads, protected distribution, article and search-result pages in the shared Paper shell at 1280 and 390 px.
+- Added those routes to the Paper acceptance suite with checks for Inter, shared header/footer, form containment and horizontal overflow.
+- Found that the enabled Curio SEO option redirected every missing URL to the home page with HTTP 301, producing a search-engine soft-404.
+- Added `itsoft-seo-safety.php` as a small MU-plugin that disables only the `redirect_404_home` module at runtime without editing the third-party plugin or its stored settings.
+- Added a responsive branded `404.php` with catalogue and home recovery actions.
+- Updated the local Docker mount so the same MU-plugin is exercised in the isolated acceptance environment.
+- Verified a random missing URL now returns `HTTP/1.1 404 Not Found` and renders the branded page at desktop and mobile sizes.
+- `node scripts/test-paper-redesign.mjs` passes all 52 Paper and cross-page shell checks.
