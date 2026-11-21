@@ -318,6 +318,7 @@ function itsoft_assets() {
 
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		$account_style_path = get_template_directory() . '/assets/css/account.css';
+		$account_data_style_path = get_template_directory() . '/assets/css/account-data.css';
 		$account_script_path = get_template_directory() . '/assets/js/account.js';
 
 		wp_enqueue_style(
@@ -325,6 +326,13 @@ function itsoft_assets() {
 			get_template_directory_uri() . '/assets/css/account.css',
 			array( 'itsoft-style' ),
 			file_exists( $account_style_path ) ? (string) filemtime( $account_style_path ) : $ver
+		);
+
+		wp_enqueue_style(
+			'itsoft-account-data',
+			get_template_directory_uri() . '/assets/css/account-data.css',
+			array( 'itsoft-account' ),
+			file_exists( $account_data_style_path ) ? (string) filemtime( $account_data_style_path ) : $ver
 		);
 
 		wp_enqueue_script(

@@ -1,6 +1,6 @@
 <?php
 /**
- * Customer orders as responsive cards.
+ * Customer order history.
  *
  * @package itsoft
  * @version 9.5.0
@@ -9,72 +9,82 @@
 defined( 'ABSPATH' ) || exit;
 
 do_action( 'woocommerce_before_account_orders', $has_orders );
+
+$format_item_count = static function ( int $count ): string {
+	$last_two = $count % 100;
+	$last     = $count % 10;
+	$word     = 1 === $last && 11 !== $last_two ? 'товар' : ( in_array( $last, array( 2, 3, 4 ), true ) && ! in_array( $last_two, array( 12, 13, 14 ), true ) ? 'товара' : 'товаров' );
+	return sprintf( '%d %s', $count, $word );
+};
 ?>
 
-<div class="account-section-head">
-	<div>
-		<h2>Мои заказы</h2>
-		<p>Откройте заказ, чтобы посмотреть состав, статус оплаты и выданные ключи.</p>
-	</div>
-	<?php if ( $has_orders ) : ?><span class="account-section-head__count"><?php echo esc_html( count( $customer_orders->orders ) ); ?></span><?php endif; ?>
-</div>
-
 <?php if ( $has_orders ) : ?>
-	<div class="account-orders-list">
-		<?php foreach ( $customer_orders->orders as $customer_order ) : ?>
-			<?php
-			$order      = wc_get_order( $customer_order );
-			$item_count = $order->get_item_count() - $order->get_item_count_refunded();
-			$date       = $order->get_date_created();
-			$items      = $order->get_items();
-			$first_item = reset( $items );
-			$product    = $first_item ? $first_item->get_product() : false;
-			$actions    = wc_get_account_orders_actions( $order );
-			?>
-			<article class="account-order-card">
-				<header class="account-order-card__header">
-					<div>
-						<span class="account-order-card__label">Заказ</span>
-						<a class="account-order-card__number" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">№ <?php echo esc_html( $order->get_order_number() ); ?></a>
-					</div>
-					<span class="account-order-status account-order-status--<?php echo esc_attr( sanitize_html_class( $order->get_status() ) ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span>
-				</header>
+	<section class="account-orders-panel" aria-labelledby="account-orders-title">
+		<h2 id="account-orders-title">История заказов</h2>
 
-				<div class="account-order-card__body">
-					<div class="account-order-card__product">
-						<?php if ( $product ) : ?>
-							<div class="account-order-card__image"><?php echo wp_kses_post( $product->get_image( 'woocommerce_thumbnail' ) ); ?></div>
-						<?php endif; ?>
-						<div>
-							<?php foreach ( array_slice( $items, 0, 2, true ) as $item ) : ?>
-								<strong><?php echo esc_html( $item->get_name() ); ?></strong>
-							<?php endforeach; ?>
-							<?php if ( count( $items ) > 2 ) : ?><small>и ещё <?php echo esc_html( count( $items ) - 2 ); ?></small><?php endif; ?>
-						</div>
-					</div>
+		<div class="account-orders-table" role="table" aria-label="История заказов">
+			<div class="account-orders-table__row account-orders-table__row--head" role="row">
+				<span role="columnheader">Заказ</span>
+				<span role="columnheader">Дата</span>
+				<span role="columnheader">Статус</span>
+				<span role="columnheader">Сумма</span>
+				<span role="columnheader">Действие</span>
+			</div>
 
-					<dl class="account-order-card__meta">
-						<div><dt>Дата</dt><dd><?php echo esc_html( $date ? wc_format_datetime( $date, 'd.m.Y' ) : '' ); ?></dd></div>
-						<div><dt>Товаров</dt><dd><?php echo esc_html( $item_count ); ?></dd></div>
-						<div><dt>Сумма</dt><dd><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></dd></div>
-					</dl>
-				</div>
-
-				<footer class="account-order-card__footer">
-					<span>Подробности заказа и ключи доступны внутри</span>
-					<div class="account-order-card__actions">
+			<?php foreach ( $customer_orders->orders as $customer_order ) : ?>
+				<?php
+				$order   = wc_get_order( $customer_order );
+				$date    = $order ? $order->get_date_created() : null;
+				$actions = $order ? wc_get_account_orders_actions( $order ) : array();
+				if ( ! $order ) {
+					continue;
+				}
+				?>
+				<div class="account-orders-table__row" role="row">
+					<span role="cell"><a class="account-orders-table__number" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">№ <?php echo esc_html( $order->get_order_number() ); ?></a></span>
+					<span role="cell"><?php echo esc_html( $date ? wc_format_datetime( $date, 'j F Y' ) : '' ); ?></span>
+					<span role="cell"><span class="account-order-status account-order-status--<?php echo esc_attr( sanitize_html_class( $order->get_status() ) ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span></span>
+					<span class="account-orders-table__total" role="cell"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>
+					<span class="account-orders-table__actions" role="cell">
 						<?php foreach ( $actions as $key => $action ) : ?>
-							<?php $action_names = array( 'view' => 'Подробнее', 'pay' => 'Оплатить', 'cancel' => 'Отменить' ); ?>
-							<a class="button account-order-card__action account-order-card__action--<?php echo esc_attr( sanitize_html_class( $key ) ); ?> <?php echo esc_attr( sanitize_html_class( $key ) ); ?>" href="<?php echo esc_url( $action['url'] ); ?>" aria-label="<?php echo esc_attr( $action['aria-label'] ?? $action['name'] ); ?>">
-								<span><?php echo esc_html( $action_names[ $key ] ?? $action['name'] ); ?></span>
-								<?php if ( in_array( $key, array( 'view', 'pay' ), true ) ) : ?><span class="account-order-card__action-arrow" aria-hidden="true">→</span><?php endif; ?>
-							</a>
+							<?php $labels = array( 'view' => 'Подробнее →', 'pay' => 'Оплатить →', 'cancel' => 'Отменить' ); ?>
+							<a class="account-orders-table__action account-orders-table__action--<?php echo esc_attr( sanitize_html_class( $key ) ); ?>" href="<?php echo esc_url( $action['url'] ); ?>" aria-label="<?php echo esc_attr( $action['aria-label'] ?? $action['name'] ); ?>"><?php echo esc_html( $labels[ $key ] ?? $action['name'] ); ?></a>
 						<?php endforeach; ?>
-					</div>
-				</footer>
-			</article>
-		<?php endforeach; ?>
-	</div>
+					</span>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="account-orders-mobile">
+			<?php foreach ( $customer_orders->orders as $customer_order ) : ?>
+				<?php
+				$order      = wc_get_order( $customer_order );
+				$date       = $order ? $order->get_date_created() : null;
+				$item_count = $order ? max( 0, $order->get_item_count() - $order->get_item_count_refunded() ) : 0;
+				$actions    = $order ? wc_get_account_orders_actions( $order ) : array();
+				if ( ! $order ) {
+					continue;
+				}
+				?>
+				<article class="account-order-mobile-card">
+					<header>
+						<a href="<?php echo esc_url( $order->get_view_order_url() ); ?>">№ <?php echo esc_html( $order->get_order_number() ); ?></a>
+						<span class="account-order-status account-order-status--<?php echo esc_attr( sanitize_html_class( $order->get_status() ) ); ?>"><?php echo esc_html( wc_get_order_status_name( $order->get_status() ) ); ?></span>
+					</header>
+					<p><?php echo esc_html( $date ? wc_format_datetime( $date, 'j F Y' ) : '' ); ?> · <?php echo esc_html( $format_item_count( $item_count ) ); ?></p>
+					<footer>
+						<strong><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></strong>
+						<div class="account-order-mobile-card__actions">
+							<?php foreach ( $actions as $key => $action ) : ?>
+								<?php $labels = array( 'view' => 'Подробнее →', 'pay' => 'Оплатить →', 'cancel' => 'Отменить' ); ?>
+								<a class="account-order-mobile-card__action account-order-mobile-card__action--<?php echo esc_attr( sanitize_html_class( $key ) ); ?>" href="<?php echo esc_url( $action['url'] ); ?>" aria-label="<?php echo esc_attr( $action['aria-label'] ?? $action['name'] ); ?>"><?php echo esc_html( $labels[ $key ] ?? $action['name'] ); ?></a>
+							<?php endforeach; ?>
+						</div>
+					</footer>
+				</article>
+			<?php endforeach; ?>
+		</div>
+	</section>
 
 	<?php do_action( 'woocommerce_before_account_orders_pagination' ); ?>
 	<?php if ( 1 < $customer_orders->max_num_pages ) : ?>
@@ -85,8 +95,9 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
 		</nav>
 	<?php endif; ?>
 <?php else : ?>
-	<div class="account-empty-state">
-		<h3>Заказов пока нет</h3>
+	<div class="account-data-empty account-data-empty--orders">
+		<span class="account-data-empty__icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+		<h2>Заказов пока нет</h2>
 		<p>История появится после первой покупки.</p>
 		<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">В каталог →</a>
 	</div>

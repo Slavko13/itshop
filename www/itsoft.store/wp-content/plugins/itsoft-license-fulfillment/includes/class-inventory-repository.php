@@ -427,6 +427,23 @@ final class ITSoft_LF_Inventory_Repository {
 		);
 	}
 
+	public function get_assignment( int $assignment_id ): ?object {
+		global $wpdb;
+		$keys        = $wpdb->prefix . 'itsoft_license_keys';
+		$assignments = $wpdb->prefix . 'itsoft_license_assignments';
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT a.*, k.masked_value, k.key_ciphertext
+				FROM {$assignments} a INNER JOIN {$keys} k ON k.id = a.key_id
+				WHERE a.id = %d LIMIT 1",
+				$assignment_id
+			)
+		);
+
+		return is_object( $row ) ? $row : null;
+	}
+
 	public function get_assignments_for_order( int $order_id ): array {
 		global $wpdb;
 		$keys        = $wpdb->prefix . 'itsoft_license_keys';

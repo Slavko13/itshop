@@ -117,8 +117,11 @@ try {
 	ob_start();
 	do_action( 'woocommerce_account_licenses_endpoint' );
 	$license_archive_html = (string) ob_get_clean();
-	if ( ! str_contains( $license_archive_html, $key_one ) || ! str_contains( $license_archive_html, $key_two ) || ! str_contains( $license_archive_html, $public_number ) ) {
-		throw new RuntimeException( 'The customer license archive does not contain the assigned keys and order reference.' );
+	if ( str_contains( $license_archive_html, $key_one ) || str_contains( $license_archive_html, $key_two ) ) {
+		throw new RuntimeException( 'The customer license archive exposes plaintext keys before protected reveal.' );
+	}
+	if ( ! str_contains( $license_archive_html, $public_number ) || ! str_contains( $license_archive_html, 'data-account-license-action' ) || ! str_contains( $license_archive_html, 'data-assignment-id=' ) ) {
+		throw new RuntimeException( 'The customer license archive is missing its order reference or protected reveal controls.' );
 	}
 	if ( 2 !== (int) apply_filters( 'itsoft_account_license_count', 0, $owner->ID ) ) {
 		throw new RuntimeException( 'The account dashboard license counter is incorrect.' );
