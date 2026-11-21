@@ -20,7 +20,16 @@
         const buttons = Array.from(tools.querySelectorAll('[data-distribution-filter]'));
         const counter = tools.querySelector('[data-distribution-count]');
         const empty = document.querySelector('[data-distribution-empty]');
+		const panel = grid.closest('.distribution-paper-list');
+		const submit = tools.querySelector('[data-distribution-submit]');
+		const clear = document.querySelector('[data-distribution-clear]');
+		const emptyCopy = document.querySelector('[data-distribution-empty-copy]');
         let category = 'all';
+
+		if (search) {
+			const initialQuery = new URLSearchParams(window.location.search).get('dist');
+			if (initialQuery) search.value = initialQuery;
+		}
 
         const populateSelect = (select, attribute) => {
             if (!select) {
@@ -83,6 +92,12 @@
             if (empty) {
                 empty.hidden = visible !== 0;
             }
+			if (panel) {
+				panel.hidden = visible === 0;
+			}
+			if (emptyCopy && query) {
+				emptyCopy.textContent = `По запросу «${search.value.trim()}» результатов нет. Проверьте написание или введите другое название.`;
+			}
         };
 
         if (search) {
@@ -94,6 +109,18 @@
                 }
             });
         }
+
+		if (submit) {
+			submit.addEventListener('click', update);
+		}
+
+		if (clear && search) {
+			clear.addEventListener('click', () => {
+				search.value = '';
+				update();
+				search.focus();
+			});
+		}
 
         [languageSelect, architectureSelect, sortSelect].filter(Boolean).forEach((select) => {
             select.addEventListener('change', update);
