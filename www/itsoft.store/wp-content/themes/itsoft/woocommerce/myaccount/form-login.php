@@ -37,7 +37,10 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<input type="text" class="woocommerce-Input input-text" name="username" id="username" autocomplete="username" value="<?php echo ( ! empty( $_POST['username'] ) && is_string( $_POST['username'] ) ) ? esc_attr( wp_unslash( $_POST['username'] ) ) : ''; ?>" placeholder="name@example.ru" required aria-required="true">
 					</p>
 					<p class="woocommerce-form-row form-row form-row-wide account-form__password">
-						<label for="password">Пароль <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
+						<span class="account-form__label-row">
+							<label for="password">Пароль <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
+							<a class="account-auth__forgot account-auth__forgot--desktop" href="<?php echo esc_url( wc_lostpassword_url() ); ?>">Забыли пароль?</a>
+						</span>
 						<span class="account-form__password-control">
 							<input class="woocommerce-Input input-text" type="password" name="password" id="password" autocomplete="current-password" placeholder="Введите пароль" required aria-required="true">
 							<?php get_template_part( 'template-parts/account/password-toggle', null, array( 'target' => 'password' ) ); ?>
@@ -51,11 +54,11 @@ do_action( 'woocommerce_before_customer_login_form' );
 							<input class="woocommerce-form__input woocommerce-form__input-checkbox" name="rememberme" type="checkbox" id="rememberme" value="forever">
 							<span>Запомнить меня</span>
 						</label>
-						<a href="<?php echo esc_url( wc_lostpassword_url() ); ?>">Забыли пароль?</a>
+						<a class="account-auth__forgot account-auth__forgot--mobile" href="<?php echo esc_url( wc_lostpassword_url() ); ?>">Забыли пароль?</a>
 					</div>
 
 					<?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
-					<button type="submit" class="woocommerce-button button account-form__submit" name="login" value="Войти">Войти в кабинет</button>
+					<button type="submit" class="woocommerce-button button account-form__submit" name="login" value="Войти">Войти</button>
 
 					<?php if ( $registration_enabled ) : ?>
 						<p class="account-auth__switch">Нет аккаунта? <button type="button" data-auth-tab="register">Зарегистрироваться</button></p>
@@ -69,7 +72,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 				<div class="account-auth__panel<?php echo $register_active ? ' is-active' : ''; ?>" id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" data-auth-panel="register">
 					<div class="account-auth__heading">
 						<h2><span class="account-auth__desktop-title">Создать аккаунт</span><span class="account-auth__mobile-title">Регистрация</span></h2>
-						<p>Укажите почту, с которой будете входить в личный кабинет.</p>
+						<p><span class="account-auth__desktop-copy">Укажите почту, с которой будете входить в личный кабинет.</span><span class="account-auth__mobile-copy">Создайте аккаунт, чтобы хранить заказы и лицензионные ключи.</span></p>
 					</div>
 					<form method="post" class="woocommerce-form woocommerce-form-register register account-form" <?php do_action( 'woocommerce_register_form_tag' ); ?>>
 						<?php do_action( 'woocommerce_register_form_start' ); ?>
@@ -119,7 +122,12 @@ do_action( 'woocommerce_before_customer_login_form' );
 	</section>
 
 	<aside class="account-auth__aside" aria-label="Преимущества личного кабинета">
-		<span class="account-auth__aside-mark" aria-hidden="true">*</span>
+		<span class="account-auth__aside-mark" aria-hidden="true">
+			<svg class="account-auth__aside-mark-desktop" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path d="M20 3.5V36.5M3.5 20H36.5M8.33 8.33L31.67 31.67M31.67 8.33L8.33 31.67" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+			</svg>
+			<span class="account-auth__aside-mark-mobile">*</span>
+		</span>
 		<div class="account-auth__aside-content">
 			<strong>Личный кабинет It-софт</strong>
 			<h2>Ваши заказы<br>и ключи активации</h2>

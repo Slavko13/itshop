@@ -19,8 +19,6 @@ $recent_orders = wc_get_orders(
 		'order'       => 'DESC',
 	)
 );
-$first_name = trim( (string) $current_user->first_name );
-$greeting   = $first_name ?: $current_user->display_name;
 ?>
 
 <section class="account-dashboard">
@@ -51,12 +49,14 @@ $greeting   = $first_name ?: $current_user->display_name;
 				</div>
 			<?php else : ?>
 				<div class="account-dashboard-card__empty">
-					<span class="account-dashboard-card__empty-mark" aria-hidden="true">⌕</span>
+					<span class="account-dashboard-card__empty-mark" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="10" r="4" stroke="currentColor" stroke-width="1.6" /><path d="M11.5 12H19M17 12V15M14.5 12V14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+					</span>
 					<h4>Заказов пока нет</h4>
 					<p class="account-dashboard-card__desktop-copy">После первой покупки здесь появятся состав заказа, его сумма и статус.</p>
 					<p class="account-dashboard-card__mobile-copy">Здесь доступны история покупок и данные для активации.</p>
-					<a class="button account-dashboard-card__desktop-action" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог →</a>
-					<a class="button account-dashboard-card__mobile-action" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Мои заказы →</a>
+					<a class="button account-dashboard-card__desktop-action" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.25 8H12.75M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+					<a class="button account-dashboard-card__mobile-action" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Мои заказы <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.25 8H12.75M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
 				</div>
 			<?php endif; ?>
 		</section>
@@ -64,12 +64,15 @@ $greeting   = $first_name ?: $current_user->display_name;
 		<aside class="account-dashboard-card account-dashboard-card--details">
 			<header class="account-dashboard-card__header">
 				<div><h3>Данные покупателя</h3></div>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">Изменить</a>
 			</header>
 			<dl class="account-profile-summary">
 				<div><dt>E-mail</dt><dd><?php echo esc_html( $current_user->user_email ); ?></dd></div>
 				<div><dt>Телефон</dt><dd><?php echo esc_html( get_user_meta( $customer_id, 'billing_phone', true ) ?: 'Не указан' ); ?></dd></div>
 			</dl>
+			<a class="account-dashboard-card__edit" href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
+				<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9.75 3.25L12.75 6.25M2.75 13.25L4 9.5L10.75 2.75C11.16 2.34 11.84 2.34 12.25 2.75L13.25 3.75C13.66 4.16 13.66 4.84 13.25 5.25L6.5 12L2.75 13.25Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" /></svg>
+				<span>Изменить данные</span>
+			</a>
 		</aside>
 	</div>
 </section>

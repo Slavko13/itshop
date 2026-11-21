@@ -67,7 +67,7 @@ if ( ! $is_recovery && $is_logged_in && function_exists( 'is_wc_endpoint_url' ) 
 		$page_title      = 'Лицензионные ключи';
 	} elseif ( is_wc_endpoint_url( 'edit-account' ) ) {
 		$account_section = 'profile';
-		$page_title      = 'Профиль';
+		$page_title      = 'Личные данные';
 	}
 }
 ?>
@@ -77,7 +77,11 @@ if ( ! $is_recovery && $is_logged_in && function_exists( 'is_wc_endpoint_url' ) 
 		<nav class="breadcrumbs account-page__breadcrumbs" aria-label="Хлебные крошки">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Главная</a>
 			<span aria-hidden="true">/</span>
-			<span><?php echo esc_html( $page_title ); ?></span>
+			<?php if ( 'profile' === $account_section ) : ?>
+				<a class="account-page__breadcrumb-account" href="<?php echo esc_url( wc_get_account_endpoint_url( 'dashboard' ) ); ?>">Личный кабинет</a>
+				<span class="account-page__breadcrumb-account" aria-hidden="true">/</span>
+			<?php endif; ?>
+			<span class="account-page__breadcrumb-current" aria-current="page"><?php echo esc_html( 'profile' === $account_section ? 'Профиль' : $page_title ); ?></span>
 		</nav>
 
 		<header class="account-page__header">

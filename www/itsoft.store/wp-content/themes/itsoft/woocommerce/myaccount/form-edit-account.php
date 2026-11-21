@@ -23,7 +23,10 @@ do_action( 'woocommerce_before_edit_account_form' );
 
 	<section class="account-form-card">
 		<header class="account-form-card__header">
-			<div><h3>Личные данные</h3></div>
+			<div>
+				<h3><span class="account-form-card__desktop-title">Контактная информация</span><span class="account-form-card__mobile-title">Личные данные</span></h3>
+				<p>Эти данные используются для оформления заказов и связи с вами.</p>
+			</div>
 		</header>
 
 		<div class="account-form-grid">

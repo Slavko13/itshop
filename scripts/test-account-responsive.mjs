@@ -162,14 +162,68 @@ try {
 				formRight: formRect?.right || 0,
 				mailNoticeIcons: document.querySelectorAll('.account-form__notice-icon svg').length,
 				asideMarks: document.querySelectorAll('.account-auth__aside-mark').length,
+				asideMarkSvgVisible: (() => {
+					const node = document.querySelector('.account-auth__aside-mark-desktop');
+					return Boolean(node && getComputedStyle(node).display !== 'none');
+				})(),
+				asideMarkMobileVisible: (() => {
+					const node = document.querySelector('.account-auth__aside-mark-mobile');
+					return Boolean(node && getComputedStyle(node).display !== 'none');
+				})(),
+				loginLabel: document.querySelector('button[name="login"]')?.textContent.trim() || '',
+				visibleForgotLinks: [...document.querySelectorAll('.account-auth__forgot')].filter((node) => getComputedStyle(node).display !== 'none').length,
 			};
 		})()`);
 		const overflow = Math.max(0, guest.scrollWidth - guest.viewport);
 		const clipped = Math.max(0, Math.max(guest.cardRight, guest.formRight) - guest.viewport);
-		const pass = guest.hasAuth && overflow <= 1 && clipped <= 1 && guest.mailNoticeIcons === 1 && guest.asideMarks === 1;
+		const pass = guest.hasAuth
+			&& overflow <= 1
+			&& clipped <= 1
+			&& guest.mailNoticeIcons === 1
+			&& guest.asideMarks === 1
+			&& guest.loginLabel === 'Войти'
+			&& guest.visibleForgotLinks === 1
+			&& guest.asideMarkSvgVisible === (width >= 768)
+			&& guest.asideMarkMobileVisible === (width < 768);
 		checks.push({ page: 'guest', width, overflow, clipped, pass });
-		console.log(`${pass ? 'PASS' : 'FAIL'} guest ${width}px overflow=${overflow}px clipped=${clipped}px card=${guest.cardLeft}-${guest.cardRight}`);
+		console.log(`${pass ? 'PASS' : 'FAIL'} guest ${width}px overflow=${overflow}px clipped=${clipped}px card=${guest.cardLeft}-${guest.cardRight}${pass ? '' : ` metrics=${JSON.stringify(guest)}`}`);
 	}
+
+	await setViewport(393, 1200);
+	await navigate('/my-account/');
+	const mobileRegisterState = await evaluate(`(() => {
+		const trigger = document.querySelector('[data-auth-panel="login"] [data-auth-tab="register"]');
+		trigger?.click();
+		return {
+			registerActive: document.querySelector('[data-auth-panel="register"]')?.classList.contains('is-active') || false,
+			loginHidden: document.querySelector('[data-auth-panel="login"]')?.hidden || false,
+			breadcrumb: document.querySelector('.account-page__breadcrumb-current')?.textContent.trim() || '',
+			mobileTitle: document.querySelector('[data-auth-panel="register"] .account-auth__mobile-title')?.textContent.trim() || '',
+			generatedPasswordNotice: Boolean(document.querySelector('[data-auth-panel="register"] .account-form__notice-icon svg')),
+		};
+	})()`);
+	const mobileRegisterPass = mobileRegisterState.registerActive
+		&& mobileRegisterState.loginHidden
+		&& mobileRegisterState.breadcrumb === 'Регистрация'
+		&& mobileRegisterState.mobileTitle === 'Регистрация'
+		&& mobileRegisterState.generatedPasswordNotice;
+	checks.push({ page: 'guest-register-mobile', width: 393, pass: mobileRegisterPass });
+	console.log(`${mobileRegisterPass ? 'PASS' : 'FAIL'} mobile registration state ${JSON.stringify(mobileRegisterState)}`);
+
+	const mobileLoginState = await evaluate(`(() => {
+		document.querySelector('[data-auth-panel="register"] [data-auth-tab="login"]')?.click();
+		return {
+			loginActive: document.querySelector('[data-auth-panel="login"]')?.classList.contains('is-active') || false,
+			registerHidden: document.querySelector('[data-auth-panel="register"]')?.hidden || false,
+			breadcrumb: document.querySelector('.account-page__breadcrumb-current')?.textContent.trim() || '',
+		};
+	})()`);
+	const mobileLoginPass = mobileLoginState.loginActive && mobileLoginState.registerHidden && mobileLoginState.breadcrumb === 'Вход и регистрация';
+	checks.push({ page: 'guest-login-mobile', width: 393, pass: mobileLoginPass });
+	console.log(`${mobileLoginPass ? 'PASS' : 'FAIL'} mobile login state ${JSON.stringify(mobileLoginState)}`);
+
+	await setViewport(1280, 1100);
+	await navigate('/my-account/');
 
 	const emptyLogin = await evaluate(`(() => {
 		const button = document.querySelector('button[name="login"]');
@@ -418,6 +472,22 @@ try {
 					addressNavigationLinks: navLinks.filter((link) => link.href.includes('/edit-address')).length,
 					physicalAddressCopy: /(адрес доставки|shipping address|billing address)/iu.test(document.body.innerText),
 					decorativeIcons: document.querySelectorAll('.account-shell__help > span, .account-empty-state__icon, .account-form-card__icon, .account-address-card__icon, .account-stat__arrow, .account-license-card__fallback').length,
+					navigationIconCount: document.querySelectorAll('.account-navigation__icon svg').length,
+					navigationIconText: [...document.querySelectorAll('.account-navigation__icon')].map((node) => node.textContent.trim()).join(''),
+					visibleNavigationArrows: [...document.querySelectorAll('.account-navigation__arrow')].filter((node) => getComputedStyle(node).display !== 'none').length,
+					dashboardEditLabel: document.querySelector('.account-dashboard-card__edit')?.textContent.trim() || '',
+					dashboardHasEmptyState: Boolean(document.querySelector('.account-dashboard-card__empty')),
+					dashboardEmptyHasSvg: Boolean(document.querySelector('.account-dashboard-card__empty-mark svg')),
+					pageTitle: document.querySelector('.account-page__title')?.textContent.trim() || '',
+					pageTitleBefore: getComputedStyle(document.querySelector('.account-page__title'), '::before').content,
+					profileDesktopTitleVisible: (() => {
+						const node = document.querySelector('.account-form-card__desktop-title');
+						return Boolean(node && getComputedStyle(node).display !== 'none');
+					})(),
+					profileMobileTitleVisible: (() => {
+						const node = document.querySelector('.account-form-card__mobile-title');
+						return Boolean(node && getComputedStyle(node).display !== 'none');
+					})(),
 				};
 			})()`);
 			const overflow = Math.max(0, metrics.scrollWidth - metrics.viewport);
@@ -436,12 +506,51 @@ try {
 				&& metrics.decorativeIcons === 0
 				&& metrics.brandImage
 				&& metrics.brandAlt.length > 0
-				&& metrics.bodyFont.includes('Inter');
+				&& metrics.bodyFont.includes('Inter')
+				&& metrics.navigationIconCount >= 5
+				&& metrics.navigationIconText === ''
+				&& (width > 820 || testCase.name !== 'dashboard' || metrics.visibleNavigationArrows >= 4)
+				&& (testCase.name !== 'dashboard' || metrics.dashboardEditLabel === 'Изменить данные')
+				&& (testCase.name !== 'dashboard' || !metrics.dashboardHasEmptyState || metrics.dashboardEmptyHasSvg)
+				&& (testCase.name !== 'profile' || width <= 820 || (metrics.pageTitle === 'Личные данные' && metrics.profileDesktopTitleVisible && !metrics.profileMobileTitleVisible))
+				&& (testCase.name !== 'profile' || width > 820 || (metrics.pageTitleBefore.includes('Профиль') && !metrics.profileDesktopTitleVisible && metrics.profileMobileTitleVisible));
 			checks.push({ page: testCase.name, width, overflow, pass, url: metrics.url });
 			console.log(`${pass ? 'PASS' : 'FAIL'} ${testCase.name} ${width}px overflow=${overflow}px alignment=${metrics.columnTopSpread}px url=${metrics.url}${pass ? '' : ` metrics=${JSON.stringify(metrics)}`}`);
 			if (capture && (width === 393 || width === 1280)) await screenshot(`account-${testCase.name}-${width}.png`);
 		}
 	}
+
+	await setViewport(393, 1200);
+	await navigate('/my-account/edit-account/');
+	const mobileProfileInitial = await evaluate(`(() => ({
+		securityHidden: getComputedStyle(document.querySelector('.account-form-card--security')).display === 'none',
+		displayNameHidden: getComputedStyle(document.querySelector('.account-profile-form__display-name')).display === 'none',
+		saveVisible: getComputedStyle(document.querySelector('[name="save_account_details"]')).display !== 'none',
+		backHasSvg: Boolean(document.querySelector('.account-navigation__profile-back svg')),
+		breadcrumb: document.querySelector('.account-page__breadcrumb-current')?.textContent.trim() || '',
+	}))()`);
+	const mobileProfileInitialPass = mobileProfileInitial.securityHidden
+		&& mobileProfileInitial.displayNameHidden
+		&& mobileProfileInitial.saveVisible
+		&& mobileProfileInitial.backHasSvg
+		&& mobileProfileInitial.breadcrumb === 'Профиль';
+	checks.push({ page: 'profile-mobile-initial', width: 393, pass: mobileProfileInitialPass });
+	console.log(`${mobileProfileInitialPass ? 'PASS' : 'FAIL'} mobile profile initial state ${JSON.stringify(mobileProfileInitial)}`);
+
+	const mobileProfileExpanded = await evaluate(`(() => {
+		const button = document.querySelector('[data-profile-password-toggle]');
+		button?.click();
+		return {
+			expanded: button?.getAttribute('aria-expanded') || '',
+			securityVisible: getComputedStyle(document.querySelector('.account-form-card--security')).display !== 'none',
+			focusedPassword: document.activeElement?.id === 'password_current',
+		};
+	})()`);
+	const mobileProfileExpandedPass = mobileProfileExpanded.expanded === 'true'
+		&& mobileProfileExpanded.securityVisible
+		&& mobileProfileExpanded.focusedPassword;
+	checks.push({ page: 'profile-mobile-password', width: 393, pass: mobileProfileExpandedPass });
+	console.log(`${mobileProfileExpandedPass ? 'PASS' : 'FAIL'} mobile profile password disclosure ${JSON.stringify(mobileProfileExpanded)}`);
 } finally {
 	socket.close();
 	const chromeExited = new Promise((resolveExit) => chrome.once('exit', resolveExit));

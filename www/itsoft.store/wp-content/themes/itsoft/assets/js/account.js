@@ -29,6 +29,13 @@
 					}
 				}
 			});
+
+			var breadcrumb = document.querySelector('.account-page__breadcrumb-current');
+			if (breadcrumb) {
+				breadcrumb.textContent = window.matchMedia('(max-width: 767px)').matches && name === 'register'
+					? 'Регистрация'
+					: 'Вход и регистрация';
+			}
 		}
 
 		tabs.forEach(function (tab) {
@@ -56,6 +63,31 @@
 
 		root.setAttribute('data-account-tabs-ready', 'true');
 		activate(window.location.hash === '#register' ? 'register' : (root.getAttribute('data-initial-tab') || 'login'), false);
+	}
+
+	function initTemporaryPasswordNotice() {
+		var notices = Array.prototype.slice.call(document.querySelectorAll('.account-page--customer .woocommerce-info'));
+		var notice = notices.find(function (candidate) {
+			return /временн(?:ый|ого) пароль|temporary password/iu.test(candidate.textContent || '');
+		});
+
+		if (!notice || notice.classList.contains('account-password-notice')) {
+			return;
+		}
+
+		var identityEmail = document.querySelector('.account-identity__body span');
+		var email = identityEmail ? identityEmail.textContent.trim() : '';
+		var title = document.createElement('strong');
+		var description = document.createElement('span');
+
+		title.textContent = 'Установите постоянный пароль';
+		description.textContent = email
+			? 'Сейчас вы используете временный пароль. Ссылка для смены отправлена на ' + email + '.'
+			: 'Сейчас вы используете временный пароль. Ссылка для смены отправлена на вашу почту.';
+		notice.textContent = '';
+		notice.classList.add('account-password-notice');
+		notice.appendChild(title);
+		notice.appendChild(description);
 	}
 
 	function initPasswordToggles() {
@@ -266,5 +298,6 @@
 		initAccountNavigation();
 		initLogoutConfirmation();
 		initProfilePasswordToggle();
+		initTemporaryPasswordNotice();
 	});
 }());
