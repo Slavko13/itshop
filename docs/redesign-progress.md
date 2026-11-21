@@ -14,7 +14,7 @@
 2. Existing WordPress/WooCommerce templates and dynamic data.
 3. Current local storefront for behavior and regression comparison.
 
-Paper inventory contains 121 desktop/mobile artboards. The first implementation slice uses the desktop and 390 px home artboards, plus their shared header and footer.
+Paper inventory contains 119 top-level desktop/mobile artboards plus two nested hero reference compositions. The first implementation slice uses the desktop and 390 px home artboards, plus their shared header and footer.
 
 ## Baseline (2026-11-21)
 
@@ -36,13 +36,13 @@ Pre-existing local notices (not caused by this redesign):
 
 | Paper area | WordPress implementation | Status |
 | --- | --- | --- |
-| Shared design tokens | `assets/css/design-system.css` | In progress |
-| Desktop/mobile header | `header.php`, `template-parts/header/*`, shared CSS/JS | In progress |
-| Home hero | `template-parts/home/hero.php` | In progress |
-| Home category cards | `template-parts/shop-categories.php` | In progress |
-| Product cards / carousel | WooCommerce card template and home product sections | Planned |
-| Articles | `template-parts/useful-articles.php` | Planned |
-| Shared footer | `footer.php` | In progress |
+| Shared design tokens | `assets/css/design-system.css` | Implemented locally |
+| Desktop/mobile header | `header.php`, `template-parts/header/*`, shared CSS/JS | Implemented locally |
+| Home hero | `template-parts/home/hero.php` | Implemented locally |
+| Home category cards | `template-parts/shop-categories.php` | Implemented locally |
+| Product cards / carousel | WooCommerce card template and home product sections | Implemented locally |
+| Articles | `template-parts/useful-articles.php` | Implemented locally |
+| Shared footer | `footer.php` | Implemented locally |
 | Catalog/category/search | WooCommerce archive templates | Implemented locally |
 | Product page | WooCommerce single-product templates | Verified against Paper locally |
 | Cart / checkout | WooCommerce page templates | Verified against Paper locally |
@@ -136,3 +136,15 @@ The legacy storefront suite still reports visual-contract failures for the super
 - Verified the legacy address URL redirects to the supported profile screen.
 - Verified desktop and mobile logout confirmation dialogs cover the viewport, keep focus in the dialog and do not log the customer out when cancelled.
 - `node scripts/test-account-responsive.mjs` passes all guest, recovery, authenticated, navigation, overflow and logout checks.
+
+### 2026-11-21 — completed Paper implementation and acceptance
+
+- Completed every public Paper family: home, catalogue, product, purchase, account, articles, help/downloads, navigation/search, legal documents and hard 404.
+- Rebuilt the filled mobile cart to the Paper composition and verified coupon, quantity, removal, total, checkout CTA and supporting information without horizontal overflow.
+- Covered guest and authenticated checkout, optional coupon/note controls, e-mail validation, waiting, failed and paid order states with isolated local fixtures.
+- Added the paid-order e-mail preview action and verified the real branded key e-mail through local Mailpit.
+- Completed login, registration, password recovery, dashboard, profile, populated/empty orders, order detail and populated/empty licence archive states.
+- Protected licence values from initial HTML; reveal now requires a nonce and a fresh ownership check, while foreign order and assignment access is rejected.
+- Added desktop/mobile account-data screenshots and an 18-check browser suite for order history, detail, licence reveal/copy and access control.
+- Final `test-paper-redesign.mjs`, `test-account-responsive.mjs`, `test-paper-account-data.mjs`, account smoke and licence-order smoke suites all pass locally.
+- The acceptance matrix now contains no remaining `audit` or `fixture` states; all 119 top-level artboards plus the two nested hero references are accounted for.
