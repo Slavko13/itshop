@@ -23,7 +23,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 	<main
 		class="cart-page<?php echo $itsoft_cart_is_empty ? ' cart-page--empty' : ''; ?>"
 		data-empty-lead="<?php echo esc_attr__( 'Выберите нужный продукт — мы сохраним его здесь и проведём вас до получения заказа.', 'itsoft' ); ?>"
-		data-filled-lead="<?php echo esc_attr__( 'Проверьте состав заказа — дальше останется указать контакты и выбрать способ оплаты.', 'itsoft' ); ?>"
+		data-filled-lead="<?php echo esc_attr__( 'Проверьте товары и количество лицензий.', 'itsoft' ); ?>"
 	>
 		<?php if ( ! $itsoft_cart_is_empty ) : ?>
 		<header class="cart-page__hero">
@@ -35,7 +35,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 						echo esc_html(
 							$itsoft_cart_is_empty
 								? __( 'Выберите нужный продукт — мы сохраним его здесь и проведём вас до получения заказа.', 'itsoft' )
-								: __( 'Проверьте состав заказа — дальше останется указать контакты и выбрать способ оплаты.', 'itsoft' )
+								: __( 'Проверьте товары и количество лицензий.', 'itsoft' )
 						);
 						?>
 					</p>
@@ -53,7 +53,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 					</li>
 					<li class="cart-steps__item">
 						<span class="cart-steps__number">3</span>
-						<span class="cart-steps__label"><?php esc_html_e( 'Получение заказа', 'itsoft' ); ?></span>
+						<span class="cart-steps__label"><?php esc_html_e( 'Получение', 'itsoft' ); ?></span>
 					</li>
 				</ol>
 				<?php endif; ?>

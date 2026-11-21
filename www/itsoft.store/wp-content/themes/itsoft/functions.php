@@ -305,6 +305,17 @@ function itsoft_assets() {
 		);
 	}
 
+	if ( function_exists( 'is_checkout' ) && ( is_checkout() || is_page_template( 'page-checkout.php' ) ) ) {
+		$checkout_page_script_path = get_template_directory() . '/assets/js/checkout-page.js';
+		wp_enqueue_script(
+			'itsoft-checkout-page',
+			get_template_directory_uri() . '/assets/js/checkout-page.js',
+			array( 'jquery', 'wc-checkout' ),
+			file_exists( $checkout_page_script_path ) ? (string) filemtime( $checkout_page_script_path ) : $ver,
+			true
+		);
+	}
+
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 		$account_style_path = get_template_directory() . '/assets/css/account.css';
 		$account_script_path = get_template_directory() . '/assets/js/account.js';
@@ -1315,6 +1326,39 @@ function itsoft_require_checkout_contact_fields( $fields ) {
 		}
 	}
 
+	$fields['billing']['billing_email_confirm'] = array(
+		'type'        => 'email',
+		'label'       => __( 'Повторите e-mail', 'itsoft' ),
+		'placeholder' => __( 'Повторите адрес', 'itsoft' ),
+		'required'    => true,
+		'class'       => array( 'form-row-last' ),
+		'priority'    => 111,
+		'autocomplete'=> 'email',
+	);
+
+	if ( isset( $fields['billing']['billing_email'] ) ) {
+		$fields['billing']['billing_email']['label']       = __( 'E-mail', 'itsoft' );
+		$fields['billing']['billing_email']['placeholder'] = 'name@example.com';
+		$fields['billing']['billing_email']['class']       = array( 'form-row-first' );
+		$fields['billing']['billing_email']['priority']    = 110;
+	}
+
+	$paper_field_settings = array(
+		'billing_first_name' => array( __( 'Имя', 'itsoft' ), __( 'Имя', 'itsoft' ), 'form-row-first', 120 ),
+		'billing_last_name'  => array( __( 'Фамилия', 'itsoft' ), __( 'Фамилия', 'itsoft' ), 'form-row-last', 121 ),
+		'billing_phone'      => array( __( 'Телефон', 'itsoft' ), '+7 (___) ___-__-__', 'form-row-wide', 122 ),
+	);
+
+	foreach ( $paper_field_settings as $field_key => $settings ) {
+		if ( ! isset( $fields['billing'][ $field_key ] ) ) {
+			continue;
+		}
+		$fields['billing'][ $field_key ]['label']       = $settings[0];
+		$fields['billing'][ $field_key ]['placeholder'] = $settings[1];
+		$fields['billing'][ $field_key ]['class']       = array( $settings[2] );
+		$fields['billing'][ $field_key ]['priority']    = $settings[3];
+	}
+
 	return $fields;
 }
 
@@ -1325,11 +1369,25 @@ function itsoft_force_required_checkout_phone_field( $value ) {
 
 add_action( 'woocommerce_checkout_process', 'itsoft_validate_required_checkout_contacts' );
 function itsoft_validate_required_checkout_contacts() {
+	// The fulfillment plugin owns classic checkout e-mail validation when active.
+	// Avoid showing the same mismatch error twice while retaining the theme
+	// fallback for installations where that plugin is deliberately disabled.
+	if ( class_exists( 'ITSoft_LF_Checkout' ) ) {
+		return;
+	}
+
 	$billing_email = isset( $_POST['billing_email'] ) ? wc_clean( wp_unslash( $_POST['billing_email'] ) ) : '';
+	$email_confirm = isset( $_POST['billing_email_confirm'] ) ? wc_clean( wp_unslash( $_POST['billing_email_confirm'] ) ) : '';
 	$billing_phone = isset( $_POST['billing_phone'] ) ? wc_clean( wp_unslash( $_POST['billing_phone'] ) ) : '';
 
 	if ( '' === $billing_email ) {
 		wc_add_notice( __( 'Пожалуйста, укажите email.', 'itsoft' ), 'error' );
+	}
+
+	if ( '' === $email_confirm ) {
+		wc_add_notice( __( 'Повторите адрес электронной почты.', 'itsoft' ), 'error' );
+	} elseif ( strtolower( $billing_email ) !== strtolower( $email_confirm ) ) {
+		wc_add_notice( __( 'Адреса электронной почты не совпадают.', 'itsoft' ), 'error' );
 	}
 
 	if ( '' === $billing_phone ) {

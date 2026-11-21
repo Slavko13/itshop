@@ -5,6 +5,14 @@ import { join } from 'node:path';
 
 const chromePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const baseUrl = process.env.ITSOFT_BASE_URL || 'http://localhost:8080';
+const qaUser = process.env.ITSOFT_QA_USER || '';
+const qaPassword = process.env.ITSOFT_QA_PASSWORD || '';
+const emailMessageId = process.env.ITSOFT_EMAIL_MESSAGE_ID || '';
+const expectedEmailKey = process.env.ITSOFT_EMAIL_EXPECTED_KEY || '';
+const mailpitUrl = process.env.ITSOFT_MAILPIT_URL || 'http://127.0.0.1:8025';
+const couponCode = process.env.ITSOFT_COUPON_CODE || '';
+const keyOrderUrl = process.env.ITSOFT_ORDER_KEY_URL || '';
+const requireFixtures = process.env.ITSOFT_REQUIRE_FIXTURES === '1';
 const artifactDir = join(process.cwd(), 'artifacts', 'paper-redesign');
 const profileDir = mkdtempSync(join(tmpdir(), 'itsoft-paper-'));
 const failures = [];
@@ -105,6 +113,15 @@ try {
 	await client.connect();
 	await client.send('Page.enable');
 	await client.send('Runtime.enable');
+	assert(
+		'required local acceptance fixtures are configured',
+		!requireFixtures || (
+			qaUser && qaPassword && emailMessageId && expectedEmailKey && couponCode && keyOrderUrl
+			&& process.env.ITSOFT_ORDER_WAITING_URL
+			&& process.env.ITSOFT_ORDER_FAILED_URL
+			&& process.env.ITSOFT_ORDER_PAID_URL
+		),
+	);
 
 	const evaluate = async (expression) => {
 		const result = await client.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
@@ -521,7 +538,27 @@ try {
 	assert('mobile variable product enables purchasing after selection', mobileVariableSelected.active === 1 && !mobileVariableSelected.primaryDisabled && mobileVariableSelected.overflow <= 1, JSON.stringify(mobileVariableSelected));
 	await capture('product-variable-selected-390.png');
 
-	await navigate(1440, 1000, '/cart/?add-to-cart=327');
+	await navigate(1440, 1000, '/cart/');
+	const emptyCart = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.cart-page--empty')),
+		emptyState: Boolean(document.querySelector('.cart-empty-state, .woocommerce-info')),
+		catalogAction: Boolean(document.querySelector('a[href*="/shop"]')),
+	}))()`);
+	assert('desktop empty cart preserves the Paper empty state', emptyCart.page && emptyCart.emptyState && emptyCart.catalogAction && emptyCart.overflow <= 1, JSON.stringify(emptyCart));
+	await capture('cart-empty-1440.png');
+
+	await navigate(390, 844, '/cart/');
+	const emptyCartMobile = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.cart-page--empty')),
+		emptyState: Boolean(document.querySelector('.cart-empty-state, .woocommerce-info')),
+	}))()`);
+	assert('mobile empty cart fits the Paper empty state', emptyCartMobile.page && emptyCartMobile.emptyState && emptyCartMobile.overflow <= 1, JSON.stringify(emptyCartMobile));
+	await capture('cart-empty-390.png');
+
+	await navigate(1440, 1000, '/checkout/?add-to-cart=362');
+	await navigate(1440, 1000, '/cart/');
 	const desktopCart = await evaluate(`(() => ({
 		overflow: document.documentElement.scrollWidth - innerWidth,
 		page: Boolean(document.querySelector('.cart-page')),
@@ -564,8 +601,15 @@ try {
 		form: Boolean(document.querySelector('form.checkout, .wc-block-checkout')),
 		progress: document.querySelectorAll('.cart-steps__item').length,
 		payment: Boolean(document.querySelector('#payment, .wc-block-checkout__payment-method')),
+		paymentRadio: (() => {
+			const input = document.querySelector('#payment ul.payment_methods input[type="radio"]');
+			if (!input) return false;
+			const style = getComputedStyle(input);
+			const rect = input.getBoundingClientRect();
+			return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0 && rect.width >= 17 && rect.height >= 17;
+		})(),
 	}))()`);
-	assert('desktop checkout preserves form, progress and payment areas', desktopCheckout.page && desktopCheckout.form && desktopCheckout.progress >= 3 && desktopCheckout.payment, JSON.stringify(desktopCheckout));
+	assert('desktop checkout preserves form, progress and a visible payment choice', desktopCheckout.page && desktopCheckout.form && desktopCheckout.progress >= 3 && desktopCheckout.payment && desktopCheckout.paymentRadio, JSON.stringify(desktopCheckout));
 	assert('desktop checkout has no horizontal overflow', desktopCheckout.overflow <= 1, `${desktopCheckout.overflow}px`);
 	await capture('checkout-1440.png');
 
@@ -578,6 +622,209 @@ try {
 	}))()`);
 	assert('mobile checkout keeps all fields inside the viewport', mobileCheckout.page && mobileCheckout.fields >= 2 && mobileCheckout.wideFields === 0 && mobileCheckout.overflow <= 1, JSON.stringify(mobileCheckout));
 	await capture('checkout-390.png');
+
+	await evaluate(`document.querySelector('[data-checkout-note-toggle]')?.click()`);
+	await evaluate(`document.querySelector('[data-checkout-coupon-toggle]')?.click()`);
+	const optionalCheckout = await evaluate(`(() => ({
+		noteVisible: Boolean(document.querySelector('[data-checkout-note]')) && !document.querySelector('[data-checkout-note]').hidden,
+		couponVisible: Boolean(document.querySelector('[data-checkout-coupon]')) && !document.querySelector('[data-checkout-coupon]').hidden,
+		overflow: document.documentElement.scrollWidth - innerWidth,
+	}))()`);
+	assert('mobile checkout expands Paper coupon and order note controls', optionalCheckout.noteVisible && optionalCheckout.couponVisible && optionalCheckout.overflow <= 1, JSON.stringify(optionalCheckout));
+	await capture('checkout-optional-390.png');
+
+	if (couponCode) {
+		const couponBefore = await evaluate(`document.querySelector('.paper-order-summary__total')?.innerText || ''`);
+		await evaluate(`(() => {
+			const input = document.querySelector('[name="paper_coupon_code"]');
+			if (!input) return;
+			input.value = ${JSON.stringify(couponCode)};
+			document.querySelector('[data-checkout-coupon-apply]')?.click();
+		})()`);
+		await delay(2200);
+		const couponAfter = await evaluate(`(() => ({
+			total: document.querySelector('.paper-order-summary__total')?.innerText || '',
+			discount: Boolean(document.querySelector('.paper-order-summary__discount')),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+		}))()`);
+		assert('checkout coupon applies through WooCommerce AJAX and refreshes the Paper summary', couponAfter.discount && couponAfter.total !== couponBefore && couponAfter.overflow <= 1, JSON.stringify({ before: couponBefore, after: couponAfter }));
+		await capture('checkout-coupon-applied-390.png');
+	}
+
+	const submitMismatchedCheckout = async (width, screenshotName) => {
+		await navigate(width, 1000, '/checkout/');
+		await evaluate(`(() => {
+			const values = {
+				billing_email: 'paper-mismatch-a@example.test',
+				billing_email_confirm: 'paper-mismatch-b@example.test',
+				billing_first_name: 'Paper',
+				billing_last_name: 'QA',
+				billing_phone: '+79990000000',
+			};
+			for (const [name, value] of Object.entries(values)) {
+				const field = document.querySelector('[name="' + name + '"]');
+				if (!field) continue;
+				field.value = value;
+				field.dispatchEvent(new Event('input', { bubbles: true }));
+				field.dispatchEvent(new Event('change', { bubbles: true }));
+			}
+			document.querySelector('#place_order')?.click();
+		})()`);
+		await delay(1800);
+		const mismatch = await evaluate(`(() => {
+			const notice = document.querySelector('.woocommerce-NoticeGroup-checkout, .woocommerce-error, [role="alert"]');
+			const confirm = document.querySelector('[name="billing_email_confirm"]');
+			return {
+				text: notice?.innerText || '',
+				invalid: confirm?.getAttribute('aria-invalid') === 'true' || confirm?.closest('.woocommerce-invalid') !== null,
+				inline: confirm?.closest('.form-row')?.querySelector('.paper-checkout__field-error')?.innerText || '',
+				overflow: document.documentElement.scrollWidth - innerWidth,
+			};
+		})()`);
+		assert(`${width <= 575 ? 'mobile' : 'desktop'} checkout rejects mismatched e-mail before order creation`, /проверьте данные/i.test(mismatch.text) && mismatch.invalid && /совпад/i.test(mismatch.inline) && mismatch.overflow <= 1, JSON.stringify(mismatch));
+		await capture(screenshotName);
+	};
+
+	await submitMismatchedCheckout(1440, 'checkout-email-error-1440.png');
+	await submitMismatchedCheckout(390, 'checkout-email-error-390.png');
+
+	if (qaUser && qaPassword) {
+		await navigate(1440, 1000, '/wp-login.php');
+		const loginNavigation = client.once('Page.loadEventFired');
+		await evaluate(`(() => {
+			document.querySelector('#user_login').value = ${JSON.stringify(qaUser)};
+			document.querySelector('#user_pass').value = ${JSON.stringify(qaPassword)};
+			document.querySelector('#loginform').requestSubmit();
+		})()`);
+		await Promise.race([loginNavigation, delay(5000)]);
+		await delay(500);
+		const loginState = await evaluate(`({ loggedIn: document.body.classList.contains('logged-in'), url: location.href })`);
+		assert('local QA customer logs in before the account checkout state', loginState.loggedIn, JSON.stringify(loginState));
+		await navigate(1440, 1000, '/cart/');
+		const cartNormalization = client.once('Page.loadEventFired');
+		const cartSubmitted = await evaluate(`(() => {
+			const form = document.querySelector('.woocommerce-cart-form');
+			const update = form?.querySelector('[name="update_cart"]');
+			const quantities = [...(form?.querySelectorAll('input.qty') || [])];
+			if (!form || !update || !quantities.length) return false;
+			quantities.forEach((field) => { field.value = '1'; field.dispatchEvent(new Event('change', { bubbles: true })); });
+			update.disabled = false;
+			update.click();
+			return true;
+		})()`);
+		if (cartSubmitted) {
+			await Promise.race([cartNormalization, delay(5000)]);
+			await delay(500);
+		}
+		await navigate(1440, 1000, '/checkout/');
+		const accountCheckout = await evaluate(`(() => ({
+			loggedIn: document.body.classList.contains('logged-in'),
+			badge: Boolean(document.querySelector('.paper-checkout__account-badge')),
+			createAccount: Boolean(document.querySelector('#createaccount')),
+			emailReadonly: document.querySelector('[name="billing_email"]')?.readOnly === true,
+			overflow: document.documentElement.scrollWidth - innerWidth,
+		}))()`);
+		assert('authenticated checkout keeps the Paper account state and locked account e-mail', accountCheckout.loggedIn && accountCheckout.badge && !accountCheckout.createAccount && accountCheckout.emailReadonly && accountCheckout.overflow <= 1, JSON.stringify(accountCheckout));
+		await capture('checkout-account-1440.png');
+
+		await navigate(390, 844, '/checkout/');
+		const mobileAccountCheckout = await evaluate(`(() => ({
+			badge: Boolean(document.querySelector('.paper-checkout__account-badge')),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
+		}))()`);
+		assert('mobile authenticated checkout matches the Paper account state', mobileAccountCheckout.badge && mobileAccountCheckout.wideFields === 0 && mobileAccountCheckout.overflow <= 1, JSON.stringify(mobileAccountCheckout));
+		await capture('checkout-account-390.png');
+
+	}
+
+	const resultFixtures = [
+		['waiting', process.env.ITSOFT_ORDER_WAITING_URL],
+		['failed', process.env.ITSOFT_ORDER_FAILED_URL],
+		['paid', process.env.ITSOFT_ORDER_PAID_URL],
+	].filter(([, url]) => Boolean(url));
+
+	for (const [state, url] of resultFixtures) {
+		await navigate(1440, 1000, url);
+		const desktopResult = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			state: document.querySelector('.paper-order-result')?.className || '',
+			summary: Boolean(document.querySelector('.paper-order-result__summary')),
+		}))()`);
+		assert(`desktop ${state} order result matches the Paper state`, desktopResult.state.includes(`paper-order-result--${state}`) && desktopResult.summary && desktopResult.overflow <= 1, JSON.stringify(desktopResult));
+		await capture(`order-${state}-1440.png`);
+
+		await navigate(390, 844, url);
+		const mobileResult = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			state: document.querySelector('.paper-order-result')?.className || '',
+			actionsFit: [...document.querySelectorAll('.paper-order-result__actions a')].every((link) => link.getBoundingClientRect().right <= innerWidth + 1),
+		}))()`);
+		assert(`mobile ${state} order result fits the Paper state`, mobileResult.state.includes(`paper-order-result--${state}`) && mobileResult.actionsFit && mobileResult.overflow <= 1, JSON.stringify(mobileResult));
+		await capture(`order-${state}-390.png`);
+	}
+
+	if (keyOrderUrl) {
+		await navigate(1440, 1000, keyOrderUrl);
+		const protectedKeys = await evaluate(`(() => {
+			const control = document.querySelector('[data-license-control]');
+			const value = control?.querySelector('[data-license-value]');
+			const section = document.querySelector('.itsoft-license-keys');
+			return {
+				section: Boolean(section) && section.getBoundingClientRect().height > 0 && getComputedStyle(section).display !== 'none',
+				masked: Boolean(value?.dataset.masked) && value?.textContent.trim() === value?.dataset.masked,
+				reveal: Boolean(control?.querySelector('[data-license-reveal]')),
+				copy: Boolean(control?.querySelector('[data-license-copy]')),
+				overflow: document.documentElement.scrollWidth - innerWidth,
+			};
+		})()`);
+		assert('protected paid order renders the real masked key controls', protectedKeys.section && protectedKeys.masked && protectedKeys.reveal && protectedKeys.copy && protectedKeys.overflow <= 1, JSON.stringify(protectedKeys));
+		await evaluate(`document.querySelector('[data-license-reveal]')?.click()`);
+		const revealedKey = await evaluate(`document.querySelector('[data-license-value]')?.textContent.trim() || ''`);
+		assert('protected paid order reveals only the fixture key on demand', revealedKey === expectedEmailKey, revealedKey);
+		await capture('order-paid-with-key-1440.png');
+
+		await navigate(390, 844, keyOrderUrl);
+		const mobileProtectedKeys = await evaluate(`(() => ({
+			section: (() => {
+				const section = document.querySelector('.itsoft-license-keys');
+				return Boolean(section) && section.getBoundingClientRect().height > 0 && getComputedStyle(section).display !== 'none';
+			})(),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			controlsFit: [...document.querySelectorAll('[data-license-control] button')].every((button) => button.getBoundingClientRect().right <= innerWidth + 1),
+		}))()`);
+		assert('mobile protected paid order keeps real key controls inside the viewport', mobileProtectedKeys.section && mobileProtectedKeys.controlsFit && mobileProtectedKeys.overflow <= 1, JSON.stringify(mobileProtectedKeys));
+		await capture('order-paid-with-key-390.png');
+	}
+
+	if (qaUser && qaPassword) {
+		await navigate(1440, 1000, '/my-account/');
+		const logoutUrl = await evaluate(`document.querySelector('a[href*="customer-logout"]')?.href || ''`);
+		if (logoutUrl) await navigate(1440, 1000, logoutUrl);
+	}
+
+	if (emailMessageId) {
+		const response = await fetch(`${mailpitUrl}/api/v1/message/${encodeURIComponent(emailMessageId)}`);
+		const message = await response.json();
+		const contentValid = /Лицензионные ключи/i.test(message.Subject || '')
+			&& /itsoft-email-card/.test(message.HTML || '')
+			&& (!expectedEmailKey || (message.HTML || '').includes(expectedEmailKey));
+		assert('license fulfillment sends the real branded key email to local Mailpit', response.ok && contentValid, JSON.stringify({ status: response.status, subject: message.Subject }));
+
+		for (const [width, height, suffix] of [[1440, 1000, '1440'], [390, 844, '390']]) {
+			await client.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width <= 575 });
+			const frameTree = await client.send('Page.getFrameTree');
+			await client.send('Page.setDocumentContent', { frameId: frameTree.frameTree.frame.id, html: message.HTML });
+			await delay(800);
+			const emailLayout = await evaluate(`(() => ({
+				card: Boolean(document.querySelector('.itsoft-email-card')),
+				overflow: document.documentElement.scrollWidth - innerWidth,
+				cardWidth: Math.round(document.querySelector('.itsoft-email-card')?.getBoundingClientRect().width || 0),
+			}))()`);
+			assert(`${width <= 575 ? 'mobile' : 'desktop'} branded key email matches the Paper card`, emailLayout.card && emailLayout.overflow <= 1 && emailLayout.cardWidth <= Math.min(620, width - 32), JSON.stringify(emailLayout));
+			await capture(`license-email-${suffix}.png`);
+		}
+	}
 
 	await navigate(1440, 1000, '/my-account/');
 	const desktopAccount = await evaluate(`(() => ({
