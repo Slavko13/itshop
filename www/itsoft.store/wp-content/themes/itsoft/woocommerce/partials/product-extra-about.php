@@ -30,7 +30,7 @@ $has_about_sections = $has_content || $has_faq;
 <div class="<?php echo esc_attr( $content_wrapper_class ); ?>">
 	<?php if ( $has_content ) : ?>
 		<div class="product-extra__article">
-			<h2 class="product-extra__article-title">Описание товара</h2>
+			<h2 class="product-extra__article-title"><span class="product-extra__article-title-desktop">Описание товара</span><span class="product-extra__article-title-mobile">О товаре</span></h2>
 			<div class="product-extra__article-content">
 				<?php
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- content is pre-sanitized via the_content filter.
@@ -42,7 +42,7 @@ $has_about_sections = $has_content || $has_faq;
 
 	<?php if ( $has_faq ) : ?>
 		<div class="product-extra__faq" data-product-faq>
-			<h2 class="product-extra__faq-title">Вопросы и ответы</h2>
+			<h2 class="product-extra__faq-title">Вопросы о товаре</h2>
 			<div class="product-extra__faq-list" data-faq-list>
 				<?php foreach ( $faq_items as $index => $faq_item ) : ?>
 					<?php

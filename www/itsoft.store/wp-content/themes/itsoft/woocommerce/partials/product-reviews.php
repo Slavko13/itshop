@@ -34,7 +34,7 @@ $container_attrs = sprintf(
 				aria-controls="review_form_wrapper"
 				aria-expanded="false"
 			>
-				<?php esc_html_e( 'Написать отзыв', 'itsoft' ); ?>
+				<?php echo esc_html( $reviews_context['total'] ? __( 'Написать отзыв', 'itsoft' ) : __( 'Оставить первый отзыв', 'itsoft' ) ); ?>
 			</a>
 		</header>
 

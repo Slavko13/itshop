@@ -42,6 +42,13 @@ if ( $product instanceof WC_Product ) {
 
 $product_card_context = $single_product_context['product_card'];
 
+// Paper treats variation selection as an explicit step on the product page.
+// Catalogue cards may still use WooCommerce defaults, but a single variable
+// product must start without a preselected option.
+if ( $product instanceof WC_Product_Variable && isset( $product_card_context['variations'] ) ) {
+	$product_card_context['variations']['active_id'] = null;
+}
+
 $product_purchase_context = wp_parse_args(
 	$single_product_context['purchase'] ?? array(),
 	array(
@@ -91,6 +98,8 @@ $product_id = (int) $single_product_context['product_id'];
 $cart_context = isset( $product_card_context['cart'] ) && is_array( $product_card_context['cart'] )
 	? $product_card_context['cart']
 	: array();
+$has_selected_variation = ! ( $product instanceof WC_Product_Variable )
+	|| ! empty( $product_card_context['variations']['active_id'] );
 $has_extra_content = ! empty( $product_extra_context['attributes'] )
 	|| ! empty( $product_extra_context['has_tags'] )
 	|| ! empty( $product_extra_context['has_download'] )
@@ -189,6 +198,13 @@ $has_about_content = ! empty( $product_extra_context['attributes'] )
 					</span>
 				</div>
 
+				<?php if ( ! empty( $product_extra_context['download']['button_url'] ) ) : ?>
+					<a class="product-purchase__download" href="<?php echo esc_url( $product_extra_context['download']['button_url'] ); ?>">
+						<span aria-hidden="true">↓</span>
+						Скачать программу
+					</a>
+				<?php endif; ?>
+
 				<div class="product-purchase__actions">
 					<?php
 					get_template_part(
@@ -205,7 +221,7 @@ $has_about_content = ! empty( $product_extra_context['attributes'] )
 						type="button"
 						data-product-checkout
 						data-checkout-url="<?php echo esc_url( wc_get_checkout_url() ); ?>"
-						<?php echo empty( $cart_context['is_purchasable'] ) || empty( $cart_context['is_in_stock'] ) ? 'disabled' : ''; ?>
+						<?php echo empty( $cart_context['is_purchasable'] ) || empty( $cart_context['is_in_stock'] ) || ! $has_selected_variation ? 'disabled' : ''; ?>
 					>
 						Оформить заказ
 					</button>
@@ -250,27 +266,13 @@ $has_about_content = ! empty( $product_extra_context['attributes'] )
 				array(
 					'product_id' => $product_id,
 					'content'    => $product_content_context,
-					'faq'        => $product_faq_context,
+					'faq'        => array( 'items' => array(), 'has_items' => false ),
 					'extra'      => $product_extra_context,
 				)
 			);
 			?>
 			</div>
 		</div>
-		<?php endif; ?>
-
-		<?php if ( ! empty( $product_purchase_context['steps'] ) ) : ?>
-		<section class="product-steps" aria-labelledby="product-steps-title">
-			<div class="product-section-heading">
-				<span>ПОСЛЕ ПОКУПКИ</span>
-				<h2 id="product-steps-title"><?php echo $product_purchase_context['is_virtual'] ? 'Как получить и активировать' : 'Как получить заказ'; ?></h2>
-			</div>
-			<ol class="product-steps__list">
-				<?php foreach ( $product_purchase_context['steps'] as $index => $step ) : ?>
-					<li class="product-step"><span class="product-step__number"><?php echo esc_html( (string) ( $index + 1 ) ); ?></span><span><strong><?php echo esc_html( $step['title'] ); ?></strong><small><?php echo esc_html( $step['text'] ); ?></small></span></li>
-				<?php endforeach; ?>
-			</ol>
-		</section>
 		<?php endif; ?>
 
 		<?php if ( $product_extra_context['has_tags'] || $product_extra_context['has_download'] ) : ?>
@@ -289,6 +291,37 @@ $has_about_content = ! empty( $product_extra_context['attributes'] )
 			);
 			?>
 		</div>
+		<?php endif; ?>
+
+		<?php if ( ! empty( $product_purchase_context['steps'] ) ) : ?>
+		<section class="product-steps" aria-labelledby="product-steps-title">
+			<div class="product-section-heading">
+				<span>ПОСЛЕ ПОКУПКИ</span>
+				<h2 id="product-steps-title"><?php echo $product_purchase_context['is_virtual'] ? 'Как получить и активировать' : 'Как получить заказ'; ?></h2>
+			</div>
+			<ol class="product-steps__list">
+				<?php foreach ( $product_purchase_context['steps'] as $index => $step ) : ?>
+					<li class="product-step"><span class="product-step__number"><?php echo esc_html( (string) ( $index + 1 ) ); ?></span><span><strong><?php echo esc_html( $step['title'] ); ?></strong><small><?php echo esc_html( $step['text'] ); ?></small></span></li>
+				<?php endforeach; ?>
+			</ol>
+		</section>
+		<?php endif; ?>
+
+		<?php if ( ! empty( $product_faq_context['has_items'] ) ) : ?>
+		<section class="product-extra__questions" aria-label="Вопросы о товаре">
+			<?php
+			get_template_part(
+				'woocommerce/partials/product-extra',
+				'about',
+				array(
+					'product_id' => $product_id,
+					'content'    => array( 'has_content' => false, 'rendered' => '' ),
+					'faq'        => $product_faq_context,
+					'extra'      => array( 'content_wrapper_class' => 'product-extra__questions-content' ),
+				)
+			);
+			?>
+		</section>
 		<?php endif; ?>
 	</div>
 	<?php endif; ?>

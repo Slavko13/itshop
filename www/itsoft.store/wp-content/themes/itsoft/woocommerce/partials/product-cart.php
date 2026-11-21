@@ -55,7 +55,8 @@ if ( ! $is_in_stock ) {
 	$button_default_ui_text = esc_html__( 'Недоступно для покупки', 'itsoft' );
 }
 
-$button_disabled_attr = ( ! $is_purchasable || ! $is_in_stock ) ? ' disabled' : '';
+$requires_variation_selection = 'variable' === ( $cart_context['product_type'] ?? '' ) && ! $active_variation_id;
+$button_disabled_attr         = ( ! $is_purchasable || ! $is_in_stock || $requires_variation_selection ) ? ' disabled' : '';
 
 $product_id         = isset( $cart_context['product_id'] ) ? (int) $cart_context['product_id'] : 0;
 $product_type       = $cart_context['product_type'] ?? 'simple';
@@ -157,6 +158,7 @@ foreach ( $wrapper_data_attributes as $attr_name => $attr_value ) {
 			data-cart-button-default="<?php echo esc_attr( $button_default_ui_text ); ?>"
 			data-cart-button-in-cart-top="<?php echo esc_attr( $button_in_cart_text ); ?>"
 			data-cart-button-in-cart-bottom="<?php esc_attr_e( 'Перейти', 'itsoft' ); ?>"
+			data-server-disabled="<?php echo ! $is_purchasable || ! $is_in_stock ? '1' : '0'; ?>"
 			data-product-id="<?php echo esc_attr( $cart_context['product_id'] ?? 0 ); ?>"
 			data-product-type="<?php echo esc_attr( $cart_context['product_type'] ?? '' ); ?>"
 			data-add-to-cart-url="<?php echo esc_url( $button_url ); ?>"

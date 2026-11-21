@@ -337,6 +337,100 @@ try {
 	assert('mobile catalog search fits the viewport', mobileCatalog.searchWidth > 0 && mobileCatalog.searchWidth <= mobileCatalog.viewport - 40 && mobileCatalog.overflow <= 1, JSON.stringify(mobileCatalog));
 	await capture('catalog-office-390.png');
 
+	await navigate(1440, 1000, '/product/microsoft-office-2024-ltsc-professional-plus/');
+	const desktopProduct = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		page: Boolean(document.querySelector('.product-page')),
+		sideBySide: (() => {
+			const image = document.querySelector('.product-images')?.getBoundingClientRect();
+			const details = document.querySelector('.product-details')?.getBoundingClientRect();
+			return Boolean(image && details && details.left >= image.right - 1);
+		})(),
+		imageHeight: Math.round(document.querySelector('.product-images')?.getBoundingClientRect().height || 0),
+		title: document.querySelector('.product-title')?.innerText.trim(),
+		primaryAction: Boolean(document.querySelector('.product-purchase__actions .cart__btn')),
+		secondaryAction: Boolean(document.querySelector('.product-purchase__checkout')),
+		activeFaqColor: (() => {
+			const text = document.querySelector('.product-extra__faq-item.active .product-extra__faq-question-text');
+			return text ? getComputedStyle(text).color : '';
+		})(),
+		visibleUpsells: [...document.querySelectorAll('.product-upsells-grid > .catalog-card')].filter((card) => getComputedStyle(card).display !== 'none').length,
+	}))()`);
+	assert('desktop product preserves the Paper two-column purchase flow', desktopProduct.page && desktopProduct.sideBySide && desktopProduct.imageHeight >= 400 && desktopProduct.primaryAction && desktopProduct.secondaryAction, JSON.stringify(desktopProduct));
+	assert('desktop product keeps the real WooCommerce title and no overflow', desktopProduct.title?.includes('Office 2024') && desktopProduct.overflow <= 1, JSON.stringify(desktopProduct));
+	assert('desktop product keeps readable FAQ and exactly three related cards', desktopProduct.activeFaqColor === 'rgb(33, 25, 54)' && desktopProduct.visibleUpsells === 3, JSON.stringify(desktopProduct));
+	await evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+	await delay(150);
+	await evaluate(`window.scrollTo(0, 0)`);
+	await capture('product-simple-1440.png');
+
+	await navigate(390, 844, '/product/microsoft-office-2024-ltsc-professional-plus/');
+	const mobileProduct = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		stacked: (() => {
+			const image = document.querySelector('.product-images')?.getBoundingClientRect();
+			const details = document.querySelector('.product-details')?.getBoundingClientRect();
+			return Boolean(image && details && details.top >= image.bottom - 1);
+		})(),
+		actionsFit: [...document.querySelectorAll('.product-purchase__actions button')].every((button) => {
+			const rect = button.getBoundingClientRect();
+			return rect.left >= 0 && rect.right <= innerWidth;
+		}),
+		actionGap: (() => {
+			const primary = document.querySelector('.product-purchase__actions .cart__btn')?.getBoundingClientRect();
+			const secondary = document.querySelector('.product-purchase__checkout')?.getBoundingClientRect();
+			return primary && secondary ? Math.round(secondary.top - primary.bottom) : 999;
+		})(),
+		compactTags: [...document.querySelectorAll('.product-extra__resources .product-extra__tag')].every((tag) => tag.getBoundingClientRect().height <= 30),
+		visibleUpsells: [...document.querySelectorAll('.product-upsells-grid > .catalog-card')].filter((card) => getComputedStyle(card).display !== 'none').length,
+		stickyHidden: getComputedStyle(document.querySelector('.product-sticky-buy')).display === 'none',
+	}))()`);
+	assert('mobile product stacks cleanly with native actions', mobileProduct.stacked && mobileProduct.actionsFit && mobileProduct.actionGap <= 16 && mobileProduct.stickyHidden && mobileProduct.overflow <= 1, JSON.stringify(mobileProduct));
+	assert('mobile product keeps compact package tags and exactly three related cards', mobileProduct.compactTags && mobileProduct.visibleUpsells === 3, JSON.stringify(mobileProduct));
+	await evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`);
+	await delay(150);
+	await evaluate(`window.scrollTo(0, 0)`);
+	await capture('product-simple-390.png');
+
+	await navigate(1440, 1000, '/product/microsoft-office-2021-professional-plus/');
+	const variableProduct = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		options: document.querySelectorAll('.options__item').length,
+		active: document.querySelectorAll('.options__item.option_active').length,
+		primaryDisabled: Boolean(document.querySelector('.product-purchase__actions .cart__btn')?.disabled),
+		secondaryDisabled: Boolean(document.querySelector('.product-purchase__checkout')?.disabled),
+	}))()`);
+	assert('variable product starts in the unselected Paper state', variableProduct.options >= 2 && variableProduct.active === 0 && variableProduct.primaryDisabled && variableProduct.secondaryDisabled && variableProduct.overflow <= 1, JSON.stringify(variableProduct));
+	await capture('product-variable-empty-1440.png');
+	await evaluate(`document.querySelector('.options__item')?.click()`);
+	await delay(200);
+	const selectedVariableProduct = await evaluate(`(() => ({
+		active: document.querySelectorAll('.options__item.option_active').length,
+		primaryDisabled: Boolean(document.querySelector('.product-purchase__actions .cart__btn')?.disabled),
+		price: document.querySelector('.prices__current')?.innerText.trim(),
+	}))()`);
+	assert('variable product enables purchasing after a variation is selected', selectedVariableProduct.active === 1 && !selectedVariableProduct.primaryDisabled && Boolean(selectedVariableProduct.price), JSON.stringify(selectedVariableProduct));
+	await capture('product-variable-selected-1440.png');
+
+	await navigate(390, 844, '/product/microsoft-office-2021-professional-plus/');
+	const mobileVariable = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		options: document.querySelectorAll('.options__item').length,
+		active: document.querySelectorAll('.options__item.option_active').length,
+		primaryDisabled: Boolean(document.querySelector('.product-purchase__actions .cart__btn')?.disabled),
+	}))()`);
+	assert('mobile variable product preserves the unselected state', mobileVariable.options >= 2 && mobileVariable.active === 0 && mobileVariable.primaryDisabled && mobileVariable.overflow <= 1, JSON.stringify(mobileVariable));
+	await capture('product-variable-empty-390.png');
+	await evaluate(`document.querySelector('.options__item')?.click()`);
+	await delay(200);
+	const mobileVariableSelected = await evaluate(`(() => ({
+		overflow: document.documentElement.scrollWidth - innerWidth,
+		active: document.querySelectorAll('.options__item.option_active').length,
+		primaryDisabled: Boolean(document.querySelector('.product-purchase__actions .cart__btn')?.disabled),
+	}))()`);
+	assert('mobile variable product enables purchasing after selection', mobileVariableSelected.active === 1 && !mobileVariableSelected.primaryDisabled && mobileVariableSelected.overflow <= 1, JSON.stringify(mobileVariableSelected));
+	await capture('product-variable-selected-390.png');
+
 	await navigate(1440, 1000, '/cart/?add-to-cart=327');
 	const desktopCart = await evaluate(`(() => ({
 		overflow: document.documentElement.scrollWidth - innerWidth,

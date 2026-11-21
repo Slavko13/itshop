@@ -175,7 +175,7 @@
 		constructor( root ) {
 			this.root = root;
 			this.options = Array.from( root.querySelectorAll( '[data-variation-id]' ) );
-		this.activeOption = this.options.find( ( option ) => option.classList.contains( 'option_active' ) ) || this.options[0] || null;
+			this.activeOption = this.options.find( ( option ) => option.classList.contains( 'option_active' ) ) || null;
 			this.listeners = new Set();
 
 			this.handleClick = this.handleClick.bind( this );
@@ -798,7 +798,7 @@
 			this.currentVariation = null;
 			this.activeCartKey = null;
 			this.isProcessing = false;
-			this.serverDisabled = this.button ? this.button.hasAttribute( 'disabled' ) : false;
+			this.serverDisabled = this.button ? this.button.dataset.serverDisabled === '1' : false;
 
 			this.handleButtonClick = this.handleButtonClick.bind( this );
 			this.handleQuantityChange = this.handleQuantityChange.bind( this );
@@ -1027,7 +1027,8 @@
 			const isLoading = state === 'loading';
 			this.button.dataset.cartState = state;
 
-			const shouldDisable = isLoading || this.serverDisabled;
+			const needsVariation = this.productType === 'variable' && ( ! this.currentVariation || ! this.currentVariation.id );
+			const shouldDisable = isLoading || this.serverDisabled || needsVariation;
 			this.button.disabled = shouldDisable;
 
 			if ( this.serverDisabled ) {

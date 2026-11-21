@@ -76,6 +76,9 @@
 
 		const checkoutUrl = checkoutButton.dataset.checkoutUrl || '/checkout/';
 		let waitingForCart = false;
+		const syncDisabledState = () => {
+			checkoutButton.disabled = addButton.disabled;
+		};
 
 		const goToCheckout = () => window.location.assign( checkoutUrl );
 
@@ -100,6 +103,9 @@
 				goToCheckout();
 			}
 		} );
+
+		new MutationObserver( syncDisabledState ).observe( addButton, { attributes: true } );
+		syncDisabledState();
 	}
 
 	if ( document.readyState === 'loading' ) {
