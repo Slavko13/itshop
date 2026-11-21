@@ -24,21 +24,21 @@ Status legend:
 | Paper IDs | Artboard family | WordPress target | Status |
 | --- | --- | --- | --- |
 | `10FK-0`, `116R-0` | 1.01 Home, 1440 / 390 | `/` | implemented |
-| `11IK-0`, `11S5-0` | 1.02 Licence catalogue, 1440 / 390 | `/shop/` | audit |
-| `11VS-0`, `125D-0` | 1.03 Sorting open, 1440 / 390 | shop/category ordering popover | audit |
+| `11IK-0`, `11S5-0` | 1.02 Licence catalogue, 1440 / 390 | `/shop/` | implemented |
+| `11VS-0`, `125D-0` | 1.03 Sorting open, 1440 / 390 | shop/category ordering popover | implemented |
 | `129L-0`, `12HE-0` | 1.04 Microsoft Office, 1440 / 390 | `/product-category/microsoft-office/` | implemented |
-| `12LQ-0`, `12Q6-0` | 1.05 Microsoft Windows, 1440 / 390 | `/product-category/microsoft-windows/` | audit |
-| `12UM-0`, `12Z7-0` | 1.06 Empty Microsoft 365, 1440 / 390 | empty product category fixture | fixture |
-| `132C-0`, `135Q-0` | 1.07 Empty SQL Server, 1440 / 390 | empty product category fixture | fixture |
+| `12LQ-0`, `12Q6-0` | 1.05 Microsoft Windows, 1440 / 390 | `/product-category/microsoft-windows/` | implemented |
+| `12UM-0`, `12Z7-0` | 1.06 Empty Microsoft 365, 1440 / 390 | empty product category fixture | implemented |
+| `132C-0`, `135Q-0` | 1.07 Empty SQL Server, 1440 / 390 | empty product category fixture | implemented |
 
 ## 2. Product card — 8
 
 | Paper IDs | Artboard family | WooCommerce state | Status |
 | --- | --- | --- | --- |
-| `1394-0`, `13KB-0` | 2.01 Office 2024 with five reviews | simple product + reviews | audit |
-| `13PB-0`, `13XJ-0` | 2.02 Office 2024 before first review | simple product + no reviews | audit |
-| `142J-0`, `144H-0` | 2.03 Key type choice | variable product, no option selected | audit |
-| `1465-0`, `1483-0` | 2.04 Key type selected | variable product, variation selected | audit |
+| `1394-0`, `13KB-0` | 2.01 Office 2024 with five reviews | simple product + reviews | implemented |
+| `13PB-0`, `13XJ-0` | 2.02 Office 2024 before first review | simple product + no reviews | implemented |
+| `142J-0`, `144H-0` | 2.03 Key type choice | variable product, no option selected | implemented |
+| `1465-0`, `1483-0` | 2.04 Key type selected | variable product, variation selected | implemented |
 
 ## 3. Purchase — 20
 

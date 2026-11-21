@@ -373,6 +373,26 @@ class CatalogOrdering {
 		this.menu.hidden = true;
 		this.button.setAttribute('aria-controls', this.menu.id);
 
+		const sheetHeader = document.createElement('div');
+		sheetHeader.className = 'catalog-sort__sheet-header';
+		sheetHeader.innerHTML = '<span class="catalog-sort__sheet-handle" aria-hidden="true"></span><strong>Сортировка</strong>';
+		const closeButton = document.createElement('button');
+		closeButton.className = 'catalog-sort__close';
+		closeButton.type = 'button';
+		closeButton.setAttribute('aria-label', 'Закрыть сортировку');
+		closeButton.textContent = '×';
+		closeButton.addEventListener('click', () => this.close(true));
+		sheetHeader.appendChild(closeButton);
+		this.menu.appendChild(sheetHeader);
+
+		const labels = {
+			menu_order: 'Рекомендуемые',
+			popularity: 'По популярности',
+			date: 'Сначала новые',
+			price: 'Сначала дешевле',
+			'price-desc': 'Сначала дороже',
+		};
+
 		Array.from(this.select.options).forEach((option, index) => {
 			const item = document.createElement('button');
 			item.className = 'catalog-sort__option';
@@ -383,7 +403,7 @@ class CatalogOrdering {
 			item.setAttribute('aria-selected', 'false');
 
 			const text = document.createElement('span');
-			text.textContent = option.textContent.trim();
+			text.textContent = labels[option.value] || option.textContent.trim();
 			item.appendChild(text);
 
 			const check = document.createElement('span');
@@ -436,7 +456,14 @@ class CatalogOrdering {
 		const selectedIndex = Math.max(0, this.select.selectedIndex);
 		const selectedOption = this.select.options[selectedIndex];
 		this.activeIndex = selectedIndex;
-		this.label.textContent = selectedOption ? selectedOption.textContent.trim() : '';
+		const labels = {
+			menu_order: 'Рекомендуемые',
+			popularity: 'По популярности',
+			date: 'Сначала новые',
+			price: 'Сначала дешевле',
+			'price-desc': 'Сначала дороже',
+		};
+		this.label.textContent = selectedOption ? (labels[selectedOption.value] || selectedOption.textContent.trim()) : '';
 		this.items.forEach((item, index) => {
 			item.setAttribute('aria-selected', String(index === selectedIndex));
 		});

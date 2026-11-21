@@ -1277,7 +1277,7 @@ add_filter('acf/settings/load_json', function ($paths) {
 
 add_filter( 'loop_shop_per_page', 'itsoft_catalog_products_per_page', 20 );
 function itsoft_catalog_products_per_page( $per_page ) {
-	return 9;
+	return function_exists( 'is_shop' ) && is_shop() ? 12 : 9;
 }
 
 add_filter( 'loop_shop_columns', 'itsoft_catalog_loop_columns' );

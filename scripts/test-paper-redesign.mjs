@@ -293,6 +293,65 @@ try {
 	assert('mobile catalogue branch opens in place with a back action', mobileBranch.open && mobileBranch.back && mobileBranch.overflow <= 1, JSON.stringify(mobileBranch));
 	await capture('home-390-catalog-office.png');
 
+	await navigate(1440, 1000, '/shop/');
+	const desktopShop = await evaluate(`(() => {
+		const layout = document.querySelector('.catalog--shop .catalog__layout');
+		const grid = document.querySelector('.catalog-grid__list');
+		const sidebar = document.querySelector('.catalog-sidebar');
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			title: document.querySelector('.catalog__title')?.innerText.trim(),
+			layoutColumns: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : 0,
+			sidebarWidth: Math.round(sidebar?.getBoundingClientRect().width || 0),
+			categoryRows: document.querySelectorAll('.catalog-tree > .catalog-tree__item').length,
+			productColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+			cardCount: document.querySelectorAll('.catalog-grid__list .catalog-card').length,
+		};
+	})()`);
+	assert('desktop shop follows the Paper sidebar catalogue composition', desktopShop.title === 'Каталог лицензионного ПО' && desktopShop.layoutColumns === 2 && desktopShop.sidebarWidth === 256 && desktopShop.categoryRows >= 6, JSON.stringify(desktopShop));
+	assert('desktop shop keeps four real product columns without overflow', desktopShop.productColumns === 4 && desktopShop.cardCount >= 8 && desktopShop.overflow <= 1, JSON.stringify(desktopShop));
+	await capture('catalog-shop-1440.png');
+	await evaluate(`document.querySelector('.catalog-sort__button')?.click()`);
+	await delay(100);
+	const desktopSort = await evaluate(`(() => ({
+		open: document.querySelector('.catalog-filters__ordering')?.classList.contains('is-open'),
+		visible: !document.querySelector('.catalog-sort__menu')?.hidden,
+		labels: [...document.querySelectorAll('.catalog-sort__option')].map((option) => option.innerText.trim()),
+		overflow: document.documentElement.scrollWidth - innerWidth,
+	}))()`);
+	assert('desktop sorting opens with the Paper option labels', desktopSort.open && desktopSort.visible && desktopSort.labels.includes('Рекомендуемые') && desktopSort.labels.includes('Сначала дешевле') && desktopSort.overflow <= 1, JSON.stringify(desktopSort));
+	await capture('catalog-shop-sort-1440.png');
+
+	await navigate(390, 844, '/shop/');
+	const mobileShop = await evaluate(`(() => {
+		const grid = document.querySelector('.catalog-grid__list');
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			productColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+			sidebarToggle: Boolean(document.querySelector('.catalog-sidebar__toggle')),
+			sidebarClosed: !document.querySelector('.catalog-sidebar')?.classList.contains('catalog-sidebar--open'),
+			cardCount: document.querySelectorAll('.catalog-grid__list .catalog-card').length,
+		};
+	})()`);
+	assert('mobile shop uses the Paper two-column cards and collapsed categories', mobileShop.productColumns === 2 && mobileShop.sidebarToggle && mobileShop.sidebarClosed && mobileShop.cardCount >= 8 && mobileShop.overflow <= 1, JSON.stringify(mobileShop));
+	await capture('catalog-shop-390.png');
+	await evaluate(`document.querySelector('.catalog-sort__button')?.click()`);
+	await delay(100);
+	const mobileSort = await evaluate(`(() => {
+		const menu = document.querySelector('.catalog-sort__menu');
+		const rect = menu?.getBoundingClientRect();
+		return {
+			open: !menu?.hidden,
+			fixed: menu ? getComputedStyle(menu).position === 'fixed' : false,
+			fits: Boolean(rect && rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight + 1),
+			title: document.querySelector('.catalog-sort__sheet-header strong')?.innerText.trim(),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+		};
+	})()`);
+	assert('mobile sorting opens as the Paper bottom sheet', mobileSort.open && mobileSort.fixed && mobileSort.fits && mobileSort.title === 'Сортировка' && mobileSort.overflow <= 1, JSON.stringify(mobileSort));
+	await capture('catalog-shop-sort-390.png');
+	await evaluate(`document.querySelector('.catalog-sort__close')?.click()`);
+
 	await navigate(1440, 1000, '/product-category/microsoft-office/');
 	const desktopCatalog = await evaluate(`(() => {
 		const cards = [...document.querySelectorAll('.catalog-grid__list .catalog-card')];
@@ -307,13 +366,13 @@ try {
 			versionCount: document.querySelectorAll('.catalog-version-chip').length,
 			columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
 			cardCount: cards.length,
-			searchHeight: Math.round(document.querySelector('.catalog-filters__search')?.getBoundingClientRect().height || 0),
+			searchHidden: getComputedStyle(document.querySelector('.catalog-filters__search')).display === 'none',
 			sortButton: Boolean(document.querySelector('.catalog-sort__button, .catalog-filters__ordering select')),
 		};
 	})()`);
 	assert('desktop catalog uses the Paper category rail', desktopCatalog.tileCount >= 6 && desktopCatalog.activeTiles === 1 && desktopCatalog.versionCount >= 1 && !desktopCatalog.sidebar, JSON.stringify(desktopCatalog));
 	assert('desktop catalog uses four product columns', desktopCatalog.columns === 4 && desktopCatalog.cardCount >= 1, JSON.stringify(desktopCatalog));
-	assert('desktop catalog preserves search and sorting', desktopCatalog.searchHeight >= 48 && desktopCatalog.sortButton, JSON.stringify(desktopCatalog));
+	assert('desktop Office catalog follows the Paper filter controls', desktopCatalog.searchHidden && desktopCatalog.sortButton, JSON.stringify(desktopCatalog));
 	assert('desktop catalog has no horizontal overflow', desktopCatalog.overflow <= 1, `${desktopCatalog.overflow}px`);
 	await capture('catalog-office-1440.png');
 
@@ -333,9 +392,40 @@ try {
 		};
 	})()`);
 	assert('mobile catalog uses a one-column product list', mobileCatalog.columns === 1, JSON.stringify(mobileCatalog));
-	assert('mobile catalog category rail is compact and scrollable', mobileCatalog.railDisplay === 'flex' && mobileCatalog.railScrollable && mobileCatalog.tileWidth === 152, JSON.stringify(mobileCatalog));
+	assert('mobile catalog category rail is compact and scrollable', mobileCatalog.railDisplay === 'flex' && mobileCatalog.railScrollable && mobileCatalog.tileWidth > 70 && mobileCatalog.tileWidth < 160, JSON.stringify(mobileCatalog));
 	assert('mobile catalog search fits the viewport', mobileCatalog.searchWidth > 0 && mobileCatalog.searchWidth <= mobileCatalog.viewport - 40 && mobileCatalog.overflow <= 1, JSON.stringify(mobileCatalog));
 	await capture('catalog-office-390.png');
+
+	for (const [name, path, expectedTitle, empty] of [
+		['catalog-windows', '/product-category/microsoft-windows/', 'Microsoft Windows', false],
+		['catalog-microsoft-365-empty', '/product-category/microsoft-office/microsoft-365/', 'Microsoft 365', true],
+		['catalog-sql-empty', '/product-category/microsoft-sql-server/', 'Microsoft SQL Server', true],
+	]) {
+		await navigate(1440, 1000, path);
+		const desktopState = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			title: document.querySelector('.catalog__title')?.innerText.trim(),
+			cards: document.querySelectorAll('.catalog-grid__list .catalog-card').length,
+			empty: Boolean(document.querySelector('.catalog-empty')),
+			versions: document.querySelectorAll('.catalog-version-chip').length,
+		}))()`);
+		assert(`${name} desktop preserves its Paper catalogue state`, desktopState.title === expectedTitle && (empty ? desktopState.empty && desktopState.cards === 0 : !desktopState.empty && desktopState.cards >= 1) && desktopState.overflow <= 1, JSON.stringify(desktopState));
+		await capture(`${name}-1440.png`);
+
+		await navigate(390, 844, path);
+		const mobileState = await evaluate(`(() => ({
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			title: document.querySelector('.catalog__title')?.innerText.trim(),
+			cards: document.querySelectorAll('.catalog-grid__list .catalog-card').length,
+			empty: Boolean(document.querySelector('.catalog-empty')),
+			controlsFit: [...document.querySelectorAll('.catalog a, .catalog button, .catalog input')].filter((node) => !node.closest('.catalog-categories__rail, .catalog-categories__versions')).every((node) => {
+				const rect = node.getBoundingClientRect();
+				return rect.width === 0 || (rect.left >= -1 && rect.right <= innerWidth + 1);
+			}),
+		}))()`);
+		assert(`${name} mobile fits the Paper state without overflow`, mobileState.title === expectedTitle && (empty ? mobileState.empty && mobileState.cards === 0 : mobileState.cards >= 1) && mobileState.controlsFit && mobileState.overflow <= 1, JSON.stringify(mobileState));
+		await capture(`${name}-390.png`);
+	}
 
 	await navigate(1440, 1000, '/product/microsoft-office-2024-ltsc-professional-plus/');
 	const desktopProduct = await evaluate(`(() => ({

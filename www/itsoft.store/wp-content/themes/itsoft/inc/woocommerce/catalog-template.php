@@ -279,11 +279,23 @@ if ( ! function_exists( 'itsoft_render_catalog_category_tree' ) ) {
 			);
 
 			$output .= '<div class="catalog-tree__row">';
+			$link_content = esc_html( $term->name );
+			if ( 0 === (int) $args['depth'] ) {
+				$artwork = itsoft_get_catalog_category_artwork( $term );
+				$icon    = '';
+				if ( ! empty( $artwork['url'] ) ) {
+					$icon = sprintf(
+						'<span class="catalog-tree__art" aria-hidden="true"><img src="%1$s" alt="" width="22" height="22" loading="lazy" decoding="async"></span>',
+						esc_url( $artwork['url'] )
+					);
+				}
+				$link_content = $icon . '<span class="catalog-tree__label">' . esc_html( $term->name ) . '</span>';
+			}
 			$output .= sprintf(
 				'<a class="%1$s" href="%2$s">%3$s</a>',
 				esc_attr( implode( ' ', array_filter( $link_classes ) ) ),
 				esc_url( $term_link ),
-				esc_html( $term->name )
+				$link_content
 			);
 
 			if ( ! empty( $children ) ) {
