@@ -93,7 +93,7 @@ do_action( 'woocommerce_before_cart' );
 		<div class="paper-cart__actions actions">
 			<?php if ( wc_coupons_enabled() ) : ?>
 				<div class="coupon">
-					<label for="coupon_code" class="screen-reader-text"><?php esc_html_e( 'Купон', 'itsoft' ); ?></label>
+					<label for="coupon_code" class="paper-cart__coupon-label"><?php esc_html_e( 'Купон', 'itsoft' ); ?></label>
 					<input type="text" name="coupon_code" class="input-text" id="coupon_code" value="" placeholder="<?php esc_attr_e( 'Код купона', 'itsoft' ); ?>">
 					<button type="submit" class="button" name="apply_coupon" value="<?php esc_attr_e( 'Применить', 'itsoft' ); ?>"><?php esc_html_e( 'Применить', 'itsoft' ); ?></button>
 					<?php do_action( 'woocommerce_cart_coupon' ); ?>

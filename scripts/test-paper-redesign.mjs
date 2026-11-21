@@ -584,14 +584,23 @@ try {
 		const couponRect = coupon?.getBoundingClientRect();
 		const inputRect = input?.getBoundingClientRect();
 		const buttonRect = button?.getBoundingClientRect();
+		const quantityRect = document.querySelector('.paper-cart__quantity')?.getBoundingClientRect();
+		const removeRect = document.querySelector('.paper-cart__remove')?.getBoundingClientRect();
+		const totalTitle = document.querySelector('.cart_totals h2');
+		const subtotal = document.querySelector('.cart_totals .cart-subtotal');
 		return {
 			overflow: document.documentElement.scrollWidth - innerWidth,
 			page: Boolean(document.querySelector('.cart-page')),
 			couponFits: Boolean(couponRect && inputRect && buttonRect) && inputRect.left >= couponRect.left && buttonRect.right <= couponRect.right + 1,
 			checkoutHeight: Math.round(document.querySelector('.checkout-button')?.getBoundingClientRect().height || 0),
+			catalogHidden: getComputedStyle(document.querySelector('.cart-page__catalog-link')).display === 'none',
+			removeBelowQuantity: Boolean(quantityRect && removeRect) && removeRect.top >= quantityRect.bottom - 1,
+			totalCompact: getComputedStyle(totalTitle).display === 'none' && getComputedStyle(subtotal).display === 'none',
+			benefitRows: [...document.querySelectorAll('.cart-benefits__item')].filter((item) => getComputedStyle(item).display !== 'none').length,
 		};
 	})()`);
 	assert('mobile cart coupon and checkout controls fit the viewport', mobileCart.page && mobileCart.couponFits && mobileCart.checkoutHeight >= 44 && mobileCart.overflow <= 1, JSON.stringify(mobileCart));
+	assert('mobile cart follows the compact Paper composition', mobileCart.catalogHidden && mobileCart.removeBelowQuantity && mobileCart.totalCompact && mobileCart.benefitRows === 2, JSON.stringify(mobileCart));
 	await capture('cart-390.png');
 
 	await navigate(1440, 1000, '/checkout/');
@@ -614,13 +623,18 @@ try {
 	await capture('checkout-1440.png');
 
 	await navigate(390, 844, '/checkout/');
-	const mobileCheckout = await evaluate(`(() => ({
-		overflow: document.documentElement.scrollWidth - innerWidth,
-		page: Boolean(document.querySelector('.checkout-page')),
-		fields: document.querySelectorAll('input, select, textarea').length,
-		wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
-	}))()`);
-	assert('mobile checkout keeps all fields inside the viewport', mobileCheckout.page && mobileCheckout.fields >= 2 && mobileCheckout.wideFields === 0 && mobileCheckout.overflow <= 1, JSON.stringify(mobileCheckout));
+	const mobileCheckout = await evaluate(`(() => {
+		const action = document.querySelector('#place_order')?.getBoundingClientRect();
+		const back = document.querySelector('.paper-checkout__back')?.getBoundingClientRect();
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			page: Boolean(document.querySelector('.checkout-page')),
+			fields: document.querySelectorAll('input, select, textarea').length,
+			wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
+			paperActions: Boolean(action && back) && action.width >= 300 && back.top >= action.bottom,
+		};
+	})()`);
+	assert('mobile checkout keeps all fields and Paper actions inside the viewport', mobileCheckout.page && mobileCheckout.fields >= 2 && mobileCheckout.wideFields === 0 && mobileCheckout.paperActions && mobileCheckout.overflow <= 1, JSON.stringify(mobileCheckout));
 	await capture('checkout-390.png');
 
 	await evaluate(`document.querySelector('[data-checkout-note-toggle]')?.click()`);
@@ -649,6 +663,22 @@ try {
 		}))()`);
 		assert('checkout coupon applies through WooCommerce AJAX and refreshes the Paper summary', couponAfter.discount && couponAfter.total !== couponBefore && couponAfter.overflow <= 1, JSON.stringify({ before: couponBefore, after: couponAfter }));
 		await capture('checkout-coupon-applied-390.png');
+		await evaluate(`(async () => {
+			const params = window.wc_checkout_params;
+			if (!params?.remove_coupon_nonce) return false;
+			const body = new URLSearchParams({ security: params.remove_coupon_nonce, coupon: ${JSON.stringify(couponCode)} });
+			await fetch(params.wc_ajax_url.replace('%%endpoint%%', 'remove_coupon'), {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+				body,
+				credentials: 'same-origin',
+			});
+			window.jQuery?.(document.body).trigger('update_checkout');
+			return true;
+		})()`);
+		await delay(1800);
+		const couponRemoved = await evaluate(`!document.querySelector('.paper-order-summary__discount')`);
+		assert('coupon fixture is removed before independent checkout states', couponRemoved);
 	}
 
 	const submitMismatchedCheckout = async (width, screenshotName) => {
@@ -678,10 +708,15 @@ try {
 				text: notice?.innerText || '',
 				invalid: confirm?.getAttribute('aria-invalid') === 'true' || confirm?.closest('.woocommerce-invalid') !== null,
 				inline: confirm?.closest('.form-row')?.querySelector('.paper-checkout__field-error')?.innerText || '',
+				separated: (() => {
+					const title = notice?.querySelector('strong')?.getBoundingClientRect();
+					const copy = notice?.querySelector('span')?.getBoundingClientRect();
+					return Boolean(title && copy) && copy.top >= title.bottom;
+				})(),
 				overflow: document.documentElement.scrollWidth - innerWidth,
 			};
 		})()`);
-		assert(`${width <= 575 ? 'mobile' : 'desktop'} checkout rejects mismatched e-mail before order creation`, /проверьте данные/i.test(mismatch.text) && mismatch.invalid && /совпад/i.test(mismatch.inline) && mismatch.overflow <= 1, JSON.stringify(mismatch));
+		assert(`${width <= 575 ? 'mobile' : 'desktop'} checkout rejects mismatched e-mail before order creation`, /проверьте данные/i.test(mismatch.text) && mismatch.invalid && /совпад/i.test(mismatch.inline) && mismatch.separated && mismatch.overflow <= 1, JSON.stringify(mismatch));
 		await capture(screenshotName);
 	};
 
@@ -689,12 +724,19 @@ try {
 	await submitMismatchedCheckout(390, 'checkout-email-error-390.png');
 
 	if (qaUser && qaPassword) {
-		await navigate(1440, 1000, '/wp-login.php');
+		await navigate(1440, 1000, '/my-account/');
 		const loginNavigation = client.once('Page.loadEventFired');
 		await evaluate(`(() => {
-			document.querySelector('#user_login').value = ${JSON.stringify(qaUser)};
-			document.querySelector('#user_pass').value = ${JSON.stringify(qaPassword)};
-			document.querySelector('#loginform').requestSubmit();
+			const username = document.querySelector('#username');
+			const password = document.querySelector('#password');
+			const form = document.querySelector('form.woocommerce-form-login');
+			if (!username || !password || !form) return false;
+			username.value = ${JSON.stringify(qaUser)};
+			password.value = ${JSON.stringify(qaPassword)};
+			username.dispatchEvent(new Event('input', { bubbles: true }));
+			password.dispatchEvent(new Event('input', { bubbles: true }));
+			form.requestSubmit(form.querySelector('button[name="login"]'));
+			return true;
 		})()`);
 		await Promise.race([loginNavigation, delay(5000)]);
 		await delay(500);
@@ -728,12 +770,17 @@ try {
 		await capture('checkout-account-1440.png');
 
 		await navigate(390, 844, '/checkout/');
-		const mobileAccountCheckout = await evaluate(`(() => ({
-			badge: Boolean(document.querySelector('.paper-checkout__account-badge')),
-			overflow: document.documentElement.scrollWidth - innerWidth,
-			wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
-		}))()`);
-		assert('mobile authenticated checkout matches the Paper account state', mobileAccountCheckout.badge && mobileAccountCheckout.wideFields === 0 && mobileAccountCheckout.overflow <= 1, JSON.stringify(mobileAccountCheckout));
+		const mobileAccountCheckout = await evaluate(`(() => {
+			const actions = document.querySelector('.paper-checkout__actions')?.getBoundingClientRect();
+			const summary = document.querySelector('.paper-checkout__summary')?.getBoundingClientRect();
+			return {
+				badge: Boolean(document.querySelector('.paper-checkout__account-badge')),
+				overflow: document.documentElement.scrollWidth - innerWidth,
+				wideFields: [...document.querySelectorAll('input, select, textarea')].filter((field) => field.getBoundingClientRect().right > innerWidth + 1).length,
+				actionsBeforeSummary: Boolean(actions && summary) && actions.top < summary.top,
+			};
+		})()`);
+		assert('mobile authenticated checkout matches the Paper account state', mobileAccountCheckout.badge && mobileAccountCheckout.actionsBeforeSummary && mobileAccountCheckout.wideFields === 0 && mobileAccountCheckout.overflow <= 1, JSON.stringify(mobileAccountCheckout));
 		await capture('checkout-account-390.png');
 
 	}
@@ -759,8 +806,9 @@ try {
 			overflow: document.documentElement.scrollWidth - innerWidth,
 			state: document.querySelector('.paper-order-result')?.className || '',
 			actionsFit: [...document.querySelectorAll('.paper-order-result__actions a')].every((link) => link.getBoundingClientRect().right <= innerWidth + 1),
+			emailPreview: Boolean(document.querySelector('.paper-order-result__email-preview')),
 		}))()`);
-		assert(`mobile ${state} order result fits the Paper state`, mobileResult.state.includes(`paper-order-result--${state}`) && mobileResult.actionsFit && mobileResult.overflow <= 1, JSON.stringify(mobileResult));
+		assert(`mobile ${state} order result fits the Paper state`, mobileResult.state.includes(`paper-order-result--${state}`) && mobileResult.actionsFit && (state !== 'paid' || mobileResult.emailPreview) && mobileResult.overflow <= 1, JSON.stringify(mobileResult));
 		await capture(`order-${state}-390.png`);
 	}
 

@@ -77,6 +77,16 @@ if ( $failed ) {
 			<?php endif; ?>
 			<a class="paper-order-result__support" href="https://t.me/itsoft_support" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Написать в поддержку', 'itsoft' ); ?></a>
 		</div>
+		<?php if ( $paid ) : ?>
+			<details class="paper-order-result__email-preview">
+				<summary><?php esc_html_e( 'Открыть пример письма', 'itsoft' ); ?> →</summary>
+				<div class="paper-order-result__email-preview-card">
+					<strong><?php esc_html_e( 'Лицензионный ключ к вашему заказу', 'itsoft' ); ?></strong>
+					<span><?php echo esc_html( sprintf( __( 'Письмо для заказа №%s отправляется на %s.', 'itsoft' ), $order->get_order_number(), $order->get_billing_email() ) ); ?></span>
+					<small><?php esc_html_e( 'В настоящем письме находятся ключ, название программы и ссылка на инструкцию.', 'itsoft' ); ?></small>
+				</div>
+			</details>
+		<?php endif; ?>
 	</section>
 
 	<aside class="paper-order-result__summary">

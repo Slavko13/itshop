@@ -73,13 +73,13 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 							<span class="cart-benefits__icon" aria-hidden="true">
 								<svg viewBox="0 0 24 24" focusable="false"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21"/></svg>
 							</span>
-							<span><strong><?php esc_html_e( 'Получение ключа', 'itsoft' ); ?></strong><small><?php esc_html_e( 'Сразу после подтверждения оплаты', 'itsoft' ); ?></small></span>
+							<span><strong><?php esc_html_e( 'Получение ключа', 'itsoft' ); ?></strong><small><?php esc_html_e( 'После подтверждения оплаты.', 'itsoft' ); ?></small><small class="cart-benefits__mobile-copy"><?php esc_html_e( 'Ключ доступен после подтверждения оплаты.', 'itsoft' ); ?></small></span>
 						</div>
 						<div class="cart-benefits__item">
 							<span class="cart-benefits__icon" aria-hidden="true">
 								<svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5 8-5"/></svg>
 							</span>
-							<span><strong><?php esc_html_e( 'Ключ придёт на e-mail', 'itsoft' ); ?></strong><small><?php esc_html_e( 'После подтверждения оплаты заказа', 'itsoft' ); ?></small></span>
+							<span><strong><?php esc_html_e( 'Доставка на e-mail', 'itsoft' ); ?></strong><small><?php esc_html_e( 'Адрес почты укажете при оформлении.', 'itsoft' ); ?></small><small class="cart-benefits__mobile-copy"><?php esc_html_e( 'Адрес доставки укажете при оформлении.', 'itsoft' ); ?></small></span>
 						</div>
 						<div class="cart-benefits__item">
 							<span class="cart-benefits__icon" aria-hidden="true">

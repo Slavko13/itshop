@@ -15,8 +15,11 @@
 	$(document.body).on('updated_checkout', normalizeCheckoutLayout);
 
 	$(document.body).on('checkout_error', function () {
-		const notice = document.querySelector('.woocommerce-NoticeGroup-checkout .woocommerce-error, .woocommerce-NoticeGroup-checkout [role="alert"], .woocommerce-error');
+		const noticeGroup = document.querySelector('.woocommerce-NoticeGroup-checkout');
+		const notice = noticeGroup?.querySelector('.woocommerce-error, [role="alert"]') || document.querySelector('.woocommerce-error');
 		if (!notice || !/совпад/i.test(notice.textContent || '')) return;
+
+		noticeGroup?.classList.add('paper-checkout__error-notice');
 
 		const confirm = document.querySelector('[name="billing_email_confirm"]');
 		const row = confirm?.closest('.form-row');
