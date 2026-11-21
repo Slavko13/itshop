@@ -43,7 +43,7 @@ Pre-existing local notices (not caused by this redesign):
 | Product cards / carousel | WooCommerce card template and home product sections | Planned |
 | Articles | `template-parts/useful-articles.php` | Planned |
 | Shared footer | `footer.php` | In progress |
-| Catalog/category/search | WooCommerce archive templates | Planned |
+| Catalog/category/search | WooCommerce archive templates | Implemented locally |
 | Product page | WooCommerce single-product templates | Planned |
 | Cart / checkout | WooCommerce page templates | Planned |
 | Account | WooCommerce account templates and `account.css` | Planned |
@@ -93,3 +93,14 @@ Required checks: no horizontal overflow, keyboard focus, menu/search/cart intera
 - All 20 Paper shell/home checks pass at 1440×1000 and 390×844, including overflow, component geometry and interactions.
 
 The legacy storefront suite still reports visual-contract failures for the superseded palette, 1222 px container and four-card home grid. Its interaction checks (catalogue, search, cart, quick buy and no-JavaScript catalogue) continue to pass. These obsolete visual assertions will be replaced page-by-page as each Paper slice is implemented.
+
+### 2026-11-21 — Paper catalogue slice
+
+- Replaced the legacy left category sidebar with the Paper top category rail and version chips while preserving every category and subcategory URL.
+- The first real top-level category is selected by default on the main catalogue; taxonomy pages select their actual root category.
+- Reused the existing transparent category SVG artwork and kept WooCommerce term thumbnails as a fallback.
+- Expanded the desktop product grid to four columns, retained responsive three/two-column tablet stages and aligned the 390 px layout to one product card per row.
+- Restyled search, result count, sorting popover, product cards and SEO description with the shared Paper tokens.
+- Preserved WooCommerce ordering, category-scoped search, AJAX pagination, product variations and add-to-cart behavior.
+- Extended `scripts/test-paper-redesign.mjs` with desktop/mobile catalogue checks and screenshots.
+- All 27 Paper checks pass, including category navigation, four-column desktop products, one-column mobile products, search/sort presence and zero horizontal overflow.

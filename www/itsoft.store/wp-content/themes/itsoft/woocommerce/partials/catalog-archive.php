@@ -29,6 +29,22 @@ $category_tree_html = itsoft_render_catalog_category_tree(
 	)
 );
 
+$active_root_id = 0;
+if ( $is_category_term ) {
+	$category_ancestors = array_reverse( get_ancestors( $term_id, 'product_cat' ) );
+	$active_root_id      = $category_ancestors ? (int) reset( $category_ancestors ) : $term_id;
+} elseif ( ! empty( $category_tree[0]['term'] ) && $category_tree[0]['term'] instanceof WP_Term ) {
+	$active_root_id = (int) $category_tree[0]['term']->term_id;
+}
+
+$active_root_node = null;
+foreach ( $category_tree as $category_node ) {
+	if ( ! empty( $category_node['term'] ) && (int) $category_node['term']->term_id === $active_root_id ) {
+		$active_root_node = $category_node;
+		break;
+	}
+}
+
 $search_value = get_search_query( false );
 $paged        = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
 $max_pages    = isset( $wp_query->max_num_pages ) ? (int) $wp_query->max_num_pages : 1;
@@ -95,26 +111,55 @@ add_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archiv
 			</div>
 		</header>
 
-		<div class="catalog__layout">
-			<aside class="catalog__sidebar catalog-sidebar" data-catalog-sidebar>
-				<div class="catalog-sidebar__header">
-					<p class="catalog-sidebar__title"><?php esc_html_e( 'Категории', 'itsoft' ); ?></p>
-					<button class="catalog-sidebar__toggle" type="button" aria-expanded="false" aria-controls="catalog-sidebar-tree">
-						<span class="catalog-sidebar__toggle-label"><?php esc_html_e( 'Открыть категории', 'itsoft' ); ?></span>
-						<span class="catalog-sidebar__toggle-icon" aria-hidden="true">
-							<?php echo itsoft_catalog_get_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						</span>
-					</button>
+		<?php if ( $category_tree ) : ?>
+			<nav class="catalog-categories" aria-label="<?php esc_attr_e( 'Категории товаров', 'itsoft' ); ?>">
+				<div class="catalog-categories__rail">
+					<?php foreach ( $category_tree as $category_node ) : ?>
+						<?php
+						if ( empty( $category_node['term'] ) || ! $category_node['term'] instanceof WP_Term ) {
+							continue;
+						}
+						$category_term    = $category_node['term'];
+						$category_link    = get_term_link( $category_term );
+						$category_artwork = itsoft_get_catalog_category_artwork( $category_term );
+						$is_active_root   = (int) $category_term->term_id === $active_root_id;
+						if ( is_wp_error( $category_link ) ) {
+							continue;
+						}
+						?>
+						<a class="catalog-category-tile<?php echo $is_active_root ? ' catalog-category-tile--active' : ''; ?>" href="<?php echo esc_url( $category_link ); ?>"<?php echo $is_active_root ? ' aria-current="page"' : ''; ?>>
+							<span class="catalog-category-tile__copy">
+								<strong><?php echo esc_html( $category_term->name ); ?></strong>
+								<small><?php echo esc_html( sprintf( _n( '%s товар', '%s товаров', (int) $category_term->count, 'itsoft' ), number_format_i18n( (int) $category_term->count ) ) ); ?></small>
+							</span>
+							<?php if ( $category_artwork['url'] ) : ?>
+								<img src="<?php echo esc_url( $category_artwork['url'] ); ?>" alt="<?php echo esc_attr( $category_artwork['alt'] ); ?>" width="80" height="80" loading="lazy" decoding="async">
+							<?php endif; ?>
+						</a>
+					<?php endforeach; ?>
 				</div>
 
-				<div class="catalog-sidebar__body" id="catalog-sidebar-tree">
-					<?php if ( $category_tree_html ) : ?>
-						<?php echo $category_tree_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php else : ?>
-						<p class="catalog-sidebar__empty"><?php esc_html_e( 'Категории пока не добавлены.', 'itsoft' ); ?></p>
-					<?php endif; ?>
-				</div>
-			</aside>
+				<?php if ( ! empty( $active_root_node['children'] ) ) : ?>
+					<div class="catalog-categories__versions" aria-label="<?php esc_attr_e( 'Версии программ', 'itsoft' ); ?>">
+						<?php foreach ( $active_root_node['children'] as $child_node ) : ?>
+							<?php
+							if ( empty( $child_node['term'] ) || ! $child_node['term'] instanceof WP_Term ) {
+								continue;
+							}
+							$child_term = $child_node['term'];
+							$child_link = get_term_link( $child_term );
+							if ( is_wp_error( $child_link ) ) {
+								continue;
+							}
+							?>
+							<a class="catalog-version-chip<?php echo $term_id === (int) $child_term->term_id ? ' catalog-version-chip--active' : ''; ?>" href="<?php echo esc_url( $child_link ); ?>"<?php echo $term_id === (int) $child_term->term_id ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $child_term->name ); ?></a>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+			</nav>
+		<?php endif; ?>
+
+		<div class="catalog__layout">
 
 			<section class="catalog__main" aria-labelledby="catalog-products-heading">
 				<h2 class="screen-reader-text" id="catalog-products-heading"><?php esc_html_e( 'Товары', 'itsoft' ); ?></h2>

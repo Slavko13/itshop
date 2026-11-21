@@ -313,6 +313,41 @@ if ( ! function_exists( 'itsoft_render_catalog_category_tree' ) ) {
 	}
 }
 
+if ( ! function_exists( 'itsoft_get_catalog_category_artwork' ) ) {
+	/**
+	 * Returns the preferred transparent artwork for a top-level product category.
+	 *
+	 * @param WP_Term $term Product category.
+	 *
+	 * @return array{url:string,alt:string}
+	 */
+	function itsoft_get_catalog_category_artwork( WP_Term $term ) : array {
+		$icon_files = array(
+			'microsoft-office'     => 'microsoft-office.svg',
+			'microsoft-windows'    => 'microsoft-windows.svg',
+			'microsoft-365'        => 'microsoft-365.svg',
+			'microsoft-visio'      => 'microsoft-visio.svg',
+			'microsoft-project'    => 'microsoft-project.svg',
+			'windows-server-rds'   => 'windows-server.svg',
+			'microsoft-sql-server' => 'microsoft-sql-server.svg',
+		);
+
+		if ( isset( $icon_files[ $term->slug ] ) ) {
+			return array(
+				'url' => get_template_directory_uri() . '/assets/images/category-icons/' . $icon_files[ $term->slug ],
+				'alt' => $term->name,
+			);
+		}
+
+		$thumbnail_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+
+		return array(
+			'url' => $thumbnail_id ? (string) wp_get_attachment_image_url( $thumbnail_id, 'medium' ) : '',
+			'alt' => $thumbnail_id ? (string) ( get_post_meta( $thumbnail_id, '_wp_attachment_image_alt', true ) ?: $term->name ) : $term->name,
+		);
+	}
+}
+
 if ( ! function_exists( 'itsoft_catalog_get_icon' ) ) {
 	/**
 	 * Returns inline SVG icons used across catalog templates.

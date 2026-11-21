@@ -112,7 +112,7 @@ try {
 		return result.result.value;
 	};
 
-	const navigate = async (width, height) => {
+	const navigate = async (width, height, path = '/') => {
 		await client.send('Emulation.setDeviceMetricsOverride', {
 			width,
 			height,
@@ -120,7 +120,7 @@ try {
 			mobile: width <= 575,
 		});
 		const loaded = client.once('Page.loadEventFired');
-		await client.send('Page.navigate', { url: new URL('/', baseUrl).toString() });
+		await client.send('Page.navigate', { url: new URL(path, baseUrl).toString() });
 		await loaded;
 		await delay(900);
 	};
@@ -219,6 +219,50 @@ try {
 	})()`);
 	assert('mobile search opens inside the viewport', mobileSearch.active && mobileSearch.left >= 20 && mobileSearch.right >= 20 && mobileSearch.overflow <= 1, JSON.stringify(mobileSearch));
 	await capture('home-390-search.png');
+
+	await navigate(1440, 1000, '/product-category/microsoft-office/');
+	const desktopCatalog = await evaluate(`(() => {
+		const cards = [...document.querySelectorAll('.catalog-grid__list .catalog-card')];
+		const tiles = [...document.querySelectorAll('.catalog-category-tile')];
+		const grid = document.querySelector('.catalog-grid__list');
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			title: document.querySelector('.catalog__title')?.innerText.trim(),
+			sidebar: Boolean(document.querySelector('.catalog__sidebar')),
+			tileCount: tiles.length,
+			activeTiles: tiles.filter((tile) => tile.getAttribute('aria-current') === 'page').length,
+			versionCount: document.querySelectorAll('.catalog-version-chip').length,
+			columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+			cardCount: cards.length,
+			searchHeight: Math.round(document.querySelector('.catalog-filters__search')?.getBoundingClientRect().height || 0),
+			sortButton: Boolean(document.querySelector('.catalog-sort__button, .catalog-filters__ordering select')),
+		};
+	})()`);
+	assert('desktop catalog uses the Paper category rail', desktopCatalog.tileCount >= 6 && desktopCatalog.activeTiles === 1 && desktopCatalog.versionCount >= 1 && !desktopCatalog.sidebar, JSON.stringify(desktopCatalog));
+	assert('desktop catalog uses four product columns', desktopCatalog.columns === 4 && desktopCatalog.cardCount >= 1, JSON.stringify(desktopCatalog));
+	assert('desktop catalog preserves search and sorting', desktopCatalog.searchHeight >= 48 && desktopCatalog.sortButton, JSON.stringify(desktopCatalog));
+	assert('desktop catalog has no horizontal overflow', desktopCatalog.overflow <= 1, `${desktopCatalog.overflow}px`);
+	await capture('catalog-office-1440.png');
+
+	await navigate(390, 844, '/product-category/microsoft-office/');
+	const mobileCatalog = await evaluate(`(() => {
+		const rail = document.querySelector('.catalog-categories__rail');
+		const grid = document.querySelector('.catalog-grid__list');
+		const firstTile = document.querySelector('.catalog-category-tile');
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
+			railDisplay: rail ? getComputedStyle(rail).display : '',
+			railScrollable: rail ? rail.scrollWidth > rail.clientWidth : false,
+			tileWidth: Math.round(firstTile?.getBoundingClientRect().width || 0),
+			searchWidth: Math.round(document.querySelector('.catalog-filters__search')?.getBoundingClientRect().width || 0),
+			viewport: innerWidth,
+		};
+	})()`);
+	assert('mobile catalog uses a one-column product list', mobileCatalog.columns === 1, JSON.stringify(mobileCatalog));
+	assert('mobile catalog category rail is compact and scrollable', mobileCatalog.railDisplay === 'flex' && mobileCatalog.railScrollable && mobileCatalog.tileWidth === 152, JSON.stringify(mobileCatalog));
+	assert('mobile catalog search fits the viewport', mobileCatalog.searchWidth > 0 && mobileCatalog.searchWidth <= mobileCatalog.viewport - 40 && mobileCatalog.overflow <= 1, JSON.stringify(mobileCatalog));
+	await capture('catalog-office-390.png');
 } catch (error) {
 	failures.push('browser harness');
 	console.error(`FAIL browser harness: ${error.stack || error.message}`);
