@@ -60,6 +60,7 @@
 		updateAria( item, isActive ) {
 			const trigger = item.querySelector( '[data-faq-trigger]' );
 			const content = item.querySelector( '[data-faq-content]' );
+			const icon = item.querySelector( '.product-extra__faq-icon' );
 
 			if ( trigger ) {
 				trigger.setAttribute( 'aria-expanded', isActive ? 'true' : 'false' );
@@ -67,6 +68,10 @@
 
 			if ( content ) {
 				content.setAttribute( 'aria-hidden', isActive ? 'false' : 'true' );
+			}
+
+			if ( icon ) {
+				icon.textContent = isActive ? '−' : '+';
 			}
 		}
 	}

@@ -65,9 +65,50 @@
 		updatePosition();
 	}
 
+	function initDirectCheckout() {
+		const page = document.querySelector( '.product-page' );
+		const checkoutButton = page?.querySelector( '[data-product-checkout]' );
+		const addButton = page?.querySelector( '[data-cart-action="add"]' );
+
+		if ( ! checkoutButton || ! addButton ) {
+			return;
+		}
+
+		const checkoutUrl = checkoutButton.dataset.checkoutUrl || '/checkout/';
+		let waitingForCart = false;
+
+		const goToCheckout = () => window.location.assign( checkoutUrl );
+
+		checkoutButton.addEventListener( 'click', () => {
+			if ( checkoutButton.disabled || addButton.disabled ) {
+				return;
+			}
+
+			if ( addButton.classList.contains( 'cart__btn_in-cart' ) ) {
+				goToCheckout();
+				return;
+			}
+
+			waitingForCart = true;
+			checkoutButton.disabled = true;
+			checkoutButton.classList.add( 'is-loading' );
+			addButton.click();
+		} );
+
+		document.addEventListener( 'itsoft/cart-updated', () => {
+			if ( waitingForCart ) {
+				goToCheckout();
+			}
+		} );
+	}
+
 	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', initStickyPurchase, { once: true } );
+		document.addEventListener( 'DOMContentLoaded', () => {
+			initStickyPurchase();
+			initDirectCheckout();
+		}, { once: true } );
 	} else {
 		initStickyPurchase();
+		initDirectCheckout();
 	}
 } )();

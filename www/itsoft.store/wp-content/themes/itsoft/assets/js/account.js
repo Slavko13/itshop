@@ -242,11 +242,29 @@
 		});
 	}
 
+	function initProfilePasswordToggle() {
+		var button = document.querySelector('[data-profile-password-toggle]');
+		var panel = document.querySelector('.account-form-card--security');
+		if (!button || !panel) return;
+
+		button.addEventListener('click', function () {
+			var expanded = button.getAttribute('aria-expanded') === 'true';
+			button.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+			panel.classList.toggle('is-open', !expanded);
+			button.textContent = expanded ? 'Изменить пароль' : 'Скрыть смену пароля';
+			if (!expanded) {
+				var firstPassword = panel.querySelector('input');
+				if (firstPassword) firstPassword.focus();
+			}
+		});
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
 		document.querySelectorAll('[data-account-auth]').forEach(initAuthTabs);
 		initPasswordToggles();
 		initRequiredFieldValidation();
 		initAccountNavigation();
 		initLogoutConfirmation();
+		initProfilePasswordToggle();
 	});
 }());

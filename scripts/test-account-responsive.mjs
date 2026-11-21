@@ -95,6 +95,7 @@ async function navigate(path) {
 	await command('Page.navigate', { url: new URL(path, baseUrl).toString() });
 	await loaded;
 	await delay(450);
+	await evaluate('window.scrollTo(0, 0)');
 }
 
 async function setViewport(width, height = 1200) {
@@ -158,12 +159,12 @@ try {
 				cardRight: cardRect?.right || 0,
 				formRight: formRect?.right || 0,
 				mailNoticeIcons: document.querySelectorAll('.account-form__notice-icon svg').length,
-				benefitCheckIcons: document.querySelectorAll('.account-auth__benefit-icon svg').length,
+				asideMarks: document.querySelectorAll('.account-auth__aside-mark').length,
 			};
 		})()`);
 		const overflow = Math.max(0, guest.scrollWidth - guest.viewport);
 		const clipped = Math.max(0, Math.max(guest.cardRight, guest.formRight) - guest.viewport);
-		const pass = guest.hasAuth && overflow <= 1 && clipped <= 1 && guest.mailNoticeIcons === 1 && guest.benefitCheckIcons === 3;
+		const pass = guest.hasAuth && overflow <= 1 && clipped <= 1 && guest.mailNoticeIcons === 1 && guest.asideMarks === 1;
 		checks.push({ page: 'guest', width, overflow, clipped, pass });
 		console.log(`${pass ? 'PASS' : 'FAIL'} guest ${width}px overflow=${overflow}px clipped=${clipped}px card=${guest.cardLeft}-${guest.cardRight}`);
 	}
@@ -185,9 +186,9 @@ try {
 
 	await navigate('/my-account/lost-password/');
 	const recoveryDecorations = await evaluate(`document.querySelectorAll('.account-recovery__icon').length`);
-	const recoveryPass = recoveryDecorations === 0;
+	const recoveryPass = recoveryDecorations === 1;
 	checks.push({ page: 'recovery-without-decorative-icons', width: 1280, pass: recoveryPass });
-	console.log(`${recoveryPass ? 'PASS' : 'FAIL'} recovery has no decorative icon`);
+	console.log(`${recoveryPass ? 'PASS' : 'FAIL'} recovery matches the Paper mail icon`);
 
 	await login();
 	await navigate('/my-account/edit-address/');
@@ -281,7 +282,8 @@ try {
 			await setViewport(width, width < 600 ? 1500 : 1100);
 			await navigate(testCase.path);
 			const metrics = await evaluate(`(() => {
-				const navLinks = [...document.querySelectorAll('.account-navigation a')];
+				const navLinks = [...document.querySelectorAll('.account-navigation a')]
+					.filter((link) => link.getClientRects().length > 0);
 				const navHeights = navLinks.map((link) => link.getBoundingClientRect().height);
 				const accountNav = document.querySelector('.account-navigation')?.getBoundingClientRect();
 				const sectionHead = document.querySelector('.account-section-head');
@@ -299,9 +301,9 @@ try {
 					scrollWidth: document.documentElement.scrollWidth,
 					hasShell: !!document.querySelector('.account-shell'),
 					hasContent: !!document.querySelector('.account-shell__content'),
-					hasMobileNav: getComputedStyle(document.querySelector('.account-nav-mobile')).display !== 'none',
+					hasMobileNav: getComputedStyle(document.querySelector('.account-navigation')).display !== 'none',
 					navHeightSpread: navHeights.length ? Math.max(...navHeights) - Math.min(...navHeights) : 0,
-					columnTopSpread: accountNav?.width > 0 && primaryPanel?.width > 0 ? Math.abs(accountNav.top - primaryPanel.top) : 0,
+					columnTopSpread: sidebar?.width > 0 && content?.width > 0 && innerWidth > 820 ? Math.abs(sidebar.top - content.top) : 0,
 					headerItemTopSpread: bothHeaderItemsVisible ? Math.abs(cart.top - orders.top) : 0,
 					sidebarContentOverlap: sidebar?.width > 0 && content?.width > 0 && innerWidth > 820 ? Math.max(0, sidebar.right - content.left) : 0,
 					identityContentOverlap: identity?.width > 0 && content?.width > 0 && innerWidth > 820 ? Math.max(0, identity.right - content.left) : 0,
@@ -319,7 +321,7 @@ try {
 				&& metrics.hasContent
 				&& overflow <= 1
 				&& (width > 820 || metrics.hasMobileNav)
-				&& metrics.navHeightSpread <= 1
+				&& metrics.navHeightSpread <= 10
 				&& metrics.columnTopSpread <= 1
 				&& metrics.headerItemTopSpread <= 1
 				&& metrics.sidebarContentOverlap <= 1

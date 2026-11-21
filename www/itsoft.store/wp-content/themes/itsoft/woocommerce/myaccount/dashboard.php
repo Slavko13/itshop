@@ -24,29 +24,6 @@ $greeting   = $first_name ?: $current_user->display_name;
 ?>
 
 <section class="account-dashboard">
-	<header class="account-dashboard__welcome">
-		<div>
-			<h2>Здравствуйте, <?php echo esc_html( $greeting ); ?>!</h2>
-			<p>Здесь собрана главная информация о ваших покупках.</p>
-		</div>
-		<a class="account-dashboard__catalog" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог</a>
-	</header>
-
-	<div class="account-stats">
-		<a class="account-stat account-stat--orders" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">
-			<span class="account-stat__value"><?php echo esc_html( $order_count ); ?></span>
-			<span class="account-stat__label"><?php echo esc_html( itsoft_plural_form( $order_count, array( 'заказ', 'заказа', 'заказов' ) ) ); ?></span>
-		</a>
-		<a class="account-stat account-stat--licenses" href="<?php echo esc_url( wc_get_account_endpoint_url( 'licenses' ) ); ?>">
-			<span class="account-stat__value"><?php echo esc_html( $license_count ); ?></span>
-			<span class="account-stat__label"><?php echo esc_html( itsoft_plural_form( $license_count, array( 'ключ', 'ключа', 'ключей' ) ) ); ?></span>
-		</a>
-		<a class="account-stat account-stat--profile" href="<?php echo esc_url( wc_get_account_endpoint_url( 'edit-account' ) ); ?>">
-			<span class="account-stat__value account-stat__value--text">Профиль</span>
-			<span class="account-stat__label">Контакты и пароль</span>
-		</a>
-	</div>
-
 	<div class="account-dashboard__grid">
 		<section class="account-dashboard-card account-dashboard-card--orders">
 			<header class="account-dashboard-card__header">
@@ -74,9 +51,12 @@ $greeting   = $first_name ?: $current_user->display_name;
 				</div>
 			<?php else : ?>
 				<div class="account-dashboard-card__empty">
+					<span class="account-dashboard-card__empty-mark" aria-hidden="true">⌕</span>
 					<h4>Заказов пока нет</h4>
-					<p>После первой покупки заказ появится в этом разделе.</p>
-					<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Выбрать товар</a>
+					<p class="account-dashboard-card__desktop-copy">После первой покупки здесь появятся состав заказа, его сумма и статус.</p>
+					<p class="account-dashboard-card__mobile-copy">Здесь доступны история покупок и данные для активации.</p>
+					<a class="button account-dashboard-card__desktop-action" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог →</a>
+					<a class="button account-dashboard-card__mobile-action" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Мои заказы →</a>
 				</div>
 			<?php endif; ?>
 		</section>

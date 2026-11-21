@@ -1875,6 +1875,24 @@ function itsoft_save_account_phone( $user_id ) {
 	update_user_meta( (int) $user_id, 'billing_phone', sanitize_text_field( wp_unslash( $_POST['billing_phone'] ) ) );
 }
 
+/**
+ * Secondary cart action from the Paper purchase flow. It is injected through
+ * WooCommerce's native cart action hook so the form, nonce and update logic
+ * remain owned by WooCommerce.
+ */
+function itsoft_cart_catalogue_action() {
+	if ( ! function_exists( 'wc_get_page_permalink' ) ) {
+		return;
+	}
+
+	printf(
+		'<a class="cart-page__catalog-link" href="%1$s"><span aria-hidden="true">←</span> %2$s</a>',
+		esc_url( wc_get_page_permalink( 'shop' ) ),
+		esc_html__( 'В каталог', 'itsoft' )
+	);
+}
+add_action( 'woocommerce_cart_actions', 'itsoft_cart_catalogue_action', 5 );
+
 /*--------------------------------------------------------------
 # 5. Telegram Bot
 --------------------------------------------------------------*/

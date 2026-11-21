@@ -23,7 +23,7 @@ do_action( 'woocommerce_before_edit_account_form' );
 
 	<section class="account-form-card">
 		<header class="account-form-card__header">
-			<div><h3>Контактная информация</h3><p>Имя, e-mail и телефон покупателя</p></div>
+			<div><h3>Личные данные</h3></div>
 		</header>
 
 		<div class="account-form-grid">
@@ -35,7 +35,7 @@ do_action( 'woocommerce_before_edit_account_form' );
 				<label for="account_last_name">Фамилия <span class="required" aria-hidden="true">*</span></label>
 				<input type="text" class="woocommerce-Input input-text" name="account_last_name" id="account_last_name" autocomplete="family-name" value="<?php echo esc_attr( $user->last_name ); ?>" required aria-required="true">
 			</p>
-			<p class="woocommerce-form-row form-row form-row-wide">
+			<p class="woocommerce-form-row form-row form-row-wide account-profile-form__display-name">
 				<label for="account_display_name">Отображаемое имя <span class="required" aria-hidden="true">*</span></label>
 				<input type="text" class="woocommerce-Input input-text" name="account_display_name" id="account_display_name" aria-describedby="account_display_name_description" value="<?php echo esc_attr( $user->display_name ); ?>" required aria-required="true">
 				<span class="account-field-hint" id="account_display_name_description">Так мы будем обращаться к вам в личном кабинете.</span>
@@ -50,8 +50,12 @@ do_action( 'woocommerce_before_edit_account_form' );
 			</p>
 		</div>
 
-		<?php do_action( 'woocommerce_edit_account_form_fields' ); ?>
+		<div class="account-profile-form__extra-fields">
+			<?php do_action( 'woocommerce_edit_account_form_fields' ); ?>
+		</div>
 	</section>
+
+	<button class="account-profile-form__password-toggle" type="button" data-profile-password-toggle aria-expanded="false">Изменить пароль</button>
 
 	<fieldset class="account-form-card account-form-card--security">
 		<legend class="screen-reader-text">Смена пароля</legend>

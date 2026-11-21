@@ -42,6 +42,10 @@ if ( '' === $cart_url && function_exists( 'wc_get_cart_url' ) ) {
 
 $button_default_ui_text = esc_html__( 'Добавить в корзину', 'itsoft' );
 
+if ( ! empty( $args['button_label'] ) ) {
+	$button_default_ui_text = sanitize_text_field( (string) $args['button_label'] );
+}
+
 $is_purchasable = ! empty( $cart_context['is_purchasable'] );
 $is_in_stock    = ! empty( $cart_context['is_in_stock'] );
 

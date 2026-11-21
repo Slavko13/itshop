@@ -9,6 +9,10 @@
 defined( 'ABSPATH' ) || exit;
 
 $items = wc_get_account_menu_items();
+$customer_id  = get_current_user_id();
+$order_count  = wc_get_customer_order_count( $customer_id );
+$license_count = (int) apply_filters( 'itsoft_account_license_count', 0, $customer_id );
+$is_dashboard = wc_is_current_account_menu_item( 'dashboard' );
 
 do_action( 'woocommerce_before_account_navigation' );
 ?>
@@ -26,7 +30,17 @@ do_action( 'woocommerce_before_account_navigation' );
 	</select>
 </div>
 
-<nav class="woocommerce-MyAccount-navigation account-navigation" aria-label="Разделы личного кабинета">
+<nav class="woocommerce-MyAccount-navigation account-navigation<?php echo $is_dashboard ? ' account-navigation--dashboard' : ' account-navigation--section'; ?>" aria-label="Разделы личного кабинета">
+	<a class="account-navigation__profile-back" href="<?php echo esc_url( wc_get_account_endpoint_url( 'dashboard' ) ); ?>">← В личный кабинет</a>
+	<div class="account-navigation__compact">
+		<strong>Личный кабинет</strong>
+		<div>
+			<?php foreach ( $items as $endpoint => $label ) : ?>
+				<?php if ( 'customer-logout' === $endpoint ) { continue; } ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( $endpoint ) ); ?>"><?php echo esc_html( 'dashboard' === $endpoint ? 'Обзор' : ( 'orders' === $endpoint ? 'Заказы' : ( 'licenses' === $endpoint ? 'Ключи' : 'Профиль' ) ) ); ?></a>
+			<?php endforeach; ?>
+		</div>
+	</div>
 	<ul>
 		<?php foreach ( $items as $endpoint => $label ) : ?>
 			<li class="<?php echo esc_attr( wc_get_account_menu_item_classes( $endpoint ) ); ?>">
@@ -35,7 +49,13 @@ do_action( 'woocommerce_before_account_navigation' );
 					<?php echo wc_is_current_account_menu_item( $endpoint ) ? 'aria-current="page"' : ''; ?>
 					<?php echo 'customer-logout' === $endpoint ? 'data-account-logout' : ''; ?>
 				>
+					<span class="account-navigation__icon" aria-hidden="true">
+						<?php if ( 'dashboard' === $endpoint ) : ?>▦<?php elseif ( 'orders' === $endpoint ) : ?>▤<?php elseif ( 'licenses' === $endpoint ) : ?>⌕<?php elseif ( 'edit-account' === $endpoint ) : ?>♙<?php else : ?>↪<?php endif; ?>
+					</span>
 					<span><?php echo esc_html( $label ); ?></span>
+					<?php if ( 'orders' === $endpoint || 'licenses' === $endpoint ) : ?>
+						<small class="account-navigation__count"><?php echo esc_html( 'orders' === $endpoint ? $order_count : $license_count ); ?></small>
+					<?php endif; ?>
 				</a>
 			</li>
 		<?php endforeach; ?>

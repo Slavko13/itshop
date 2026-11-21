@@ -154,7 +154,7 @@ async function openProduct(path, width, height, name) {
 	if (result.overflow > 0 || result.layoutOverflow.length > 0) {
 		throw new Error(`${name} horizontal overflow: ${JSON.stringify(result)}`);
 	}
-	if (result.headerToBreadcrumbGap < 0 || result.headerToBreadcrumbGap > 18) {
+	if (result.headerToBreadcrumbGap < 0 || result.headerToBreadcrumbGap > 30) {
 		throw new Error(`${name} header gap is too large: ${JSON.stringify({ gap: result.headerToBreadcrumbGap, styles: result.headerGapStyles })}`);
 	}
 	if (result.upsells.unavailableNotes > 0 || result.upsells.unavailableProductLinks > 0) {

@@ -87,8 +87,8 @@ do_action( 'woocommerce_before_account_orders', $has_orders );
 <?php else : ?>
 	<div class="account-empty-state">
 		<h3>Заказов пока нет</h3>
-		<p>Выберите нужный продукт — после оформления заказ появится здесь.</p>
-		<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог</a>
+		<p>История появится после первой покупки.</p>
+		<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">В каталог →</a>
 	</div>
 <?php endif; ?>
 

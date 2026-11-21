@@ -364,7 +364,7 @@ try {
 			footer: Boolean(document.querySelector('.footer')),
 			status404: document.body.classList.contains('error404'),
 		}))()`);
-		assert(`desktop ${name} follows the shared Paper shell`, desktopSupporting.overflow <= 1 && desktopSupporting.headerHeight === 104 && /Inter/i.test(desktopSupporting.font) && desktopSupporting.footer && (desktopSupporting.h1 >= 1 || (name === 'not-found' && desktopSupporting.status404)), JSON.stringify(desktopSupporting));
+		assert(`desktop ${name} follows the compact Paper shell`, desktopSupporting.overflow <= 1 && desktopSupporting.headerHeight === 80 && /Inter/i.test(desktopSupporting.font) && desktopSupporting.footer && (desktopSupporting.h1 >= 1 || (name === 'not-found' && desktopSupporting.status404)), JSON.stringify(desktopSupporting));
 		await capture(`${name}-1280.png`);
 
 		await navigate(390, 844, path);

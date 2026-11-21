@@ -16,13 +16,8 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 <div class="account-auth" data-account-auth data-initial-tab="<?php echo $register_active ? 'register' : 'login'; ?>">
 	<section class="account-auth__card" aria-labelledby="account-auth-title">
-		<div class="account-auth__heading">
-			<h2 id="account-auth-title">Управляйте покупками без лишних писем</h2>
-			<p>Все заказы и полученные лицензии будут доступны после входа.</p>
-		</div>
-
 		<?php if ( $registration_enabled ) : ?>
-			<div class="account-auth__tabs" role="tablist" aria-label="Вход или регистрация">
+			<div class="account-auth__tabs screen-reader-text" role="tablist" aria-label="Вход или регистрация">
 				<button class="account-auth__tab<?php echo $register_active ? '' : ' is-active'; ?>" type="button" role="tab" id="account-tab-login" aria-controls="account-panel-login" aria-selected="<?php echo $register_active ? 'false' : 'true'; ?>" data-auth-tab="login">Вход</button>
 				<button class="account-auth__tab<?php echo $register_active ? ' is-active' : ''; ?>" type="button" role="tab" id="account-tab-register" aria-controls="account-panel-register" aria-selected="<?php echo $register_active ? 'true' : 'false'; ?>" data-auth-tab="register">Регистрация</button>
 			</div>
@@ -30,6 +25,10 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 		<div class="account-auth__panels">
 			<div class="account-auth__panel<?php echo $register_active ? '' : ' is-active'; ?>" id="account-panel-login" role="tabpanel" aria-labelledby="account-tab-login" data-auth-panel="login">
+				<div class="account-auth__heading">
+					<h2 id="account-auth-title">Вход в кабинет</h2>
+					<p>Войдите, чтобы посмотреть статус заказа или найти лицензионный ключ.</p>
+				</div>
 				<form class="woocommerce-form woocommerce-form-login login account-form" method="post" novalidate>
 					<?php do_action( 'woocommerce_login_form_start' ); ?>
 
@@ -58,12 +57,20 @@ do_action( 'woocommerce_before_customer_login_form' );
 					<?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
 					<button type="submit" class="woocommerce-button button account-form__submit" name="login" value="Войти">Войти в кабинет</button>
 
+					<?php if ( $registration_enabled ) : ?>
+						<p class="account-auth__switch">Нет аккаунта? <button type="button" data-auth-tab="register">Зарегистрироваться</button></p>
+					<?php endif; ?>
+
 					<?php do_action( 'woocommerce_login_form_end' ); ?>
 				</form>
 			</div>
 
 			<?php if ( $registration_enabled ) : ?>
 				<div class="account-auth__panel<?php echo $register_active ? ' is-active' : ''; ?>" id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" data-auth-panel="register">
+					<div class="account-auth__heading">
+						<h2><span class="account-auth__desktop-title">Создать аккаунт</span><span class="account-auth__mobile-title">Регистрация</span></h2>
+						<p>Укажите почту, с которой будете входить в личный кабинет.</p>
+					</div>
 					<form method="post" class="woocommerce-form woocommerce-form-register register account-form" <?php do_action( 'woocommerce_register_form_tag' ); ?>>
 						<?php do_action( 'woocommerce_register_form_start' ); ?>
 
@@ -103,6 +110,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 						<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
 						<button type="submit" class="woocommerce-Button woocommerce-button button account-form__submit" name="register" value="Регистрация">Создать аккаунт</button>
+						<p class="account-auth__switch">Уже есть аккаунт? <button type="button" data-auth-tab="login">Войти</button></p>
 						<?php do_action( 'woocommerce_register_form_end' ); ?>
 					</form>
 				</div>
@@ -111,15 +119,11 @@ do_action( 'woocommerce_before_customer_login_form' );
 	</section>
 
 	<aside class="account-auth__aside" aria-label="Преимущества личного кабинета">
+		<span class="account-auth__aside-mark" aria-hidden="true">*</span>
 		<div class="account-auth__aside-content">
-			<h2>Всё важное после покупки — под рукой</h2>
-			<ul class="account-auth__benefits">
-				<li><span class="account-auth__benefit-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 8.2L6.5 11L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>История заказов</strong><small>Статусы, суммы и состав покупок</small></div></li>
-				<li><span class="account-auth__benefit-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 8.2L6.5 11L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Лицензионные ключи</strong><small>Повторный доступ без поиска письма</small></div></li>
-				<li><span class="account-auth__benefit-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 8.2L6.5 11L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span><div><strong>Быстрое оформление</strong><small>Контактные данные сохраняются безопасно</small></div></li>
-			</ul>
+			<strong>Личный кабинет It-софт</strong>
+			<h2>Ваши заказы<br>и ключи активации</h2>
 		</div>
-		<p class="account-auth__aside-help">Нужна помощь? <a href="<?php echo esc_url( home_url( '/otvety-na-voprosy/' ) ); ?>">Ответы на вопросы</a></p>
 	</aside>
 </div>
 

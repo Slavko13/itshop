@@ -39,7 +39,7 @@ final class ITSoft_LF_Customer_Account {
 			'dashboard'       => 'Обзор',
 			'orders'          => 'Мои заказы',
 			self::ENDPOINT     => 'Лицензионные ключи',
-			'edit-account'    => 'Личные данные',
+			'edit-account'    => 'Профиль',
 			'customer-logout' => 'Выйти',
 		);
 		$result = array();
@@ -102,8 +102,8 @@ final class ITSoft_LF_Customer_Account {
 		<?php if ( ! $entries ) : ?>
 			<div class="account-empty-state">
 				<h3>Ключей пока нет</h3>
-				<p>После подтверждения оплаты и выдачи лицензия появится здесь и придёт на e-mail.</p>
-				<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог</a>
+				<p>Ключи появятся после подтверждения оплаты заказа.</p>
+				<a class="button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">В каталог →</a>
 			</div>
 		<?php else : ?>
 			<div class="account-license-list">

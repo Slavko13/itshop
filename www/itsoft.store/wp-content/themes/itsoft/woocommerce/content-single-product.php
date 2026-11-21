@@ -189,15 +189,27 @@ $has_about_content = ! empty( $product_extra_context['attributes'] )
 					</span>
 				</div>
 
-				<?php
-				get_template_part(
-					'woocommerce/partials/product',
-					'cart',
-					array(
-						'product_card' => $product_card_context,
-					)
-				);
-				?>
+				<div class="product-purchase__actions">
+					<?php
+					get_template_part(
+						'woocommerce/partials/product',
+						'cart',
+						array(
+							'product_card' => $product_card_context,
+							'button_label' => 'Купить в 1 клик',
+						)
+					);
+					?>
+					<button
+						class="product-purchase__checkout"
+						type="button"
+						data-product-checkout
+						data-checkout-url="<?php echo esc_url( wc_get_checkout_url() ); ?>"
+						<?php echo empty( $cart_context['is_purchasable'] ) || empty( $cart_context['is_in_stock'] ) ? 'disabled' : ''; ?>
+					>
+						Оформить заказ
+					</button>
+				</div>
 
 				<ul class="product-assurances" aria-label="Преимущества покупки">
 					<li><span aria-hidden="true">✓</span> Безопасное оформление</li>

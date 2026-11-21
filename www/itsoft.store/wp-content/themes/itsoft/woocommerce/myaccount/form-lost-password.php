@@ -13,8 +13,11 @@ do_action( 'woocommerce_before_lost_password_form' );
 
 <div class="account-recovery">
 	<section class="account-recovery__card">
+		<span class="account-recovery__icon" aria-hidden="true">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 7L12 12.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</span>
 		<h2>Получить ссылку для входа</h2>
-		<p class="account-recovery__intro"><?php echo apply_filters( 'woocommerce_lost_password_message', 'Введите e-mail или имя пользователя. Ссылка для установки нового пароля придёт в письме.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
+		<p class="account-recovery__intro"><?php echo apply_filters( 'woocommerce_lost_password_message', 'Введите e-mail или имя пользователя. Мы отправим ссылку для восстановления.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 
 		<form method="post" class="woocommerce-ResetPassword lost_reset_password account-form">
 			<p class="woocommerce-form-row form-row form-row-wide">
@@ -26,14 +29,14 @@ do_action( 'woocommerce_before_lost_password_form' );
 
 			<input type="hidden" name="wc_reset_password" value="true">
 			<?php wp_nonce_field( 'lost_password', 'woocommerce-lost-password-nonce' ); ?>
-			<button type="submit" class="woocommerce-Button button account-form__submit" value="Отправить ссылку">Отправить ссылку</button>
-			<a class="account-recovery__back" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">Вернуться ко входу</a>
+			<button type="submit" class="woocommerce-Button button account-form__submit" value="Отправить ссылку">Отправить ссылку →</button>
+			<a class="account-recovery__back" href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>">← Назад ко входу</a>
 		</form>
 	</section>
 
 	<aside class="account-recovery__tip">
-		<strong>Письмо не пришло?</strong>
-		<p>Проверьте папку «Спам» и убедитесь, что адрес введён без опечаток. Повторная отправка письма может занять несколько минут.</p>
+		<strong>Доступ к вашим покупкам</strong>
+		<p>В кабинете доступны заказы, лицензионные ключи и данные профиля.</p>
 	</aside>
 </div>
 
