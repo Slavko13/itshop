@@ -8,6 +8,7 @@ const chromePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome
 const baseUrl = process.env.ITSOFT_BASE_URL || 'http://localhost:8080';
 const username = process.env.ITSOFT_ACCOUNT_USER || '';
 const password = process.env.ITSOFT_ACCOUNT_PASSWORD || '';
+const recoveryUrl = process.env.ITSOFT_RECOVERY_URL || '';
 const capture = process.env.ITSOFT_CAPTURE_ACCOUNT === '1';
 const outputDir = resolve(process.cwd());
 
@@ -139,6 +140,7 @@ async function login() {
 
 await command('Page.enable');
 await command('Runtime.enable');
+await command('Network.enable');
 
 const checks = [];
 
@@ -184,11 +186,113 @@ try {
 	checks.push({ page: 'guest-required-fields', width: 1280, pass: emptyLoginPass });
 	console.log(`${emptyLoginPass ? 'PASS' : 'FAIL'} empty login required-fields message=${JSON.stringify(emptyLogin.message)}`);
 
-	await navigate('/my-account/lost-password/');
-	const recoveryDecorations = await evaluate(`document.querySelectorAll('.account-recovery__icon').length`);
-	const recoveryPass = recoveryDecorations === 1;
-	checks.push({ page: 'recovery-without-decorative-icons', width: 1280, pass: recoveryPass });
-	console.log(`${recoveryPass ? 'PASS' : 'FAIL'} recovery matches the Paper mail icon`);
+	const recoveryStates = [
+		{ name: 'request', path: '/my-account/lost-password/', title: 'Восстановление доступа', hasForm: true, mobileTip: false },
+		{ name: 'sent', path: '/my-account/lost-password/?reset-link-sent=true', title: 'Проверьте почту', hasForm: false, mobileTip: false },
+		{ name: 'invalid', path: '/my-account/lost-password/?show-reset-form=true', title: 'Ссылка недействительна', hasForm: false, mobileTip: true },
+		{ name: 'success', path: '/my-account/?password-reset=true', title: 'Пароль обновлён', hasForm: false, mobileTip: true },
+	];
+
+	for (const recoveryCase of recoveryStates) {
+		for (const width of [390, 1440]) {
+			await setViewport(width, width < 600 ? 1100 : 900);
+			await navigate(recoveryCase.path);
+			const recovery = await evaluate(`(() => {
+				const root = document.querySelector('[data-recovery-state]');
+				const tip = document.querySelector('.account-recovery__tip');
+				const form = document.querySelector('.account-recovery form');
+				return {
+					state: root?.dataset.recoveryState || '',
+					title: document.querySelector('.account-page__title')?.textContent.trim() || '',
+					hasIcon: Boolean(document.querySelector('.account-recovery__icon svg')),
+					hasForm: Boolean(form),
+					hasNonce: Boolean(form?.querySelector('[name="woocommerce-lost-password-nonce"], [name="woocommerce-reset-password-nonce"]')),
+					tipVisible: Boolean(tip && getComputedStyle(tip).display !== 'none'),
+					overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+				};
+			})()`);
+			const expectedTip = width >= 600 || recoveryCase.mobileTip;
+			const recoveryPass = recovery.state === recoveryCase.name
+				&& recovery.title === recoveryCase.title
+				&& recovery.hasIcon
+				&& recovery.hasForm === recoveryCase.hasForm
+				&& (!recoveryCase.hasForm || recovery.hasNonce)
+				&& recovery.tipVisible === expectedTip
+				&& recovery.overflow <= 1;
+			checks.push({ page: `recovery-${recoveryCase.name}`, width, pass: recoveryPass });
+			console.log(`${recoveryPass ? 'PASS' : 'FAIL'} recovery ${recoveryCase.name} ${width}px ${JSON.stringify(recovery)}`);
+			if (capture) await screenshot(`account-recovery-${recoveryCase.name}-${width}.png`);
+		}
+	}
+
+	if (recoveryUrl) {
+		await command('Network.clearBrowserCookies');
+		await setViewport(1440, 900);
+		await navigate(recoveryUrl);
+		const newPasswordDesktop = await evaluate(`(() => ({
+			state: document.querySelector('[data-recovery-state]')?.dataset.recoveryState || '',
+			title: document.querySelector('.account-page__title')?.textContent.trim() || '',
+			hasNonce: Boolean(document.querySelector('[name="woocommerce-reset-password-nonce"]')),
+			hasResetKey: Boolean(document.querySelector('[name="reset_key"]')?.value),
+			hasResetLogin: Boolean(document.querySelector('[name="reset_login"]')?.value),
+			tipVisible: getComputedStyle(document.querySelector('.account-recovery__tip')).display !== 'none',
+			overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+		}))()`);
+		const newPasswordDesktopPass = newPasswordDesktop.state === 'new-password'
+			&& newPasswordDesktop.title === 'Новый пароль'
+			&& newPasswordDesktop.hasNonce
+			&& newPasswordDesktop.hasResetKey
+			&& newPasswordDesktop.hasResetLogin
+			&& newPasswordDesktop.tipVisible
+			&& newPasswordDesktop.overflow <= 1;
+		checks.push({ page: 'recovery-new-password', width: 1440, pass: newPasswordDesktopPass });
+		console.log(`${newPasswordDesktopPass ? 'PASS' : 'FAIL'} recovery new-password 1440px ${JSON.stringify(newPasswordDesktop)}`);
+		if (capture) await screenshot('account-recovery-new-password-1440.png');
+
+		await setViewport(390, 1100);
+		const newPasswordMobile = await evaluate(`(() => ({
+			state: document.querySelector('[data-recovery-state]')?.dataset.recoveryState || '',
+			tipVisible: getComputedStyle(document.querySelector('.account-recovery__tip')).display !== 'none',
+			overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
+			wideControls: [...document.querySelectorAll('.account-recovery input, .account-recovery button')].filter((node) => node.getBoundingClientRect().right > innerWidth + 1).length,
+		}))()`);
+		const newPasswordMobilePass = newPasswordMobile.state === 'new-password'
+			&& !newPasswordMobile.tipVisible
+			&& newPasswordMobile.overflow <= 1
+			&& newPasswordMobile.wideControls === 0;
+		checks.push({ page: 'recovery-new-password', width: 390, pass: newPasswordMobilePass });
+		console.log(`${newPasswordMobilePass ? 'PASS' : 'FAIL'} recovery new-password 390px ${JSON.stringify(newPasswordMobile)}`);
+		if (capture) await screenshot('account-recovery-new-password-390.png');
+
+		await setViewport(1440, 900);
+		const resetLoaded = once('Page.loadEventFired');
+		const resetSubmitted = await evaluate(`(() => {
+			const first = document.querySelector('#password_1');
+			const second = document.querySelector('#password_2');
+			const submit = document.querySelector('.account-recovery button[type="submit"]');
+			if (!first || !second || !submit) return false;
+			first.value = 'Paper-Recovery-2026!';
+			second.value = 'Paper-Recovery-2026!';
+			first.dispatchEvent(new Event('input', { bubbles: true }));
+			second.dispatchEvent(new Event('input', { bubbles: true }));
+			submit.click();
+			return true;
+		})()`);
+		if (resetSubmitted) await Promise.race([resetLoaded, delay(5000)]);
+		await delay(350);
+		const resetResult = await evaluate(`({
+			state: document.querySelector('[data-recovery-state]')?.dataset.recoveryState || '',
+			title: document.querySelector('.account-page__title')?.textContent.trim() || '',
+			loggedIn: document.body.classList.contains('logged-in'),
+			url: location.href,
+		})`);
+		const resetResultPass = resetSubmitted && resetResult.state === 'success' && resetResult.title === 'Пароль обновлён' && resetResult.loggedIn;
+		checks.push({ page: 'recovery-reset-submit', width: 1440, pass: resetResultPass });
+		console.log(`${resetResultPass ? 'PASS' : 'FAIL'} recovery valid reset submits through WooCommerce ${JSON.stringify(resetResult)}`);
+		await command('Network.clearBrowserCookies');
+	} else {
+		console.log('SKIP recovery valid-key submission: set ITSOFT_RECOVERY_URL from setup-account-recovery-fixture.php');
+	}
 
 	await login();
 	await navigate('/my-account/edit-address/');
