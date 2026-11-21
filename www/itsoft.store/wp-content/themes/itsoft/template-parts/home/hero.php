@@ -23,24 +23,24 @@ $text  = preg_replace( '/\s*Для физических товаров[^.]*\.?/i
 
 $primary_label = $acf ? trim( (string) get_field( 'home_hero_primary_label', $front_page_id ) ) : '';
 $primary_url   = $acf ? trim( (string) get_field( 'home_hero_primary_url', $front_page_id ) ) : '';
-$desktop_image = $acf ? (int) get_field( 'home_hero_desktop_image', $front_page_id ) : 0;
-$mobile_image  = $acf ? (int) get_field( 'home_hero_mobile_image', $front_page_id ) : 0;
 
 if ( '' === $primary_label || __( 'Выбрать программу', 'itsoft' ) === $primary_label ) {
 	$primary_label = __( 'Выбрать лицензию', 'itsoft' );
 }
 $primary_url   = $primary_url ?: $shop_url;
-
-$desktop_image_url = $desktop_image
-	? wp_get_attachment_image_url( $desktop_image, 'large' )
-	: get_template_directory_uri() . '/assets/images/home-hero-office-suite-v3.webp';
-$mobile_image_url  = $mobile_image ? wp_get_attachment_image_url( $mobile_image, 'large' ) : '';
 ?>
 
 <section class="home-hero" aria-labelledby="home-hero-title">
 	<div class="grid-container home-hero__grid">
 		<div class="home-hero__content">
-			<h1 class="home-hero__title" id="home-hero-title"><?php echo esc_html( $title ); ?></h1>
+			<h1 class="home-hero__title" id="home-hero-title">
+				<?php if ( __( 'Лицензионное ПО без переплат', 'itsoft' ) === $title ) : ?>
+					<span><?php esc_html_e( 'Лицензионное ПО', 'itsoft' ); ?></span>
+					<em><?php esc_html_e( 'без переплат', 'itsoft' ); ?></em>
+				<?php else : ?>
+					<?php echo esc_html( $title ); ?>
+				<?php endif; ?>
+			</h1>
 			<p class="home-hero__text"><?php echo esc_html( $text ); ?></p>
 			<div class="home-hero__actions">
 				<a class="home-hero__button home-hero__button--primary" href="<?php echo esc_url( $primary_url ); ?>">
@@ -48,19 +48,22 @@ $mobile_image_url  = $mobile_image ? wp_get_attachment_image_url( $mobile_image,
 					<i aria-hidden="true">→</i>
 				</a>
 			</div>
-			<p class="home-hero__note"><span aria-hidden="true">✓</span> <?php esc_html_e( 'Покупка без обязательной регистрации', 'itsoft' ); ?></p>
 		</div>
 
 		<div class="home-hero__visual" aria-hidden="true">
-			<picture class="home-hero__picture">
-				<?php if ( $mobile_image_url ) : ?>
-					<source media="(max-width: 767px)" srcset="<?php echo esc_url( $mobile_image_url ); ?>">
-				<?php else : ?>
-					<!-- The hero is hidden on phones; select a local transparent pixel so the 1.5 MB desktop art is not downloaded. -->
-					<source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
-				<?php endif; ?>
-				<img src="<?php echo esc_url( $desktop_image_url ); ?>" alt="" width="1983" height="793" loading="eager" decoding="async" fetchpriority="high">
-			</picture>
+			<div class="license-envelope">
+				<div class="license-envelope__card license-envelope__card--windows">
+					<strong>Microsoft Windows 11</strong><small>Ключ активации</small>
+				</div>
+				<div class="license-envelope__card license-envelope__card--office">
+					<strong>Microsoft Office</strong><small>Ключ активации ·•••••</small>
+				</div>
+				<div class="license-envelope__card license-envelope__card--ai">
+					<strong>Нейросети</strong><small>Ключ доступа</small>
+				</div>
+				<div class="license-envelope__back"></div>
+				<div class="license-envelope__front"><span>Айтисофт</span></div>
+			</div>
 		</div>
 	</div>
 

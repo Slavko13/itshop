@@ -7,7 +7,7 @@
                     <?php get_template_part( 'template-parts/brand-logo', null, array( 'variant' => 'light' ) ); ?>
                 </a>
 
-                <p class="footer__description">Лицензионное программное обеспечение с быстрой электронной доставкой и поддержкой после покупки.</p>
+                <p class="footer__description">Ключи для Windows, Office и других программ</p>
 
                 <div class="footer__contacts">
                     <a href="tel:+79934796500" class="footer__tel">+7 993 479 6500</a>
@@ -23,8 +23,8 @@
             <?php
             $footer_menus = [
                 'footer_catalog'  => 'Каталог',
-                'footer_services' => 'Сервисы',
-                'footer_about'    => 'О магазине',
+                'footer_services' => 'Помощь покупателю',
+                'footer_about'    => 'Информация',
             ];
             ?>
 
@@ -58,12 +58,12 @@
     <div class="footer__bar">
         <div class="grid-container footer__bar-inner">
             <div class="footer__copyright">
-                ©<?php echo esc_html( wp_date( 'Y' ) ); ?> ITsoft. Цифровые ключи активации.
+                © <?php echo esc_html( wp_date( 'Y' ) ); ?> Айтисофт
             </div>
 
             <nav class="footer__docs docs">
                 <ul class="docs__list">
-                    <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/terms/' ) ); ?>">Пользовательское соглашение</a></li>
+                    <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/terms/' ) ); ?>">Согласие на обработку персональных данных</a></li>
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/privacy/' ) ); ?>">Политика конфиденциальности</a></li>
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/offer/' ) ); ?>">Оферта</a></li>
                 </ul>

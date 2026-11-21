@@ -1,0 +1,237 @@
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const chromePath = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const baseUrl = process.env.ITSOFT_BASE_URL || 'http://localhost:8080';
+const artifactDir = join(process.cwd(), 'artifacts', 'paper-redesign');
+const profileDir = mkdtempSync(join(tmpdir(), 'itsoft-paper-'));
+const failures = [];
+
+if (!existsSync(chromePath)) throw new Error(`Chrome not found: ${chromePath}`);
+mkdirSync(artifactDir, { recursive: true });
+
+const chrome = spawn(chromePath, [
+	'--headless=new',
+	'--disable-gpu',
+	'--no-sandbox',
+	'--hide-scrollbars',
+	'--no-first-run',
+	'--no-default-browser-check',
+	'--remote-debugging-port=0',
+	`--user-data-dir=${profileDir}`,
+	'about:blank',
+], { stdio: 'ignore', windowsHide: true });
+
+const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+async function waitForPort() {
+	const portFile = join(profileDir, 'DevToolsActivePort');
+	for (let attempt = 0; attempt < 120; attempt += 1) {
+		if (existsSync(portFile)) {
+			const [port] = readFileSync(portFile, 'utf8').trim().split(/\r?\n/);
+			if (port) return Number(port);
+		}
+		if (chrome.exitCode !== null) throw new Error(`Chrome exited with ${chrome.exitCode}`);
+		await delay(100);
+	}
+	throw new Error('Chrome DevTools endpoint did not become ready.');
+}
+
+class Client {
+	constructor(url) {
+		this.socket = new WebSocket(url);
+		this.id = 0;
+		this.pending = new Map();
+		this.events = new Map();
+	}
+
+	async connect() {
+		await new Promise((resolve, reject) => {
+			this.socket.addEventListener('open', resolve, { once: true });
+			this.socket.addEventListener('error', reject, { once: true });
+		});
+		this.socket.addEventListener('message', ({ data }) => {
+			const message = JSON.parse(data);
+			if (message.id && this.pending.has(message.id)) {
+				const pending = this.pending.get(message.id);
+				this.pending.delete(message.id);
+				message.error ? pending.reject(new Error(message.error.message)) : pending.resolve(message.result);
+				return;
+			}
+			if (message.method && this.events.has(message.method)) {
+				this.events.get(message.method).splice(0).forEach((listener) => listener(message.params));
+			}
+		});
+	}
+
+	send(method, params = {}) {
+		const id = ++this.id;
+		return new Promise((resolve, reject) => {
+			this.pending.set(id, { resolve, reject });
+			this.socket.send(JSON.stringify({ id, method, params }));
+		});
+	}
+
+	once(method) {
+		return new Promise((resolve) => {
+			if (!this.events.has(method)) this.events.set(method, []);
+			this.events.get(method).push(resolve);
+		});
+	}
+
+	close() {
+		this.socket.close();
+	}
+}
+
+function assert(label, result, details = '') {
+	if (result) {
+		console.log(`PASS ${label}`);
+		return;
+	}
+	failures.push(label);
+	console.error(`FAIL ${label}${details ? `: ${details}` : ''}`);
+}
+
+let client;
+
+try {
+	const port = await waitForPort();
+	const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
+	const target = await response.json();
+	client = new Client(target.webSocketDebuggerUrl);
+	await client.connect();
+	await client.send('Page.enable');
+	await client.send('Runtime.enable');
+
+	const evaluate = async (expression) => {
+		const result = await client.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+		if (result.exceptionDetails) throw new Error(result.exceptionDetails.text || 'Browser evaluation failed');
+		return result.result.value;
+	};
+
+	const navigate = async (width, height) => {
+		await client.send('Emulation.setDeviceMetricsOverride', {
+			width,
+			height,
+			deviceScaleFactor: 1,
+			mobile: width <= 575,
+		});
+		const loaded = client.once('Page.loadEventFired');
+		await client.send('Page.navigate', { url: new URL('/', baseUrl).toString() });
+		await loaded;
+		await delay(900);
+	};
+
+	const capture = async (name) => {
+		const result = await client.send('Page.captureScreenshot', {
+			format: 'png',
+			captureBeyondViewport: true,
+			fromSurface: true,
+		});
+		writeFileSync(join(artifactDir, name), Buffer.from(result.data, 'base64'));
+	};
+
+	await navigate(1440, 1000);
+	const desktop = await evaluate(`(() => {
+		const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+		const categories = [...document.querySelectorAll('.shop-cats__item')];
+		const root = getComputedStyle(document.documentElement);
+		return {
+			paperCss: [...document.styleSheets].some((sheet) => sheet.href?.includes('paper-redesign.css')),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			headerHeight: Math.round(rect('.header-main')?.height || 0),
+			primaryVisible: getComputedStyle(document.querySelector('.header-primary')).display !== 'none',
+			headerOrder: [...document.querySelector('.header-main__row').children].map((node) => node.className),
+			heroHeight: Math.round(rect('.home-hero__grid')?.height || 0),
+			heroTitle: document.querySelector('.home-hero__title')?.innerText.trim(),
+			envelope: Boolean(document.querySelector('.license-envelope')),
+			categoryCount: categories.length,
+			categoryColumns: getComputedStyle(document.querySelector('.shop-cats__list')).gridTemplateColumns.split(' ').length,
+			firstCategoryWidth: Math.round(categories[0]?.getBoundingClientRect().width || 0),
+			fifthCategoryWidth: Math.round(categories[4]?.getBoundingClientRect().width || 0),
+			footerColumns: document.querySelectorAll('.footer__grid > .footer__col').length,
+			popularColumns: getComputedStyle(document.querySelector('.popular-products:not(.recommend-products) .products-block__grid')).gridTemplateColumns.split(' ').length,
+			popularCount: document.querySelectorAll('.popular-products:not(.recommend-products) .catalog-card').length,
+			primary: root.getPropertyValue('--itsoft-primary').trim(),
+			container: root.getPropertyValue('--itsoft-container').trim(),
+		};
+	})()`);
+	assert('desktop loads the Paper component layer', desktop.paperCss, JSON.stringify(desktop));
+	assert('desktop has no horizontal overflow', desktop.overflow <= 1, `${desktop.overflow}px`);
+	assert('desktop header matches the 104px Paper shell', desktop.headerHeight === 104, JSON.stringify(desktop));
+	assert('desktop primary navigation is visible', desktop.primaryVisible, JSON.stringify(desktop));
+	assert('desktop hero matches Paper height and content', desktop.heroHeight === 796 && desktop.envelope && desktop.heroTitle.includes('без переплат'), JSON.stringify(desktop));
+	assert('desktop categories use the 12-column Paper grid', desktop.categoryCount >= 7 && desktop.categoryColumns === 12 && desktop.fifthCategoryWidth > desktop.firstCategoryWidth, JSON.stringify(desktop));
+	assert('desktop footer preserves all navigation groups', desktop.footerColumns === 4, JSON.stringify(desktop));
+	assert('desktop popular products follow the three-card Paper composition', desktop.popularColumns === 3 && desktop.popularCount === 3, JSON.stringify(desktop));
+	assert('Paper tokens are active', desktop.primary === '#7045e8' && desktop.container === '1280px', JSON.stringify(desktop));
+	await capture('home-1440.png');
+
+	await evaluate(`document.querySelector('.header-help__toggle')?.click()`);
+	const helpOpen = await evaluate(`document.querySelector('.header-help')?.classList.contains('is-open') && document.querySelector('.header-help__toggle')?.getAttribute('aria-expanded') === 'true'`);
+	assert('help menu opens with accessible state', helpOpen);
+
+	await navigate(390, 844);
+	const mobile = await evaluate(`(() => {
+		const rect = (selector) => document.querySelector(selector)?.getBoundingClientRect();
+		const actions = ['.mobile-nav__burger', '.search__mobile-button', '.user-nav__login', '.user-nav__cart'].map(rect);
+		return {
+			overflow: document.documentElement.scrollWidth - innerWidth,
+			headerHeight: Math.round(rect('.header-main')?.height || 0),
+			heroDisplay: getComputedStyle(document.querySelector('.home-hero')).display,
+			heroHeight: Math.round(rect('.home-hero__grid')?.height || 0),
+			categoryColumns: getComputedStyle(document.querySelector('.shop-cats__list')).gridTemplateColumns.split(' ').length,
+			actions: actions.map((item) => item && ({ width: Math.round(item.width), height: Math.round(item.height), top: Math.round(item.top) })),
+			labelsHidden: [...document.querySelectorAll('.search__label, .user-nav__text')].every((node) => getComputedStyle(node).display === 'none'),
+			userOrder: [...document.querySelectorAll('.header-main__user .user-nav__item')].map((node) => getComputedStyle(node).order),
+			userBorders: [...document.querySelectorAll('.header-main__user .user-nav__item')].map((node) => getComputedStyle(node).borderTopWidth),
+			popularDisplay: getComputedStyle(document.querySelector('.popular-products:not(.recommend-products) .products-block__grid')).display,
+			popularCardWidth: Math.round(rect('.popular-products:not(.recommend-products) .catalog-card')?.width || 0),
+			articleDisplay: getComputedStyle(document.querySelector('.useful-articles__list')).display,
+			articleWidth: Math.round(rect('.useful-articles__list .item-posts__item')?.width || 0),
+		};
+	})()`);
+	assert('mobile has no horizontal overflow', mobile.overflow <= 1, `${mobile.overflow}px`);
+	assert('mobile header matches the 64px Paper shell', mobile.headerHeight === 64, JSON.stringify(mobile));
+	assert('mobile header actions share 44px targets and one baseline', mobile.actions.every((item) => item?.width === 44 && item?.height === 44 && item.top === mobile.actions[0].top), JSON.stringify(mobile));
+	assert('mobile labels collapse to icons', mobile.labelsHidden, JSON.stringify(mobile));
+	assert('mobile account and cart follow the Paper order without button boxes', mobile.userOrder.join(',') === '1,2' && mobile.userBorders.every((value) => value === '0px'), JSON.stringify(mobile));
+	assert('mobile Paper hero remains visible', mobile.heroDisplay !== 'none' && mobile.heroHeight === 526, JSON.stringify(mobile));
+	assert('mobile categories use two columns', mobile.categoryColumns === 2, JSON.stringify(mobile));
+	assert('mobile products use the Paper horizontal rail', mobile.popularDisplay === 'flex' && mobile.popularCardWidth === 292, JSON.stringify(mobile));
+	assert('mobile articles use the Paper horizontal rail', mobile.articleDisplay === 'flex' && mobile.articleWidth === 282, JSON.stringify(mobile));
+	await capture('home-390.png');
+
+	await evaluate(`document.querySelector('.header-main__search .search__mobile-button')?.click()`);
+	await delay(100);
+	const mobileSearch = await evaluate(`(() => {
+		const form = document.querySelector('.header-main__search');
+		const box = form?.getBoundingClientRect();
+		return {
+			active: form?.classList.contains('active'),
+			left: Math.round(box?.left || 0),
+			right: Math.round(innerWidth - (box?.right || innerWidth)),
+			overflow: document.documentElement.scrollWidth - innerWidth,
+		};
+	})()`);
+	assert('mobile search opens inside the viewport', mobileSearch.active && mobileSearch.left >= 20 && mobileSearch.right >= 20 && mobileSearch.overflow <= 1, JSON.stringify(mobileSearch));
+	await capture('home-390-search.png');
+} catch (error) {
+	failures.push('browser harness');
+	console.error(`FAIL browser harness: ${error.stack || error.message}`);
+} finally {
+	if (client) client.close();
+	if (chrome.exitCode === null) chrome.kill();
+	await delay(250);
+	rmSync(profileDir, { recursive: true, force: true });
+}
+
+if (failures.length) {
+	console.error(`\n${failures.length} Paper redesign check(s) failed.`);
+	process.exit(1);
+}
+
+console.log('\nAll Paper redesign checks passed.');

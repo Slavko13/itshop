@@ -4,19 +4,20 @@
  */
 
 :root {
-	--itsoft-page-bg: #f8f9fc;
+	--itsoft-page-bg: #fbfaff;
+	--itsoft-header-bg: #fcfcfe;
 	--itsoft-surface: #fff;
-	--itsoft-surface-muted: #f3f4f8;
-	--itsoft-primary: #6c4cff;
-	--itsoft-primary-hover: #5b39e6;
-	--itsoft-primary-active: #4b2fd7;
-	--itsoft-primary-soft: #f0ecff;
-	--itsoft-border: #e5e7f0;
-	--itsoft-control-border: #d8dbe7;
-	--itsoft-heading: #0f1116;
-	--itsoft-text: #515764;
-	--itsoft-muted: #5f6675;
-	--itsoft-old-price: #626b7c;
+	--itsoft-surface-muted: #f9f8fc;
+	--itsoft-primary: #7045e8;
+	--itsoft-primary-hover: #6338d8;
+	--itsoft-primary-active: #532bc6;
+	--itsoft-primary-soft: #f1ecff;
+	--itsoft-border: #e8e2f2;
+	--itsoft-control-border: #ded8e9;
+	--itsoft-heading: #191525;
+	--itsoft-text: #5f586c;
+	--itsoft-muted: #8b8199;
+	--itsoft-old-price: #777082;
 	--itsoft-error: #b42318;
 	--itsoft-error-bg: #fff2f3;
 	--itsoft-success: #168a5b;
@@ -26,8 +27,8 @@
 	--itsoft-badge-bg: #f0ecff;
 	--itsoft-sale-bg: #fff0e5;
 	--itsoft-sale-text: #b54708;
-	--itsoft-container: 1222px;
-	--itsoft-container-pad: 16px;
+	--itsoft-container: 1280px;
+	--itsoft-container-pad: 0px;
 	--itsoft-section-gap: 64px;
 	--itsoft-space-1: 4px;
 	--itsoft-space-2: 8px;
@@ -41,16 +42,16 @@
 	--itsoft-space-16: 64px;
 	--itsoft-radius-sm: 10px;
 	--itsoft-radius-control: 13px;
-	--itsoft-radius-card: 20px;
-	--itsoft-radius-hero: 32px;
-	--itsoft-control-height: 48px;
+	--itsoft-radius-card: 22px;
+	--itsoft-radius-hero: 0px;
+	--itsoft-control-height: 54px;
 	--itsoft-icon-button: 44px;
 	--itsoft-shadow-card: 0 14px 36px rgba(35, 27, 78, 0.07);
 	--itsoft-shadow-popover: 0 16px 42px rgba(34, 28, 73, 0.14);
-	--itsoft-h1-size: 36px;
-	--itsoft-h1-line: 44px;
-	--itsoft-h2-size: 30px;
-	--itsoft-h2-line: 38px;
+	--itsoft-h1-size: 48px;
+	--itsoft-h1-line: 56px;
+	--itsoft-h2-size: 40px;
+	--itsoft-h2-line: 48px;
 	--itsoft-h3-size: 22px;
 	--itsoft-h3-line: 28px;
 	--itsoft-body-size: 16px;

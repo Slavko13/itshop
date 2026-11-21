@@ -11,19 +11,29 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <header class="header">
-    <div class="topbar">
-        <div class="topbar__content grid-container">
-            <?php get_template_part( 'template-parts/header/top-nav' ); ?>
-            <?php get_template_part( 'template-parts/header/lang-switcher' ); ?>
-        </div>
-    </div>
     <div class="header-main">
         <div class="header-main__row grid-container">
             <?php get_template_part( 'template-parts/header/mobile-nav' ); ?>
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo header-main__logo">
                 <?php get_template_part( 'template-parts/brand-logo' ); ?>
             </a>
-            <?php get_template_part( 'template-parts/header/catalog-btn' ); ?>
+            <nav class="header-primary" aria-label="<?php esc_attr_e( 'Основная навигация', 'itsoft' ); ?>">
+                <?php get_template_part( 'template-parts/header/catalog-btn' ); ?>
+                <a class="header-primary__link" href="<?php echo esc_url( home_url( '/how-to-buy/' ) ); ?>"><?php esc_html_e( 'Как купить', 'itsoft' ); ?></a>
+                <a class="header-primary__link" href="<?php echo esc_url( home_url( '/download/' ) ); ?>"><?php esc_html_e( 'Скачать программы', 'itsoft' ); ?></a>
+                <a class="header-primary__link" href="<?php echo esc_url( home_url( '/reviews/' ) ); ?>"><?php esc_html_e( 'Отзывы', 'itsoft' ); ?></a>
+                <div class="header-help">
+                    <button class="header-primary__link header-help__toggle" type="button" aria-expanded="false">
+                        <span><?php esc_html_e( 'Помощь', 'itsoft' ); ?></span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="header-help__menu">
+                        <a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Вопросы и ответы', 'itsoft' ); ?></a>
+                        <a href="<?php echo esc_url( home_url( '/refund_returns/' ) ); ?>"><?php esc_html_e( 'Обмен и возврат', 'itsoft' ); ?></a>
+                        <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>"><?php esc_html_e( 'Полезные статьи', 'itsoft' ); ?></a>
+                    </div>
+                </div>
+            </nav>
             <?php get_template_part( 'template-parts/header/search-form' ); ?>
             <?php get_template_part( 'template-parts/header/user-nav' ); ?>
             <?php get_template_part( 'template-parts/header/catalog-nav' ); ?>

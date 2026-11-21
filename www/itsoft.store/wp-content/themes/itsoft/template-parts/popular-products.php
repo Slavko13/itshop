@@ -14,7 +14,7 @@ $manual_products    = array_values( array_intersect( $manual_products, $availabl
 
 $args = array(
     'post_type'           => 'product',
-    'posts_per_page'      => 4,
+    'posts_per_page'      => 3,
     'meta_key'            => '_wc_review_count',
     'orderby'             => 'meta_value_num',
     'order'               => 'DESC',

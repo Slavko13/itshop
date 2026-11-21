@@ -211,6 +211,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     })();
 
+	(() => {
+		const help = document.querySelector('.header-help');
+		const toggle = help?.querySelector('.header-help__toggle');
+
+		if (!help || !toggle) return;
+
+		const close = () => {
+			help.classList.remove('is-open');
+			toggle.setAttribute('aria-expanded', 'false');
+		};
+
+		toggle.addEventListener('click', event => {
+			event.stopPropagation();
+			const isOpen = help.classList.toggle('is-open');
+			toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+		});
+
+		help.addEventListener('keydown', event => {
+			if (event.key !== 'Escape') return;
+			close();
+			toggle.focus();
+		});
+
+		document.addEventListener('pointerdown', event => {
+			if (!help.contains(event.target)) close();
+		});
+	})();
+
     // Catalog button functionality
     const catalogBtn = document.querySelector('.catalog-btn');
     const popNav     = document.querySelector('.catalog__nav');

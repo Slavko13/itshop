@@ -613,6 +613,14 @@ function itsoft_assets() {
 		file_exists( $interface_system_path ) ? (string) filemtime( $interface_system_path ) : $ver
 	);
 
+	$paper_redesign_path = get_template_directory() . '/assets/css/paper-redesign.css';
+	wp_enqueue_style(
+		'itsoft-paper-redesign',
+		get_template_directory_uri() . '/assets/css/paper-redesign.css',
+		array( 'itsoft-interface-system' ),
+		file_exists( $paper_redesign_path ) ? (string) filemtime( $paper_redesign_path ) : $ver
+	);
+
 	$main_script_path = get_template_directory() . '/assets/js/main.js';
     wp_enqueue_script(
         'itsoft-script',
