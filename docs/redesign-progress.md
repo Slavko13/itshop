@@ -46,7 +46,7 @@ Pre-existing local notices (not caused by this redesign):
 | Catalog/category/search | WooCommerce archive templates | Implemented locally |
 | Product page | WooCommerce single-product templates | Verified against Paper locally |
 | Cart / checkout | WooCommerce page templates | Verified against Paper locally |
-| Account | WooCommerce account templates and `account.css` | Guest entry verified locally |
+| Account | WooCommerce account templates and `account.css` | Guest and authenticated states verified locally |
 | Information pages and articles | Page/post/search templates | Shared shell verified locally |
 | 404 | Theme template + SEO safety MU-plugin | Implemented and verified locally |
 
@@ -128,3 +128,11 @@ The legacy storefront suite still reports visual-contract failures for the super
 - Updated the local Docker mount so the same MU-plugin is exercised in the isolated acceptance environment.
 - Verified a random missing URL now returns `HTTP/1.1 404 Not Found` and renders the branded page at desktop and mobile sizes.
 - `node scripts/test-paper-redesign.mjs` passes all 52 Paper and cross-page shell checks.
+
+### 2026-11-21 — authenticated account verification
+
+- Created a temporary customer only in the isolated local database, ran the authenticated suite and removed the account immediately afterwards.
+- Verified dashboard, orders, licence keys and profile pages at 393, 768, 1280 and 1440 px where applicable.
+- Verified the legacy address URL redirects to the supported profile screen.
+- Verified desktop and mobile logout confirmation dialogs cover the viewport, keep focus in the dialog and do not log the customer out when cancelled.
+- `node scripts/test-account-responsive.mjs` passes all guest, recovery, authenticated, navigation, overflow and logout checks.
