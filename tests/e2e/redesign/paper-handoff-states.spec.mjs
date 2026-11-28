@@ -74,7 +74,7 @@ test('catalog grid, sidebar and category arrows follow responsive Paper behavior
 	await expect(grid).toBeVisible();
 	const tracks = await grid.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' ').filter(Boolean).length);
 	const width = page.viewportSize().width;
-	const expectedTracks = width <= 479 ? 2 : (width <= 1023 ? 3 : 4);
+	const expectedTracks = width <= 900 ? 2 : (width <= 1023 ? 3 : 4);
 	expect(tracks).toBe(expectedTracks);
 
 	const mobileToggle = page.locator('.catalog-sidebar__toggle');
@@ -85,6 +85,14 @@ test('catalog grid, sidebar and category arrows follow responsive Paper behavior
 		await expect(mobileToggle).toHaveAttribute('aria-expanded', 'false');
 		await mobileToggle.click();
 		await expect(mobileToggle).toHaveAttribute('aria-expanded', 'true');
+	} else if (width <= 900) {
+		await expect(mobileToggle).toBeHidden();
+		await expect(page.locator('.catalog-sidebar__body')).toBeVisible();
+		const search = page.locator('.catalog-filters__search');
+		const sorting = page.locator('.catalog-filters__ordering');
+		await expect(search).toBeVisible();
+		await expect(sorting).toBeVisible();
+		expect((await search.boundingBox()).y).toBeLessThan((await sorting.boundingBox()).y);
 	}
 
 	const categoryToggle = page.locator('.catalog-tree__toggle').first();
