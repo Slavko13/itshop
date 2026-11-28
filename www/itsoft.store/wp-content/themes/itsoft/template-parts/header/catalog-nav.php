@@ -1,9 +1,14 @@
 <nav class="catalog__nav" id="itsoft-catalog-navigation" aria-label="Каталог товаров">
     <?php
-    // The header and catalog sidebar intentionally share the same sorted tree.
+    // Keep the sidebar order while exposing the SQL Server archive shown in the header design.
     $category_nodes = function_exists( 'itsoft_get_catalog_category_tree' )
         ? itsoft_get_catalog_category_tree()
         : array();
+    $sql_server = get_term_by( 'slug', 'microsoft-sql-server', 'product_cat' );
+    if ( $sql_server instanceof WP_Term && ! in_array( $sql_server->term_id, array_column( array_column( $category_nodes, 'term' ), 'term_id' ), true ) ) {
+        $category_nodes[] = array( 'term' => $sql_server, 'children' => array() );
+    }
+    $microsoft_365 = get_term_by( 'slug', 'microsoft-365', 'product_cat' );
 
     $flatten_children = static function ( array $nodes, int $depth = 0 ) use ( &$flatten_children ) : array {
         $items = array();
@@ -26,12 +31,6 @@
         return $items;
     };
     ?>
-
-    <button class="catalog-nav__close" type="button" aria-label="Закрыть каталог" data-catalog-close>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M6 18L18 6M6 6L18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-    </button>
 
     <!-- Mobile Header (Visible only on mobile) -->
     <div class="catalog-nav__mobile-header">
@@ -88,22 +87,38 @@
 		<a href="<?php echo esc_url( home_url( '/how-to-buy/' ) ); ?>"><?php esc_html_e( 'Как купить', 'itsoft' ); ?></a>
 		<a href="<?php echo esc_url( home_url( '/download/' ) ); ?>"><?php esc_html_e( 'Скачать программы', 'itsoft' ); ?></a>
 		<a href="<?php echo esc_url( home_url( '/reviews/' ) ); ?>"><?php esc_html_e( 'Отзывы', 'itsoft' ); ?></a>
-		<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Помощь', 'itsoft' ); ?></a>
+		<button class="catalog-nav__help-toggle" type="button" aria-controls="itsoft-mobile-help" aria-expanded="false"><?php esc_html_e( 'Помощь', 'itsoft' ); ?></button>
 	</nav>
+	<?php get_template_part( 'template-parts/header/help-menu', null, array( 'mobile' => true ) ); ?>
 
     <div class="catalog-nav__layout">
 		<div class="catalog-nav__mobile-title"><h2><?php esc_html_e( 'Каталог программ', 'itsoft' ); ?></h2></div>
+        <button class="catalog-nav__close" type="button" aria-label="Закрыть каталог" data-catalog-close>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M6 18L18 6M6 6L18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
         <?php if ( ! empty( $category_nodes ) ) : ?>
             <ul class="catalog-nav__parents">
                 <?php foreach ( $category_nodes as $category_node ) :
                     $category    = $category_node['term'];
+                    $category_url = get_term_link( $category );
+                    if ( is_wp_error( $category_url ) ) {
+                        continue;
+                    }
                     $children    = $flatten_children( $category_node['children'] ?? array() );
+                    if ( 'microsoft-office' === $category->slug && $microsoft_365 instanceof WP_Term && ! in_array( $microsoft_365, array_column( $children, 'term' ) ) ) {
+                        $children[] = array( 'term' => $microsoft_365, 'depth' => 0 );
+                    }
                     $has_children = ! empty( $children );
                 ?>
                     <li class="catalog-nav__parent-item <?php echo $has_children ? 'has-children' : ''; ?>">
                         <div class="catalog-nav__parent-row">
-                            <a href="<?php echo get_term_link($category); ?>" class="catalog-nav__parent-link">
+                            <a href="<?php echo esc_url( $category_url ); ?>" class="catalog-nav__parent-link">
                                 <span class="catalog-nav__parent-text"><?php echo esc_html($category->name); ?></span>
+                                <?php if ( ! $has_children ) : ?>
+                                    <span class="catalog-nav__leaf-arrow" aria-hidden="true">›</span>
+                                <?php endif; ?>
                             </a>
                             <?php if ($has_children) : ?>
                                 <button
@@ -113,7 +128,7 @@
                                     aria-expanded="false"
                                 >
                                     <svg width="6" height="10" viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                                        <path d="M0.799805 0.599976L3.7998 4.59998L0.799805 8.59998" stroke="#6C4CFF" stroke-width="2" />
+                                        <path d="M1 1L4.5 5L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
                                     </svg>
                                 </button>
                             <?php endif; ?>
@@ -136,16 +151,21 @@
                                     ?>
                                         <li class="catalog-nav__child-item catalog-nav__child-item--depth-<?php echo esc_attr( $child_node['depth'] ); ?>">
                                             <a href="<?php echo esc_url( $child_link ); ?>" class="catalog-nav__child-link">
-                                                <?php echo esc_html( $child->name ); ?>
+												<?php echo esc_html( str_replace( 'MacOS', 'macOS', $child->name ) ); ?>
                                             </a>
                                         </li>
                                     <?php endforeach; ?>
-									<li class="catalog-nav__child-item catalog-nav__child-item--all"><a href="<?php echo esc_url( get_term_link( $category ) ); ?>" class="catalog-nav__child-link"><?php printf( esc_html__( 'Все продукты %s', 'itsoft' ), esc_html( $category->name ) ); ?> ↗</a></li>
+									<li class="catalog-nav__child-item catalog-nav__child-item--all"><a href="<?php echo esc_url( $category_url ); ?>" class="catalog-nav__child-link"><?php printf( esc_html__( 'Все продукты %s', 'itsoft' ), esc_html( $category->name ) ); ?></a></li>
                                 </ul>
                             </div>
                         <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
+                <li class="catalog-nav__all-item">
+                    <a class="catalog-nav__all-link" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
+                        <?php esc_html_e( 'Весь каталог', 'itsoft' ); ?> <span aria-hidden="true">→</span>
+                    </a>
+                </li>
             </ul>
         <?php endif; ?>
         <div class="catalog-nav__footer">
@@ -315,10 +335,6 @@
                 overflow-y: auto;
             }
 
-            .catalog-nav__parent-item:hover .catalog-nav__children-panel {
-                display: block;
-            }
-
             .catalog-nav__parent-item.open .catalog-nav__parent-row {
                 background: #e5deff;
             }
@@ -374,11 +390,13 @@
             transition: color 0.2s;
         }
 
-        .catalog-nav__child-link:hover {
-            color: var(--main-perple, #6C4CFF);
-            text-decoration: underline;
-            text-decoration-skip-ink: none;
-            text-decoration-style: dotted;
+        @media (hover: hover) {
+            .catalog-nav__child-link:hover {
+                color: var(--main-perple, #6C4CFF);
+                text-decoration: underline;
+                text-decoration-skip-ink: none;
+                text-decoration-style: dotted;
+            }
         }
 
         /* Mobile Styles (< 1024px) */
@@ -623,43 +641,38 @@
 		.catalog-nav__mobile-utility,
 		.catalog-nav__mobile-title,
 		.catalog-nav__mobile-back,
-		.catalog-nav__children-copy {
+		.catalog-nav__children-copy,
+		.catalog-nav__leaf-arrow {
 			display: none;
 		}
 
 		@media (min-width: 1025px) {
-			body.catalog-menu-open::before {
-				content: '';
-				position: fixed;
-				z-index: 998;
-				inset: 80px 0 0;
-				background: rgba(32, 25, 54, .18);
-				backdrop-filter: blur(1px);
-			}
-
 			.catalog__nav.active {
-				top: 66px;
-				border-radius: 18px;
+				top: calc(100% - 9px);
+				border: 1px solid #efedf4;
+				border-radius: 20px;
 				box-shadow: 0 20px 50px rgba(38, 29, 65, .16);
 			}
 
 			.catalog-nav__layout {
-				min-height: 388px;
-				border-radius: 18px;
+				min-height: 0;
+				border-radius: inherit;
+				background: #faf9fc;
 			}
 
 			.catalog-nav__parents {
-				width: 272px;
-				flex: 0 0 272px;
-				padding: 46px 16px 18px;
+				width: 270px;
+				flex: 0 0 270px;
+				padding: 46px 16px 22px;
 				border-right: 0;
-				border-radius: 18px;
+				border-radius: inherit;
+				background: transparent;
 			}
 
 			.catalog-nav__parents::before {
 				content: 'КАТАЛОГ ПРОГРАММ';
 				position: absolute;
-				top: 25px;
+				top: 27px;
 				left: 32px;
 				color: #9a94a3;
 				font-size: 10px;
@@ -668,71 +681,125 @@
 			}
 
 			.catalog-nav__parent-row {
-				min-height: 48px;
-				padding: 0 4px;
-				border-radius: 8px;
+				min-height: 46px;
+				padding: 0;
+				border-radius: 10px;
 			}
 
 			.catalog-nav__parent-link {
-				padding: 13px 12px;
-				font-size: 14px;
+				padding: 11px 16px;
+				color: #17151f;
+				font: 400 15px/24px Inter, system-ui, sans-serif;
+			}
+
+			.catalog-nav__parent-item.has-children .catalog-nav__parent-row {
+				min-height: 50px;
+				margin-bottom: 4px;
+			}
+
+			.catalog-nav__parent-item.has-children + .catalog-nav__parent-item:not(.has-children)::before {
+				content: '';
+				display: block;
+				margin: 14px 16px;
+				border-top: 1px solid #e8e3ee;
 			}
 
 			.catalog-nav__toggle-btn {
-				width: 32px;
-				min-width: 32px;
-				min-height: 40px;
+				width: 46px;
+				min-width: 46px;
+				min-height: 44px;
 				justify-content: center;
 				padding: 0;
+				color: #9a94a3;
 			}
 
-			.catalog-nav__parent-item.is-default .catalog-nav__parent-row,
+			.catalog__nav:not(.has-open-branch) .catalog-nav__parent-item.is-default .catalog-nav__parent-row,
 			.catalog-nav__parent-item.open .catalog-nav__parent-row {
-				background: #f2edfd;
+				background: #f0eafb;
 			}
 
-			.catalog-nav__parent-item.is-default .catalog-nav__parent-link,
+			.catalog__nav:not(.has-open-branch) .catalog-nav__parent-item.is-default .catalog-nav__parent-link,
+			.catalog__nav:not(.has-open-branch) .catalog-nav__parent-item.is-default .catalog-nav__toggle-btn,
 			.catalog-nav__parent-item.open .catalog-nav__parent-link {
 				color: #7045e8;
+				font-weight: 600;
+			}
+
+			.catalog-nav__all-item {
+				border-top: 1px solid #e6dff0;
+			}
+
+			.catalog-nav__all-link {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				min-height: 46px;
+				padding-inline: 16px;
+				color: #7045e8;
+				font: 600 15px/22px Inter, system-ui, sans-serif;
+				text-decoration: none;
 			}
 
 			.catalog-nav__children-panel {
-				left: 272px;
-				width: calc(100% - 272px);
-				padding: 30px 32px;
-				border-left: 1px solid #f0edf3;
+				left: 270px;
+				width: calc(100% - 270px);
+				padding: 30px 30px 30px 32px;
+				border-left: 0;
 				border-radius: 0 18px 18px 0;
 			}
 
 			.catalog-nav__children-title {
-				margin-bottom: 8px;
-				font-size: 24px;
+				margin-bottom: 10px;
+				color: #17151f;
+				font: 600 24px/32px Inter, system-ui, sans-serif;
+				letter-spacing: -.04em;
 			}
 
 			.catalog-nav__children-copy {
 				display: block;
-				margin: 0 0 28px;
+				margin: 0 0 30px;
 				color: #8a8391;
-				font-size: 13px;
+				font: 400 14px/22px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__children-list {
-				gap: 0 34px;
+				gap: 4px 26px;
 			}
 
 			.catalog-nav__child-item {
-				padding: 12px 0;
+				display: flex;
+				align-items: center;
+				min-height: 44px;
+				padding: 0;
+			}
+
+			.catalog-nav__child-link {
+				color: #17151f;
+				font: 400 15px/24px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__child-item--all {
 				grid-column: 1 / -1;
-				margin-top: 12px;
+				margin-top: 24px;
 				padding-top: 18px;
 				border-top: 1px solid #eeeaf3;
 			}
 
 			.catalog-nav__child-item--all .catalog-nav__child-link {
 				color: #7045e8;
+				font-size: 14px;
+			}
+
+			.catalog-nav__close {
+				top: 24px;
+				right: 22px;
+				border-color: transparent;
+				color: #93899f;
+			}
+
+			.catalog-nav__close svg {
+				width: 16px;
+				height: 16px;
 			}
 
 			.catalog__nav:not(.has-open-branch) .catalog-nav__close {
@@ -745,12 +812,36 @@
 				overflow: hidden;
 			}
 
+			body.catalog-menu-open .header-main {
+				border-bottom-color: #e5dcf8;
+				background: #faf8fc;
+			}
+
+			body.catalog-menu-open .header-main__row.grid-container {
+				padding-inline: 9px 11px;
+			}
+
+			body.catalog-menu-open .mobile-nav__burger {
+				border-radius: 12px;
+				background: #f1ecff;
+			}
+
+			body.catalog-menu-open .mobile-nav__burger path {
+				stroke: #7045e8;
+				stroke-width: 1.7;
+			}
+
+			body.catalog-menu-open .header-main__search .search__mobile-button,
+			body.catalog-menu-open .header-main__user .user-nav__item {
+				color: #211936;
+			}
+
 			.catalog__nav.active {
 				top: 64px;
 				height: calc(100dvh - 64px);
-				padding: 22px 20px 32px;
+				padding: 24px 20px 36px;
 				overflow-y: auto;
-				background: #faf9fd;
+				background: #f8f7fa;
 			}
 
 			.admin-bar .catalog__nav.active {
@@ -769,75 +860,114 @@
 			.catalog-nav__mobile-utility {
 				display: grid;
 				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 22px 14px;
-				margin-bottom: 28px;
+				gap: 0 16px;
+				margin-bottom: 18px;
 			}
 
-			.catalog-nav__mobile-utility a {
+			.catalog-nav__mobile-utility a,
+			.catalog-nav__help-toggle {
 				color: #7045e8;
-				font-size: 14px;
-				font-weight: 500;
+				padding-block: 11px;
+				font: 550 14px/22px Inter, system-ui, sans-serif;
+				text-decoration: none;
+			}
+
+			.catalog-nav__help-toggle {
+				padding-inline: 0;
+				border: 0;
+				background: transparent;
+				text-align: left;
+				cursor: pointer;
+			}
+
+			.catalog__nav.has-open-branch .catalog-nav__mobile-utility,
+			.catalog__nav.has-open-help .catalog-nav__mobile-utility,
+			.catalog__nav.has-open-help .catalog-nav__layout {
+				display: none;
 			}
 
 			.catalog-nav__layout {
 				display: block;
 				min-height: 0;
 				height: auto;
+				flex: 0 0 auto;
 				overflow: visible;
 				border-radius: 18px;
 				background: #fff;
 			}
 
+			.catalog__nav.has-open-branch .catalog-nav__layout {
+				overflow: hidden;
+			}
+
 			.catalog-nav__mobile-title {
 				display: block;
-				padding: 20px 54px 8px 14px;
+				padding: 14px 58px 7px 14px;
 			}
 
 			.catalog-nav__mobile-title h2 {
 				margin: 0;
-				font-size: 22px;
-				line-height: 28px;
+				display: flex;
+				align-items: center;
+				min-height: 44px;
+				color: #211936;
+				font: 600 23px/35px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__close {
 				display: grid;
-				top: 8px;
-				right: 8px;
+				top: 14px;
+				right: 14px;
 				border: 0;
 				background: transparent;
 				box-shadow: none;
+				color: #716a80;
 			}
 
 			.catalog-nav__parents {
+				display: grid;
+				gap: 7px;
 				width: 100%;
 				padding: 0 14px 14px;
 				border-radius: 0 0 18px 18px;
 			}
 
 			.catalog-nav__parent-item {
-				border-bottom: 1px solid #eeeaf3;
+				border: 0;
 			}
 
-			.catalog-nav__parent-item:last-child {
-				border-bottom: 0;
+			.catalog-nav__parent-item + .catalog-nav__parent-item {
+				padding-top: 4px;
+				border-top: 1px solid #e6e1eb;
 			}
 
 			.catalog-nav__parent-row {
-				min-height: 56px;
+				min-height: 44px;
 				padding: 0;
 			}
 
 			.catalog-nav__parent-link {
-				padding: 16px 10px;
-				font-size: 15px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 10px;
+				color: #211936;
+				font: 450 15px/24px Inter, system-ui, sans-serif;
+			}
+
+			.catalog-nav__leaf-arrow {
+				display: inline;
+				color: #7045e8;
+				font: 600 18px/24px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__toggle-btn {
-				width: 42px;
-				min-height: 52px;
-				justify-content: center;
-				padding: 0;
+				width: 44px;
+				min-height: 44px;
+				justify-content: flex-end;
+				padding: 0 11px 0 0;
 				transform: none;
+				color: #7045e8;
 			}
 
 			.catalog-nav__toggle-btn svg,
@@ -847,17 +977,38 @@
 
 			.catalog-nav__parent-item.is-default .catalog-nav__parent-row {
 				border-radius: 8px;
-				background: #f2edfd;
+				background: #f0eafb;
 			}
 
 			.catalog-nav__parent-item.is-default .catalog-nav__parent-link {
 				color: #7045e8;
+				font-weight: 600;
 			}
 
 			.catalog-nav__parents:has(.catalog-nav__parent-item.open) > .catalog-nav__parent-item:not(.open),
 			.catalog-nav__parents:has(.catalog-nav__parent-item.open) > .catalog-nav__parent-item.open > .catalog-nav__parent-row,
+			.catalog__nav.has-open-branch .catalog-nav__all-item,
 			.catalog__nav.has-open-branch .catalog-nav__mobile-title {
 				display: none;
+			}
+
+			.catalog-nav__parent-item.open {
+				padding-top: 0;
+				border: 0;
+			}
+
+			.catalog-nav__all-link {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 4px;
+				min-height: 44px;
+				padding-inline: 17px;
+				border-radius: 8px;
+				background: #7045e8;
+				color: #fff;
+				font: 600 14px/21px Inter, system-ui, sans-serif;
+				text-decoration: none;
 			}
 
 			.catalog-nav__children-panel,
@@ -865,8 +1016,9 @@
 				position: static;
 				display: none;
 				width: 100%;
-				padding: 18px 0 0;
-				background: #fff;
+				padding: 14px 0 0;
+				background: transparent;
+				border-radius: 0;
 			}
 
 			.catalog-nav__parent-item.open .catalog-nav__children-panel {
@@ -874,50 +1026,62 @@
 			}
 
 			.catalog-nav__mobile-back {
-				display: inline-flex;
-				min-height: 24px;
-				margin: 0 0 14px;
+				display: flex;
+				width: fit-content;
+				min-height: 21px;
+				margin: 0 0 9px;
 				padding: 0;
 				border: 0;
 				background: transparent;
 				color: #7045e8;
-				font: inherit;
-				font-size: 14px;
-				font-weight: 500;
+				font: 550 14px/21px Inter, system-ui, sans-serif;
 				cursor: pointer;
 			}
 
 			.catalog-nav__children-title {
-				display: block;
-				margin-bottom: 12px;
-				font-size: 22px;
-				line-height: 28px;
+				display: flex;
+				min-height: 44px;
+				align-items: center;
+				margin: 0 44px 9px 0;
+				color: #211936;
+				font: 600 23px/35px Inter, system-ui, sans-serif;
+			}
+
+			.catalog__nav.has-open-branch .catalog-nav__close {
+				top: 44px;
+			}
+
+			.catalog-nav__close svg {
+				width: 20px;
+				height: 20px;
 			}
 
 			.catalog-nav__children-copy {
 				display: block;
-				margin: 0 0 10px;
-				color: #716a80;
-				font-size: 14px;
-				line-height: 21px;
+				margin: 0 0 7px;
+				color: #655e70;
+				font: 400 15px/23px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__children-list {
-				display: block;
+				display: grid;
+				gap: 7px;
 				padding: 0;
 			}
 
-			.catalog-nav__child-item {
-				border-bottom: 1px solid #eeeaf3;
+			.catalog-nav__child-item + .catalog-nav__child-item {
+				padding-top: 4px;
+				border-top: 1px solid #e6e1eb;
 			}
 
 			.catalog-nav__child-link {
 				display: flex;
-				min-height: 56px;
+				min-height: 44px;
 				padding: 0 10px !important;
 				align-items: center;
 				justify-content: space-between;
-				font-size: 15px;
+				color: #211936;
+				font: 400 15px/23px Inter, system-ui, sans-serif;
 			}
 
 			.catalog-nav__child-link::after {
@@ -927,7 +1091,12 @@
 			}
 
 			.catalog-nav__child-item--all .catalog-nav__child-link {
-				color: #292331;
+				color: #211936;
+			}
+
+			.catalog-nav__child-item--all .catalog-nav__child-link::after {
+				content: '↗';
+				font-size: 18px;
 			}
 		}
     </style>
@@ -965,9 +1134,11 @@
                         });
 
                     const isOpen = parentItem.classList.toggle('open');
-					parentItem.classList.remove('is-default');
                     this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 					syncLayout();
+                    if ( isOpen && window.innerWidth <= 1024 ) {
+                        parentItem.querySelector('.catalog-nav__mobile-back')?.focus();
+                    }
                 });
             });
 
@@ -975,9 +1146,10 @@
 				button.addEventListener('click', () => {
 					const parentItem = button.closest('.catalog-nav__parent-item');
 					parentItem?.classList.remove('open');
-					parentItem?.querySelector('.catalog-nav__toggle-btn')?.setAttribute('aria-expanded', 'false');
-					if (firstParent) firstParent.classList.add('is-default');
+					const branchToggle = parentItem?.querySelector('.catalog-nav__toggle-btn');
+					branchToggle?.setAttribute('aria-expanded', 'false');
 					syncLayout();
+					branchToggle?.focus();
 				});
 			});
             

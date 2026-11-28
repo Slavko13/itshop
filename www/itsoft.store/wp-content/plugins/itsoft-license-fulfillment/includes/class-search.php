@@ -93,7 +93,8 @@ final class ITSoft_LF_Search {
 		$query->set( 'post__in', $ids ?: array( 0 ) );
 		$query->set( 'orderby', 'post__in' );
 		$query->set( 'order', 'ASC' );
-		$query->set( 'posts_per_page', 24 );
+		// The standalone search shows one row per page. Catalog searches keep their existing pagination.
+		$query->set( 'posts_per_page', 'product' === $requested_type ? 24 : 4 );
 		$query->set( 'itsoft_ranked_search', 1 );
 	}
 
@@ -373,7 +374,7 @@ final class ITSoft_LF_Search {
 	}
 
 	public function enqueue_assets(): void {
-		if ( ! is_search() ) {
+		if ( ! is_search() || wp_style_is( 'itsoft-paper-redesign', 'enqueued' ) ) {
 			return;
 		}
 		$style_path = plugin_dir_path( ITSOFT_LF_FILE ) . 'assets/css/search.css';

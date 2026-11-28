@@ -13,3 +13,15 @@
 .reviews-paper .review-card__time{margin:0!important}
 
 @media(max-width:767px){.reviews-paper__title-desktop{display:none}.reviews-paper__title-mobile{display:inline}}
+
+@media (max-width: 767px) {
+	.reviews-paper__layout { display: flex; align-items: stretch; flex-direction: column; gap: 14px; }
+	.reviews-paper__reviews-column { display: block; order: 1; }
+	.reviews-paper__external { display: none; }
+	.reviews-paper__reviews-card { padding: 24px; border: 0; }
+	.reviews-paper__reviews-card > header { flex-wrap: wrap; gap: 4px 12px; }
+	.reviews-paper .review-card { column-gap: 8px; }
+	.reviews-paper .review-card__author { overflow-wrap: anywhere; }
+	.reviews-paper .review-card__star svg { width: 13px; height: 13px; }
+	.page-reviews__field--product { display: flex; }
+}

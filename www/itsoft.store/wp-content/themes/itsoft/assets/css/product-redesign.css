@@ -637,6 +637,81 @@ body.single-product {
 	background: #f7f8fc;
 }
 
+.single-product .product-package {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 24px;
+	margin: 24px -16px 0;
+	padding: 10px 16px;
+	border-radius: 16px;
+	background: #fff;
+}
+
+.single-product .product-package .product-package__heading h2 {
+	margin: 0;
+	color: #211936;
+	font: 500 16px/24px Inter, system-ui, sans-serif;
+}
+
+.single-product .product-package__title-mobile { display: none; }
+
+.single-product .product-package__list {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.single-product .product-package__item {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 10px;
+}
+
+.single-product .product-package__icon {
+	width: 32px;
+	height: 32px;
+	flex: 0 0 32px;
+	object-fit: contain;
+}
+
+.single-product .product-package__item strong {
+	min-width: 0;
+	color: #211936;
+	font: 500 16px/24px Inter, system-ui, sans-serif;
+}
+
+@media (max-width: 767px) {
+	.single-product .product-package {
+		display: block;
+		margin: 0;
+		padding: 14px 0 0;
+		border-top: 1px solid #eae4f7;
+		border-radius: 0;
+		background: transparent;
+	}
+
+	.single-product .product-package .product-package__heading h2 {
+		margin-bottom: 8px;
+		font-size: 20px;
+		line-height: 28px;
+		letter-spacing: -.4px;
+	}
+	.single-product .product-package__title-desktop { display: none; }
+	.single-product .product-package__title-mobile { display: inline; }
+
+	.single-product .product-package .product-package__list { gap: 7px; }
+	.single-product .product-package .product-package__item { padding: 3px 9px; border-radius: 20px; background: #f1ecfc; }
+	.single-product .product-package .product-package__icon { display: none; }
+	.single-product .product-package .product-package__item strong { color: #7045e8; font-size: 12px; line-height: 18px; font-weight: 600; }
+}
+
 .single-product .product-steps {
 	margin-top: 28px;
 	padding: clamp(24px, 3vw, 34px);
@@ -732,6 +807,31 @@ body.single-product {
 
 .single-product .product-sticky-buy {
 	display: none;
+}
+
+/* WooCommerce Back in Stock rendered as the approved Paper 2.07 state. */
+.single-product .wc_bis_form {
+	display: flex;
+	margin-top: 18px;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.single-product .wc_bis_form.hidden { display: none; }
+.single-product .wc_bis_form h3 { margin: 0; color: #655e70; font-size: 13px; font-weight: 400; line-height: 18px; }
+.single-product .wc_bis_form__lead { max-width: 520px; margin: 0; color: #655e70; font-size: 14px; line-height: 21px; }
+.single-product .wc_bis_form__form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.single-product .wc_bis_form__label { grid-column: 1 / -1; color: #211936; font-size: 13px; font-weight: 500; line-height: 18px; }
+.single-product .wc_bis_form__input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid #dcd7e5; border-radius: 8px; outline: 0; color: #211936; background: #fff; font: 400 14px/20px Inter, system-ui, sans-serif; }
+.single-product .wc_bis_form__input:focus { border-color: #7045e8; box-shadow: 0 0 0 3px rgba(112,69,232,.1); }
+.single-product .wc_bis_form button[type="submit"] { min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; color: #fff; background: #7045e8; font: 500 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.single-product .wc_bis_form button[type="submit"]:hover { background: #5e34d3; }
+.single-product .wc_bis_form__checkbox { color: #655e70; font-size: 12px; line-height: 18px; }
+.single-product .wc_bis_form :where(.woocommerce-error, .woocommerce-message, .wc_bis_form__error) { margin: 0; color: #c63f4d; font-size: 13px; line-height: 19px; }
+
+@media (max-width: 767px) {
+	.single-product .wc_bis_form__form-row { grid-template-columns: 1fr; }
+	.single-product .wc_bis_form button[type="submit"] { width: 100%; }
 }
 
 @media (max-width: 1023px) {

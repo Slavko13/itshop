@@ -20,13 +20,13 @@ $posts_query = new WP_Query(
 	[
 		'post_type'           => 'post',
 		'paged'               => $paged,
-		'posts_per_page'      => (int) get_option( 'posts_per_page' ),
+		'posts_per_page'      => 9,
 		'ignore_sticky_posts' => 1,
 	]
 );
 ?>
 
-<main class="articles-paper">
+<main class="articles-paper articles-paper--index">
 	<div class="grid-container articles-paper__shell">
 		<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
 			<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?>
@@ -36,7 +36,12 @@ $posts_query = new WP_Query(
 
 		<header class="articles-paper__intro">
 			<h1><?php echo esc_html( $page_title ?: __( 'Статьи', 'itsoft' ) ); ?></h1>
-			<div><?php echo $page_description ? wp_kses_post( apply_filters( 'the_content', $page_description ) ) : esc_html__( 'Инструкции по установке, активации и выбору лицензий.', 'itsoft' ); ?></div>
+			<?php if ( $page_description ) : ?>
+				<div><?php echo wp_kses_post( apply_filters( 'the_content', $page_description ) ); ?></div>
+			<?php else : ?>
+				<p class="articles-paper__intro-wide"><?php esc_html_e( 'Инструкции по установке, активации и выбору лицензий.', 'itsoft' ); ?></p>
+				<p class="articles-paper__intro-compact"><?php esc_html_e( 'Инструкции по покупке и активации.', 'itsoft' ); ?></p>
+			<?php endif; ?>
 		</header>
 
 		<?php if ( $posts_query->have_posts() ) : ?>
@@ -47,17 +52,24 @@ $posts_query = new WP_Query(
 						$posts_query->the_post();
 						$categories = get_the_category();
 						$category   = $categories[0] ?? null;
+						$cover      = itsoft_get_paper_archive_cover( (string) get_post_field( 'post_name' ) );
 						?>
 						<article class="item-posts__item articles-paper__card">
-							<a class="item-posts__link articles-paper__cover" href="<?php the_permalink(); ?>">
-								<?php itsoft_article_thumbnail(); ?>
+							<a class="item-posts__link articles-paper__cover" href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr( get_the_title() ); ?>">
+								<?php if ( $cover ) : ?>
+									<img class="item-posts__thumb" src="<?php echo esc_url( $cover['src'] ); ?>" width="394" height="260" alt="" decoding="async" loading="<?php echo 0 === $posts_query->current_post && 1 === $paged ? 'eager' : 'lazy'; ?>">
+								<?php else : ?>
+									<?php itsoft_article_thumbnail(); ?>
+								<?php endif; ?>
 							</a>
 							<div class="item-posts__info articles-paper__content">
 								<div class="item-posts__status articles-paper__meta">
-									<?php if ( $category ) : ?>
-										<span><?php echo esc_html( $category->name ); ?></span>
+									<?php if ( $cover && ! $cover['dated'] ) : ?>
+										<span><?php esc_html_e( 'Статьи и инструкции', 'itsoft' ); ?></span>
+									<?php else : ?>
+										<?php if ( ! $cover && $category ) : ?><span><?php echo esc_html( $category->name ); ?></span><?php endif; ?>
+										<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
 									<?php endif; ?>
-									<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
 								</div>
 								<a class="item-posts__title articles-paper__title" href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
 								<a class="articles-paper__read" href="<?php the_permalink(); ?>"><?php esc_html_e( 'Читать статью ↗', 'itsoft' ); ?></a>

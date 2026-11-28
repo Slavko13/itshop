@@ -9,7 +9,7 @@ get_header();
 		</nav>
 		<header class="info-paper__intro">
 			<h1><?php esc_html_e( 'Как купить', 'itsoft' ); ?></h1>
-			<p><?php esc_html_e( 'От выбора программы до получения ключа на e-mail.', 'itsoft' ); ?></p>
+			<p><?php esc_html_e( 'От выбора программы до получения ключа', 'itsoft' ); ?><span class="how-paper__intro-delivery"> <?php esc_html_e( 'на e-mail', 'itsoft' ); ?></span>.</p>
 		</header>
 		<section class="how-paper__steps" aria-label="<?php esc_attr_e( 'Этапы покупки', 'itsoft' ); ?>">
 			<article class="how-paper__step">
@@ -35,8 +35,9 @@ get_header();
 			<h2><?php esc_html_e( 'Нужна помощь?', 'itsoft' ); ?></h2>
 			<p><?php esc_html_e( 'Посмотрите ответы на частые вопросы или напишите в поддержку.', 'itsoft' ); ?></p>
 			<div>
-				<a class="how-paper__help-button" href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Вопросы и ответы', 'itsoft' ); ?></a>
-				<a href="https://t.me/itsoft_support" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Написать в Telegram ↗', 'itsoft' ); ?></a>
+				<a class="how-paper__help-button how-paper__help-button--primary" href="mailto:support@itsoft.ru"><?php esc_html_e( 'Написать на почту', 'itsoft' ); ?></a>
+				<a class="how-paper__help-button" href="https://t.me/itsoft_support" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Написать в Telegram', 'itsoft' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Вопросы и ответы →', 'itsoft' ); ?></a>
 			</div>
 		</section>
 	</div>

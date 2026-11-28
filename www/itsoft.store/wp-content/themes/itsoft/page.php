@@ -6,6 +6,7 @@ while ( have_posts() ) :
 	the_post();
 	$slug       = get_post_field( 'post_name', get_the_ID() );
 	$is_legal   = in_array( $slug, [ 'terms', 'privacy', 'offer' ], true );
+	$is_privacy = 'privacy' === $slug;
 	$page_html  = apply_filters( 'the_content', get_the_content() );
 	$toc_items  = [];
 	$section_no = 0;
@@ -39,20 +40,24 @@ while ( have_posts() ) :
 	}
 
 	$plain_content = wp_strip_all_tags( $page_html );
-	if ( preg_match( '/(?:действует|вступает в силу)\s+с?\s*([^\.]+\.?)/iu', $plain_content, $date_match ) ) {
-		$legal_date = ucfirst( trim( $date_match[0] ) );
+	if ( preg_match( '/(?:действует|вступает в силу)\s+с\s+(\d{1,2}\s+[а-яё]+\s+\d{4}(?:\s+г\.)?|\d{1,2}\.\d{1,2}\.\d{4})/iu', $plain_content, $date_match ) ) {
+		$legal_date = sprintf( __( 'Действует с %s', 'itsoft' ), $date_match[1] );
 	} else {
 		$legal_date = sprintf( __( 'Обновлено %s', 'itsoft' ), get_the_modified_date( 'j F Y' ) );
 	}
 	?>
-	<main class="<?php echo esc_attr( $is_legal ? 'legal-paper' : 'content-paper' ); ?>">
+	<main class="<?php echo esc_attr( $is_legal ? 'legal-paper legal-paper--' . $slug : 'content-paper' ); ?>">
 		<div class="grid-container <?php echo esc_attr( $is_legal ? 'legal-paper__shell' : 'content-paper__shell' ); ?>">
 			<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
 				<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?><?php kama_breadcrumbs( ' ' ); ?><?php endif; ?>
 			</nav>
 			<header class="<?php echo esc_attr( $is_legal ? 'legal-paper__header' : 'content-paper__header' ); ?>">
 				<h1><?php the_title(); ?></h1>
-				<?php if ( $is_legal ) : ?><p><?php echo esc_html( $legal_date ); ?></p><?php endif; ?>
+				<?php if ( 'offer' === $slug ) : ?>
+					<p><?php esc_html_e( 'Условия покупки электронных лицензионных ключей.', 'itsoft' ); ?></p>
+				<?php elseif ( $is_legal && ! $is_privacy ) : ?>
+					<p><?php echo esc_html( $legal_date ); ?></p>
+				<?php endif; ?>
 			</header>
 			<?php if ( $is_legal ) : ?>
 				<div class="legal-paper__layout">
@@ -64,7 +69,10 @@ while ( have_posts() ) :
 							<?php endforeach; ?>
 						</nav>
 					<?php endif; ?>
-					<article class="legal-paper__content"><?php echo wp_kses_post( $page_html ); ?></article>
+					<article class="legal-paper__content">
+						<?php echo wp_kses_post( $page_html ); ?>
+						<?php if ( $is_privacy ) : ?><p class="legal-paper__updated"><?php echo esc_html( $legal_date ); ?></p><?php endif; ?>
+					</article>
 				</div>
 			<?php else : ?>
 				<article class="content-paper__content"><?php echo wp_kses_post( $page_html ); ?></article>

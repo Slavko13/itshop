@@ -1,5 +1,279 @@
-/**
- * FAQ-specific styles live in paper-redesign.css with the shared Paper
- * component system. This file intentionally remains as a stable enqueue
- * target for cache compatibility with existing WordPress pages.
- */
+/* Paper 6.02. Keep the product accordion's behavior while placing FAQ answers in page groups. */
+.faq-page .faq-page__breadcrumbs .breadcrumbs__list {
+	padding: 0;
+}
+
+.faq-page .faq-page__breadcrumbs .breadcrumbs__item {
+	font-size: 13px;
+}
+
+.faq-page .faq-page__breadcrumbs .breadcrumbs__item:not(:last-child)::after {
+	content: '/';
+	width: auto;
+	height: auto;
+	margin-inline: 6px 8px;
+	background: none;
+	color: #716a80;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-list {
+	gap: 16px;
+}
+
+.faq-page__follow-up {
+	padding-inline: 28px;
+	border: 1px solid #e6e1eb;
+	border-radius: 18px;
+	background: #fff;
+}
+
+.faq-page .faq-page__follow-up .product-extra__faq-item {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.faq-page .faq-page__follow-up .product-extra__faq-item + .product-extra__faq-item {
+	border-top: 1px solid #e6e1eb;
+}
+
+.faq-page .faq-page__follow-up .product-extra__faq-question,
+.faq-page .faq-page__follow-up .product-extra__faq-answer-inner {
+	padding-inline: 0;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-item {
+	margin-block: 0;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-question {
+	box-shadow: none;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-question-text {
+	font: inherit;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-answer:not([aria-hidden='false']) {
+	display: none;
+}
+
+.faq-page .faq-page__accordion .product-extra__faq-answer-inner {
+	box-shadow: none;
+}
+
+.faq-page .faq-page__featured .product-extra__faq-question {
+	min-height: 68px;
+	font-size: 20px;
+}
+
+.faq-page .faq-page__comparison {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 32px;
+}
+
+.faq-page .faq-page__comparison > p {
+	margin: 0;
+}
+
+.faq-page__comparison > p + p {
+	padding-left: 32px;
+	border-left: 1px solid #e6e1eb;
+}
+
+.faq-page__comparison strong {
+	display: block;
+	margin-bottom: 12px;
+	color: #211936;
+	font-size: 18px;
+	font-weight: 500;
+}
+
+.faq-page__comparison-compact,
+.faq-page__question-compact,
+.faq-page__help-index {
+	display: none;
+}
+
+.faq-page .faq-page__help {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 28px;
+	padding: 24px;
+	border-radius: 18px;
+	background: #f4f0fd;
+}
+
+.faq-page .faq-page__help h2 {
+	margin: 0;
+	color: #211936;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 28px;
+}
+
+.faq-page__help p {
+	display: none;
+}
+
+.faq-page__help > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.faq-page__help :is(.faq-page__help-mail, .faq-page__help-telegram) {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	padding-inline: 16px;
+	border: 1px solid #d9cdfb;
+	border-radius: 8px;
+	background: #fff;
+	color: #7045e8;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.faq-page__help .faq-page__help-mail {
+	border-color: #7045e8;
+	background: #7045e8;
+	color: #fff;
+	font-weight: 600;
+}
+
+.faq-page__help a:focus-visible,
+.faq-page__help a:hover {
+	text-decoration: underline;
+}
+
+@media (min-width: 821px) {
+	.faq-page .faq-page__breadcrumbs {
+		margin-bottom: 22px;
+	}
+
+	.faq-page .faq-page__accordion .faq-page__comparison {
+		padding-bottom: 34px;
+	}
+
+	.faq-page .faq-page__accordion .product-extra__faq-icon {
+		font-size: 0;
+	}
+
+	.faq-page .product-extra__faq-icon::after {
+		width: 8px;
+		height: 8px;
+		border-right: 1px solid;
+		border-bottom: 1px solid;
+		content: '';
+		transform: rotate(45deg);
+	}
+
+	.faq-page .active > .product-extra__faq-question .product-extra__faq-icon::after {
+		transform: rotate(225deg);
+	}
+}
+
+@media (max-width: 820px) {
+	.faq-page .faq-page__accordion .product-extra__faq-list {
+		gap: 8px;
+	}
+
+	.faq-page__follow-up {
+		display: grid;
+		gap: 8px;
+		padding-inline: 0;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.faq-page .faq-page__follow-up .product-extra__faq-item {
+		padding-top: 4px;
+		border-top: 1px solid #e6e1eb;
+	}
+
+	.faq-page .faq-page__accordion .product-extra__faq-question {
+		min-height: 44px;
+		gap: 8px;
+		border-radius: 0;
+		font: 600 15px/23px Inter, system-ui, sans-serif;
+	}
+
+	.faq-page .faq-page__accordion .product-extra__faq-icon {
+		width: 12px;
+		flex-basis: 12px;
+		font: 600 17px/26px Inter, system-ui, sans-serif;
+	}
+
+	.faq-page .faq-page__accordion .faq-page__comparison,
+	.faq-page__question-wide {
+		display: none;
+	}
+
+	.faq-page__question-compact {
+		display: inline;
+		letter-spacing: -.005em;
+	}
+
+	.faq-page__comparison-compact {
+		display: block;
+		margin: 0;
+		padding: 4px 0 0;
+		color: #655e70;
+		font-size: 15px;
+		line-height: 23px;
+	}
+
+	.faq-page__comparison-compact summary {
+		display: block;
+		cursor: pointer;
+	}
+
+	.faq-page__comparison-compact summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.faq-page__comparison-compact summary:hover,
+	.faq-page__comparison-compact summary:focus-visible {
+		text-decoration: underline;
+	}
+
+	.faq-page .faq-page__help {
+		gap: 16px;
+		margin-top: 18px;
+		background: #fff;
+	}
+
+	.faq-page .faq-page__help h2 {
+		font-size: 20px;
+		font-weight: 500;
+	}
+
+	.faq-page .faq-page__help p {
+		display: block;
+	}
+
+	.faq-page .faq-page__help > div {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+	}
+
+	.faq-page .faq-page__help :is(.faq-page__help-mail, .faq-page__help-telegram) {
+		text-decoration: none;
+	}
+
+	.faq-page__help .faq-page__help-index {
+		display: inline-flex;
+		min-height: 24px;
+		align-self: flex-start;
+		align-items: center;
+		font-weight: 500;
+		text-decoration: none;
+	}
+}

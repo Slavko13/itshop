@@ -65,56 +65,104 @@
 		updatePosition();
 	}
 
-	function initDirectCheckout() {
+	function initQuickBuy() {
 		const page = document.querySelector( '.product-page' );
-		const checkoutButton = page?.querySelector( '[data-product-checkout]' );
+		const quickBuyButton = page?.querySelector( '[data-product-quick-buy]' );
 		const addButton = page?.querySelector( '[data-cart-action="add"]' );
 
-		if ( ! checkoutButton || ! addButton ) {
+		if ( ! quickBuyButton || ! addButton ) {
 			return;
 		}
 
-		const checkoutUrl = checkoutButton.dataset.checkoutUrl || '/checkout/';
+		const cartUrl = quickBuyButton.dataset.cartUrl;
 		let waitingForCart = false;
-		const syncDisabledState = () => {
-			checkoutButton.disabled = addButton.disabled;
+		const sync = () => {
+			const state = addButton.dataset.cartState;
+			if ( waitingForCart && state === 'in-cart' ) {
+				waitingForCart = false;
+				window.location.assign( cartUrl );
+				return;
+			}
+			if ( waitingForCart && state === 'error' ) {
+				waitingForCart = false;
+			}
+			quickBuyButton.disabled = waitingForCart || addButton.disabled;
+			quickBuyButton.classList.toggle( 'is-loading', waitingForCart );
 		};
 
-		const goToCheckout = () => window.location.assign( checkoutUrl );
-
-		checkoutButton.addEventListener( 'click', () => {
-			if ( checkoutButton.disabled || addButton.disabled ) {
+		quickBuyButton.addEventListener( 'click', () => {
+			if ( quickBuyButton.disabled || addButton.disabled ) {
 				return;
 			}
 
 			if ( addButton.classList.contains( 'cart__btn_in-cart' ) ) {
-				goToCheckout();
+				window.location.assign( cartUrl );
 				return;
 			}
 
 			waitingForCart = true;
-			checkoutButton.disabled = true;
-			checkoutButton.classList.add( 'is-loading' );
 			addButton.click();
+			if ( addButton.dataset.cartState !== 'loading' && addButton.dataset.cartState !== 'in-cart' ) {
+				waitingForCart = false;
+			}
+			sync();
 		} );
 
-		document.addEventListener( 'itsoft/cart-updated', () => {
-			if ( waitingForCart ) {
-				goToCheckout();
+		new MutationObserver( sync ).observe( addButton, { attributeFilter: [ 'disabled', 'data-cart-state' ] } );
+		sync();
+	}
+
+	function initStockNotification() {
+		const form = document.querySelector( '.product-stock-notify__form[data-stock-nonce-url]' );
+		if ( ! form || ! window.fetch ) {
+			return;
+		}
+
+		const button = form.querySelector( 'button[type="submit"]' );
+		const nonce = form.elements.namedItem( 'itsoft_stock_nonce' );
+		let submitting = false;
+		form.addEventListener( 'submit', async ( event ) => {
+			event.preventDefault();
+			if ( submitting ) {
+				return;
+			}
+			submitting = true;
+			button.disabled = true;
+			const controller = new AbortController();
+			const timeout = window.setTimeout( () => controller.abort(), 5000 );
+			try {
+				const response = await fetch( form.dataset.stockNonceUrl, {
+					method: 'POST',
+					credentials: 'same-origin',
+					cache: 'no-store',
+					signal: controller.signal,
+					body: new URLSearchParams( {
+						action: 'itsoft_stock_nonce',
+						product_id: form.dataset.stockProduct,
+					} ),
+				} );
+				const result = response.ok ? await response.json() : null;
+				if ( result?.success && result.data?.nonce ) {
+					nonce.value = result.data.nonce;
+				}
+			} catch ( error ) {
+				// A fresh page already has a valid nonce if the refresh cannot complete.
+			} finally {
+				window.clearTimeout( timeout );
+				form.submit();
 			}
 		} );
-
-		new MutationObserver( syncDisabledState ).observe( addButton, { attributes: true } );
-		syncDisabledState();
 	}
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', () => {
 			initStickyPurchase();
-			initDirectCheckout();
+			initQuickBuy();
+			initStockNotification();
 		}, { once: true } );
 	} else {
 		initStickyPurchase();
-		initDirectCheckout();
+		initQuickBuy();
+		initStockNotification();
 	}
 } )();

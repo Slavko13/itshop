@@ -16,8 +16,8 @@
 	--itsoft-control-border: #ded8e9;
 	--itsoft-heading: #191525;
 	--itsoft-text: #5f586c;
-	--itsoft-muted: #8b8199;
-	--itsoft-old-price: #777082;
+	--itsoft-muted: #655e70;
+	--itsoft-old-price: #655e70;
 	--itsoft-error: #b42318;
 	--itsoft-error-bg: #fff2f3;
 	--itsoft-success: #168a5b;
@@ -249,8 +249,8 @@ textarea,
 .woocommerce form .form-row .input-text,
 .woocommerce form .form-row select {
 	max-width: 100%;
-	border: 1px solid var(--itsoft-border);
-	border-radius: 12px;
+	border: 1px solid var(--itsoft-field-border, var(--itsoft-border));
+	border-radius: var(--itsoft-field-radius, 12px);
 	color: var(--itsoft-text);
 	background: var(--itsoft-surface);
 	font-family: inherit;
@@ -264,7 +264,7 @@ input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type=
 select,
 .woocommerce form .form-row .input-text,
 .woocommerce form .form-row select {
-	min-height: 48px;
+	min-height: var(--itsoft-field-min-height, 48px);
 	padding: 11px 16px;
 }
 
@@ -302,7 +302,7 @@ label,
 	line-height: 20px;
 }
 
-.search,
+:where(form).search,
 .catalog-filters__search,
 .catalog-nav__search-inner {
 	min-height: 48px;
@@ -312,7 +312,7 @@ label,
 	box-sizing: border-box;
 }
 
-.search:focus-within,
+:where(form).search:focus-within,
 .catalog-filters__search:focus-within,
 .catalog-nav__search-inner:focus-within {
 	border-color: var(--itsoft-primary);
@@ -320,7 +320,7 @@ label,
 	outline-offset: 1px;
 }
 
-.search__input,
+.search__input:not(:where(.search__panel *)),
 .catalog-filters__input,
 .catalog-nav__search-input {
 	min-height: 46px !important;
@@ -330,7 +330,7 @@ label,
 	box-shadow: none !important;
 }
 
-.search__input {
+.search__input:not(:where(.search__panel *)) {
 	min-width: 0;
 	padding: 11px 12px 11px 16px !important;
 }
@@ -782,7 +782,7 @@ label,
 }
 
 /* Search category autocomplete. */
-.search,
+:where(form).search,
 .catalog-filters__search,
 .catalog-nav__search,
 .itsoft-search__form {
@@ -1654,4 +1654,21 @@ body {
 	.header-main__logo .brand-logo__image {
 		width: 94px;
 	}
+}
+
+/* Accessible names must remain in the accessibility tree without expanding the canvas. */
+.item-posts__link > .screen-reader-text,
+.articles-paper__cover > .screen-reader-text {
+	position: absolute !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
 }

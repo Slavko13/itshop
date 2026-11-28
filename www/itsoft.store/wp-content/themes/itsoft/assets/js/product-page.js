@@ -252,6 +252,11 @@
 			optionNode.dataset.selected = 'true';
 			optionNode.setAttribute( 'aria-pressed', 'true' );
 			this.activeOption = optionNode;
+			const selection = this.root.parentElement?.querySelector( '[data-variation-selection]' );
+			const label = optionNode.querySelector( '.option__label' )?.textContent.trim();
+			if ( selection && label ) {
+				selection.textContent = `${ selection.dataset.selectionPrefix } ${ label }.`;
+			}
 			this.emitChange( optionNode );
 		}
 
@@ -321,6 +326,12 @@
 						prices: this.extractPrices( optionNode.dataset ),
 						attributes: extracted.attrs,
 						attributesDisplay: extracted.display,
+						image: optionNode.dataset.imageSrc ? {
+							src: optionNode.dataset.imageSrc,
+							srcset: optionNode.dataset.imageSrcset || null,
+							full: optionNode.dataset.imageFull,
+							alt: optionNode.dataset.imageAlt,
+						} : null,
 				  }
 				: null;
 
@@ -1265,11 +1276,33 @@
 			}
 
 			if ( this.variationSelector ) {
+				const gallery = this.root.querySelector( '.product-gallery__main' );
+				const galleryLink = gallery?.querySelector( '.swiper-slide[data-fancybox]' );
+				const galleryImage = galleryLink?.querySelector( 'img' );
+				const originalImage = galleryImage ? {
+					src: galleryImage.getAttribute( 'src' ),
+					srcset: galleryImage.getAttribute( 'srcset' ),
+					full: galleryLink.getAttribute( 'href' ),
+					alt: galleryImage.getAttribute( 'alt' ),
+					caption: galleryLink.getAttribute( 'data-caption' ),
+				} : null;
+				let activeImage = originalImage;
 				this.variationSelector.onChange( ( variation ) => {
 					this.priceDisplay && this.priceDisplay.update( variation ? variation.prices : null );
 					this.cartManager && this.cartManager.setVariation( variation );
 					this.formSync && this.formSync.updateVariation( variation );
 					this.productAttributes && this.productAttributes.update( variation ? variation.attributesDisplay : null );
+					const nextImage = variation?.image || originalImage;
+					if ( galleryImage && nextImage !== activeImage ) {
+						if ( nextImage.srcset ) galleryImage.setAttribute( 'srcset', nextImage.srcset );
+						else galleryImage.removeAttribute( 'srcset' );
+						galleryImage.setAttribute( 'src', nextImage.src );
+						galleryImage.setAttribute( 'alt', nextImage.alt || '' );
+						galleryLink.setAttribute( 'href', nextImage.full );
+						galleryLink.setAttribute( 'data-caption', nextImage.caption ?? nextImage.alt ?? '' );
+						gallery.swiper?.slideToLoop( 0, 0 );
+						activeImage = nextImage;
+					}
 				} );
 
 				this.variationSelector.init();

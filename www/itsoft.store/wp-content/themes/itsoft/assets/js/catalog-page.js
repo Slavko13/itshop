@@ -6,7 +6,7 @@ class CatalogSidebarToggle {
 		this.settings = window.ITSOFT_CATALOG_PAGE || {};
 	}
 
-	init() {
+	init(signal) {
 		if (!this.button) {
 			return;
 		}
@@ -16,7 +16,7 @@ class CatalogSidebarToggle {
 			if (event.key === 'Escape') {
 				this.toggle(false);
 			}
-		});
+		}, { signal });
 	}
 
 	toggle(force) {
@@ -26,7 +26,7 @@ class CatalogSidebarToggle {
 		this.button.setAttribute('aria-expanded', String(nextState));
 		this.root.classList.toggle('catalog-sidebar--open', nextState);
 
-		if (this.label) {
+		if (this.label && !this.root.closest('.catalog--microsoft-office')) {
 			const i18n = this.settings.i18n || {};
 			this.label.textContent = nextState
 				? (i18n.closeCategories || 'Скрыть категории')
@@ -87,7 +87,9 @@ class CatalogGridLoader {
 			maxPages: 1,
 			i18n: {
 				loading: 'Loading products…',
-				error: 'Unable to load more products. Please try again.',
+				errorTitle: 'Unable to load products',
+				errorBody: 'Please try again. Your search has been preserved.',
+				retry: 'Try again',
 				completed: 'You have viewed all products.',
 				loadMore: 'Load more',
 			},
@@ -107,6 +109,7 @@ class CatalogGridLoader {
 		this.isLoading = false;
 		this.manualMode = false;
 		this.observer = null;
+		this.locationKey = `${window.location.pathname}${window.location.search}`;
 	}
 
 	init() {
@@ -114,13 +117,26 @@ class CatalogGridLoader {
 			return;
 		}
 
+		this.root.addEventListener('click', (event) => {
+			const productLink = event.target.closest('.catalog-card__link, .catalog-card__image-link');
+			if (productLink) {
+				this.saveNavigationSnapshot();
+			}
+		});
+
+		const restored = this.restoreNavigationSnapshot();
+
 		if (this.button) {
 			this.button.addEventListener('click', () => this.fetchNextPage());
 			this.button.textContent = this.settings.i18n.loadMore;
 		}
 
+		if (restored) {
+			this.restoreScrollPosition(restored.scrollY);
+		}
+
 		if (this.currentPage >= this.maxPages) {
-			this.finish(false);
+			this.finish(Boolean(restored?.completed));
 			return;
 		}
 
@@ -144,6 +160,67 @@ class CatalogGridLoader {
 		}
 	}
 
+	saveNavigationSnapshot() {
+		const storageKey = `itsoft-catalog:${this.locationKey}`;
+		const snapshot = {
+			locationKey: this.locationKey,
+			currentPage: this.currentPage,
+			maxPages: this.maxPages,
+			scrollY: window.scrollY,
+			listHtml: this.list.innerHTML,
+			completed: this.currentPage >= this.maxPages && Boolean(this.status?.textContent.trim()),
+		};
+
+		try {
+			sessionStorage.setItem(storageKey, JSON.stringify(snapshot));
+			history.replaceState(
+				{ ...(history.state || {}), itsoftCatalogSnapshotKey: storageKey },
+				document.title,
+				window.location.href
+			);
+		} catch (error) {
+			// Browsing still works if storage is unavailable or full.
+		}
+	}
+
+	restoreNavigationSnapshot() {
+		const storageKey = history.state?.itsoftCatalogSnapshotKey;
+		if (!storageKey) {
+			return null;
+		}
+
+		try {
+			const snapshot = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+			if (!snapshot || snapshot.locationKey !== this.locationKey || !snapshot.listHtml) {
+				return null;
+			}
+
+			this.list.innerHTML = snapshot.listHtml;
+			this.currentPage = Math.min(
+				parseInt(snapshot.currentPage, 10) || 1,
+				this.maxPages
+			);
+			this.root.dataset.currentPage = String(this.currentPage);
+			return snapshot;
+		} catch (error) {
+			return null;
+		}
+	}
+
+	restoreScrollPosition(scrollY) {
+		if (!Number.isFinite(Number(scrollY))) {
+			return;
+		}
+
+		if ('scrollRestoration' in history) {
+			history.scrollRestoration = 'manual';
+		}
+
+		window.requestAnimationFrame(() => {
+			window.requestAnimationFrame(() => window.scrollTo(0, Number(scrollY)));
+		});
+	}
+
 	enableManualMode() {
 		if (this.manualMode) {
 			return;
@@ -165,6 +242,32 @@ class CatalogGridLoader {
 
 		this.status.textContent = message;
 		this.status.dataset.state = message ? (isError ? 'error' : 'info') : '';
+	}
+
+	clearErrorState() {
+		this.root.classList.remove('catalog-grid--error');
+		if (this.button) {
+			this.button.textContent = this.settings.i18n.loadMore;
+		}
+	}
+
+	setErrorState() {
+		this.root.classList.add('catalog-grid--error');
+		if (this.status) {
+			const title = document.createElement('strong');
+			const body = document.createElement('span');
+			title.className = 'catalog-grid__error-title';
+			body.className = 'catalog-grid__error-body';
+			title.textContent = this.settings.i18n.errorTitle;
+			body.textContent = this.settings.i18n.errorBody;
+			this.status.replaceChildren(title, body);
+			this.status.dataset.state = 'error';
+		}
+		if (this.button) {
+			this.button.textContent = this.settings.i18n.retry;
+			this.button.hidden = false;
+			this.button.disabled = false;
+		}
 	}
 
 	setLoadingState(state) {
@@ -193,6 +296,7 @@ class CatalogGridLoader {
 			this.button.hidden = true;
 		}
 
+		this.clearErrorState();
 		this.setLoadingState(true);
 		this.setStatus(this.settings.i18n.loading);
 
@@ -243,6 +347,7 @@ class CatalogGridLoader {
 
 		this.currentPage += 1;
 		this.root.dataset.currentPage = String(this.currentPage);
+		this.clearErrorState();
 		this.setStatus('');
 
 		if (this.currentPage >= this.maxPages) {
@@ -251,8 +356,8 @@ class CatalogGridLoader {
 	}
 
 	handleError() {
-		this.setStatus(this.settings.i18n.error, true);
 		this.enableManualMode();
+		this.setErrorState();
 	}
 
 	finish(showMessage = false) {
@@ -265,11 +370,8 @@ class CatalogGridLoader {
 		}
 
 		if (this.button) {
-			if (this.manualMode) {
-				this.button.disabled = true;
-			} else {
-				this.button.hidden = true;
-			}
+			this.button.hidden = true;
+			this.button.disabled = true;
 		}
 
 		if (showMessage) {
@@ -284,6 +386,8 @@ class CatalogSearch {
 	constructor(form) {
 		this.form = form;
 		this.input = form.querySelector('.catalog-filters__input');
+		this.root = form.closest('.catalog');
+		this.error = this.root.querySelector('.catalog-search-error');
 	}
 
 	init() {
@@ -291,15 +395,63 @@ class CatalogSearch {
 			return;
 		}
 
-		this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+		this.form.addEventListener('submit', (event) => this.handleSubmit(event));
 	}
 
-	handleSubmit(e) {
-		if (this.input.value.trim() === '') {
-			this.input.disabled = true;
-			setTimeout(() => {
-				this.input.disabled = false;
-			}, 100);
+	async handleSubmit(event) {
+		if (!this.error) return;
+		event.preventDefault();
+		const url = new URL(this.form.action);
+		const query = this.input.value.trim();
+		const params = new URLSearchParams(new FormData(this.form));
+		if (query) {
+			params.set('s', query);
+		} else {
+			params.delete('s');
+		}
+		url.search = params.toString();
+
+		this.request?.abort();
+		const request = new AbortController();
+		this.request = request;
+		this.root.setAttribute('aria-busy', 'true');
+
+		try {
+			const response = await fetch(url, { credentials: 'same-origin', signal: request.signal });
+			if (!response.ok) throw new Error('Catalogue results could not be loaded.');
+
+			const markup = await response.text();
+			const responseDocument = new DOMParser().parseFromString(markup, 'text/html');
+			const receivedCatalog = responseDocument.querySelector('main.catalog');
+			if (!receivedCatalog) {
+				window.location.assign(response.url || url.href);
+				return;
+			}
+
+			const nextUrl = response.url || url.href;
+			if (nextUrl !== window.location.href) {
+				window.history.pushState(null, '', nextUrl);
+				if (!catalogSearchHistoryBound) {
+					window.addEventListener('popstate', () => window.location.reload());
+					catalogSearchHistoryBound = true;
+				}
+			}
+			if (responseDocument.title) document.title = responseDocument.title;
+			this.root.replaceWith(receivedCatalog);
+			initCatalog(receivedCatalog);
+			const title = receivedCatalog.querySelector('.catalog__title');
+			title?.setAttribute('tabindex', '-1');
+			title?.focus({ preventScroll: true });
+			window.scrollTo(0, 0);
+		} catch (error) {
+			if (error.name === 'AbortError') return;
+			this.input.value = query;
+			this.root.classList.add('catalog--search-error');
+			this.root.querySelector('.catalog__title').textContent = this.error.dataset.searchTitle;
+			this.error.hidden = false;
+			this.error.querySelector('button').focus({ preventScroll: true });
+		} finally {
+			if (this.request === request) this.root.removeAttribute('aria-busy');
 		}
 	}
 }
@@ -316,7 +468,7 @@ class CatalogOrdering {
 		this.activeIndex = 0;
 	}
 
-	init() {
+	init(signal) {
 		if (!this.form || !this.select || this.select.dataset.catalogSortReady === 'true') {
 			return;
 		}
@@ -335,14 +487,14 @@ class CatalogOrdering {
 			if (!this.root.contains(event.target)) {
 				this.close();
 			}
-		});
+		}, { signal });
 
 		document.addEventListener('keydown', (event) => {
 			if (event.key === 'Escape' && this.isOpen()) {
 				event.preventDefault();
 				this.close(true);
 			}
-		});
+		}, { signal });
 	}
 
 	build() {
@@ -354,6 +506,7 @@ class CatalogOrdering {
 		this.button.type = 'button';
 		this.button.setAttribute('aria-haspopup', 'listbox');
 		this.button.setAttribute('aria-expanded', 'false');
+		this.button.setAttribute('aria-label', 'Сортировка');
 
 		this.label = document.createElement('span');
 		this.label.className = 'catalog-sort__label';
@@ -380,7 +533,7 @@ class CatalogOrdering {
 		closeButton.className = 'catalog-sort__close';
 		closeButton.type = 'button';
 		closeButton.setAttribute('aria-label', 'Закрыть сортировку');
-		closeButton.textContent = '×';
+		closeButton.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>';
 		closeButton.addEventListener('click', () => this.close(true));
 		sheetHeader.appendChild(closeButton);
 		this.menu.appendChild(sheetHeader);
@@ -409,7 +562,7 @@ class CatalogOrdering {
 			const check = document.createElement('span');
 			check.className = 'catalog-sort__check';
 			check.setAttribute('aria-hidden', 'true');
-			check.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 8.2L6.5 11L12.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+			check.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>';
 			item.appendChild(check);
 
 			item.addEventListener('click', () => this.choose(index));
@@ -464,6 +617,7 @@ class CatalogOrdering {
 			'price-desc': 'Сначала дороже',
 		};
 		this.label.textContent = selectedOption ? (labels[selectedOption.value] || selectedOption.textContent.trim()) : '';
+		this.button.setAttribute('aria-label', this.label.textContent ? `Сортировка: ${this.label.textContent}` : 'Сортировка');
 		this.items.forEach((item, index) => {
 			item.setAttribute('aria-selected', String(index === selectedIndex));
 		});
@@ -475,6 +629,7 @@ class CatalogOrdering {
 			return;
 		}
 
+		this.form.querySelectorAll('input[name="paged"]').forEach((input) => input.remove());
 		this.select.value = item.dataset.value;
 		this.sync();
 		this.close();
@@ -513,27 +668,36 @@ class CatalogOrdering {
 }
 
 CatalogOrdering.instanceCount = 0;
+let catalogControls;
+let catalogSearchHistoryBound = false;
 
-document.addEventListener('DOMContentLoaded', () => {
-	const sidebar = document.querySelector('[data-catalog-sidebar]');
+function initCatalog(root) {
+	if (!root) return;
+	catalogControls?.abort();
+	catalogControls = new AbortController();
+	const { signal } = catalogControls;
+	const sidebar = root.querySelector('[data-catalog-sidebar]');
 	if (sidebar) {
-		new CatalogSidebarToggle(sidebar).init();
+		new CatalogSidebarToggle(sidebar).init(signal);
 		const categoryTree = sidebar.querySelector('.catalog-tree');
 		if (categoryTree) new CatalogCategoryTree(categoryTree).init();
 	}
 
-	const grid = document.querySelector('[data-catalog-grid]');
-	if (grid) {
+	const grid = root.querySelector('[data-catalog-grid]');
+	if (grid && grid.dataset.paginationMode !== 'pages') {
 		new CatalogGridLoader(grid, window.ITSOFT_CATALOG_PAGE || {}).init();
 	}
 
-	const searchForm = document.querySelector('.catalog-filters__search');
+	const searchForm = root.querySelector('.catalog-filters__search');
 	if (searchForm) {
 		new CatalogSearch(searchForm).init();
 	}
 
-	document.querySelectorAll('.catalog-filters__ordering').forEach((ordering) => {
-		new CatalogOrdering(ordering).init();
+	root.querySelectorAll('.catalog-filters__ordering').forEach((ordering) => {
+		new CatalogOrdering(ordering).init(signal);
 	});
-});
+	root.dispatchEvent(new CustomEvent('itsoft:catalog-ready', { bubbles: true, detail: { signal } }));
+}
+
+document.addEventListener('DOMContentLoaded', () => initCatalog(document.querySelector('main.catalog')));
 

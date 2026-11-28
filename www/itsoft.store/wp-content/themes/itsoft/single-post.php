@@ -35,16 +35,16 @@ while ( have_posts() ) :
 	}
 	$related = new WP_Query( $related_args );
 	$related_posts = $related->posts;
+	$paper_cover = itsoft_get_paper_archive_cover( (string) get_post_field( 'post_name', $current_id ) );
 	?>
 	<main class="article-paper">
 		<div class="grid-container article-paper__shell">
-			<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
-				<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?>
-					<?php kama_breadcrumbs( ' ' ); ?>
-				<?php endif; ?>
-			</nav>
-
 			<header class="article-paper__header">
+				<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
+					<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?>
+						<?php kama_breadcrumbs( ' ' ); ?>
+					<?php endif; ?>
+				</nav>
 				<h1><?php the_title(); ?></h1>
 				<div class="article-paper__meta">
 					<?php if ( $current_cat ) : ?>
@@ -58,6 +58,9 @@ while ( have_posts() ) :
 
 			<div class="article-paper__layout">
 				<article class="article article-paper__content">
+					<?php if ( $paper_cover ) : ?>
+						<img class="article-paper__feature" src="<?php echo esc_url( $paper_cover['src'] ); ?>" width="792" height="520" alt="" fetchpriority="high" decoding="async">
+					<?php endif; ?>
 					<?php the_content(); ?>
 					<nav class="article-paper__pager" aria-label="<?php esc_attr_e( 'Навигация по статьям', 'itsoft' ); ?>">
 						<a href="<?php echo esc_url( $archive_url ); ?>">← <?php esc_html_e( 'Все статьи', 'itsoft' ); ?></a>
@@ -84,9 +87,14 @@ while ( have_posts() ) :
 					<h2><?php esc_html_e( 'Другие статьи', 'itsoft' ); ?></h2>
 					<div class="article-paper__related-grid">
 						<?php foreach ( array_slice( $related_posts, 0, 3 ) as $related_post ) : ?>
+							<?php $related_cover = itsoft_get_paper_archive_cover( $related_post->post_name ); ?>
 							<article class="articles-paper__card">
-								<a class="articles-paper__cover" href="<?php echo esc_url( get_permalink( $related_post ) ); ?>">
-									<?php itsoft_article_thumbnail( $related_post->ID ); ?>
+								<a class="articles-paper__cover" href="<?php echo esc_url( get_permalink( $related_post ) ); ?>" aria-label="<?php echo esc_attr( get_the_title( $related_post ) ); ?>">
+									<?php if ( $related_cover ) : ?>
+										<img src="<?php echo esc_url( $related_cover['src'] ); ?>" alt="" loading="lazy" decoding="async">
+									<?php else : ?>
+										<?php itsoft_article_thumbnail( $related_post->ID ); ?>
+									<?php endif; ?>
 								</a>
 								<div class="articles-paper__content">
 									<div class="articles-paper__meta"><span><?php esc_html_e( 'Статьи', 'itsoft' ); ?></span><time datetime="<?php echo esc_attr( get_the_date( 'c', $related_post ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y', $related_post ) ); ?></time></div>

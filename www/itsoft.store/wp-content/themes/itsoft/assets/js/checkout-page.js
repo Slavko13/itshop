@@ -11,31 +11,70 @@
 		slot.replaceChildren(placeOrder);
 	}
 
-	document.addEventListener('DOMContentLoaded', normalizeCheckoutLayout);
-	$(document.body).on('updated_checkout', normalizeCheckoutLayout);
+	function syncCheckoutDisclosures() {
+		const panel = document.querySelector('[data-checkout-disclosures]');
+		if (!panel) return;
+		const coupon = panel.querySelector('[data-checkout-coupon]');
+		const note = panel.querySelector('[data-checkout-note]');
+		panel.hidden = coupon.hidden && note.hidden;
+		document.querySelector('[data-checkout-coupon-toggle]')?.setAttribute('aria-expanded', String(!coupon.hidden));
+	}
+
+	function refreshCheckout() {
+		normalizeCheckoutLayout();
+		syncCheckoutDisclosures();
+	}
+
+	document.addEventListener('DOMContentLoaded', refreshCheckout);
+	$(document.body).on('updated_checkout', refreshCheckout);
 
 	$(document.body).on('checkout_error', function () {
 		const noticeGroup = document.querySelector('.woocommerce-NoticeGroup-checkout');
-		const notice = noticeGroup?.querySelector('.woocommerce-error, [role="alert"]') || document.querySelector('.woocommerce-error');
-		if (!notice || !/совпад/i.test(notice.textContent || '')) return;
-
-		noticeGroup?.classList.add('paper-checkout__error-notice');
+		const notice = noticeGroup?.querySelector('.woocommerce-error') || noticeGroup?.querySelector('[role="alert"]');
+		const items = notice?.matches('ul, ol') ? [...notice.children] : [notice];
+		const mismatch = items.find(item => /совпада/iu.test(item?.textContent || ''));
+		if (!mismatch) return;
+		const message = mismatch.textContent.trim();
+		noticeGroup.classList.add('paper-checkout__error-notice');
+		document.querySelector('.paper-checkout__main')?.prepend(noticeGroup);
 
 		const confirm = document.querySelector('[name="billing_email_confirm"]');
 		const row = confirm?.closest('.form-row');
 		if (confirm && row) {
 			confirm.setAttribute('aria-invalid', 'true');
 			row.classList.add('woocommerce-invalid', 'woocommerce-invalid-required-field');
-			if (!row.querySelector('.paper-checkout__field-error')) {
-				const inlineError = document.createElement('span');
+			let inlineError = row.querySelector('.paper-checkout__field-error');
+			if (!inlineError) {
+				inlineError = document.createElement('span');
 				inlineError.className = 'paper-checkout__field-error';
-				inlineError.textContent = 'Адреса электронной почты не совпадают';
+				inlineError.id = 'paper-checkout-email-mismatch';
 				row.appendChild(inlineError);
 			}
+			inlineError.textContent = message;
+			const descriptions = new Set((confirm.getAttribute('aria-describedby') || '').split(/\s+/u).filter(Boolean));
+			descriptions.add(inlineError.id);
+			confirm.setAttribute('aria-describedby', [...descriptions].join(' '));
 		}
 
-		const errorContent = '<strong>Проверьте данные</strong><span>Исправьте выделенное поле и продолжите.</span>';
-		notice.innerHTML = notice.matches('ul, ol') ? `<li>${errorContent}</li>` : errorContent;
+		const title = document.createElement('strong');
+		title.textContent = 'Проверьте данные';
+		const hint = document.createElement('span');
+		hint.textContent = 'Исправьте выделенное поле и продолжите.';
+		mismatch.replaceChildren(title, hint);
+	});
+
+	document.addEventListener('input', function (event) {
+		if (!event.target.matches('[name="billing_email"], [name="billing_email_confirm"]')) return;
+		const error = document.getElementById('paper-checkout-email-mismatch');
+		const email = document.querySelector('[name="billing_email"]');
+		const confirm = document.querySelector('[name="billing_email_confirm"]');
+		if (!error || !email?.value || !confirm || email.value.trim().toLowerCase() !== confirm.value.trim().toLowerCase()) return;
+		const descriptions = confirm.getAttribute('aria-describedby')?.split(/\s+/u).filter(id => id !== error.id);
+		if (descriptions?.length) confirm.setAttribute('aria-describedby', descriptions.join(' '));
+		else confirm.removeAttribute('aria-describedby');
+		confirm.removeAttribute('aria-invalid');
+		error.closest('.form-row')?.classList.remove('woocommerce-invalid', 'woocommerce-invalid-required-field');
+		error.remove();
 	});
 
 	document.addEventListener('click', function (event) {
@@ -43,15 +82,16 @@
 		if (noteToggle) {
 			const note = document.querySelector('[data-checkout-note]');
 			if (note) note.hidden = !noteToggle.checked;
+			syncCheckoutDisclosures();
 			return;
 		}
 
 		const couponToggle = event.target.closest('[data-checkout-coupon-toggle]');
 		if (couponToggle) {
-			const form = couponToggle.parentElement.querySelector('[data-checkout-coupon]');
+			const form = document.getElementById(couponToggle.getAttribute('aria-controls'));
 			if (form) {
 				form.hidden = !form.hidden;
-				couponToggle.setAttribute('aria-expanded', String(!form.hidden));
+				syncCheckoutDisclosures();
 				if (!form.hidden) form.querySelector('input')?.focus();
 			}
 			return;
@@ -76,6 +116,21 @@
 				security: window.wc_checkout_params.apply_coupon_nonce,
 				coupon_code: couponCode,
 			},
+		}).done(function (response) {
+			const notices = document.querySelector('.woocommerce-notices-wrapper');
+			if (notices && typeof response === 'string') {
+				notices.innerHTML = response;
+				const alert = notices.querySelector('.woocommerce-error, .woocommerce-message, [role="alert"]');
+				if (alert) {
+					alert.setAttribute('role', alert.classList.contains('woocommerce-error') ? 'alert' : 'status');
+					alert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				}
+			}
+		}).fail(function () {
+			const notices = document.querySelector('.woocommerce-notices-wrapper');
+			if (notices) {
+				notices.innerHTML = '<ul class="woocommerce-error" role="alert"><li>Не удалось проверить купон. Попробуйте ещё раз.</li></ul>';
+			}
 		}).always(function () {
 			couponApply.disabled = false;
 			$(document.body).trigger('update_checkout', { update_shipping_method: false });

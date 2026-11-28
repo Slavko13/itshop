@@ -64,7 +64,7 @@ $date  = $order->get_date_created();
 		</section>
 	<?php endif; ?>
 
-	<a class="account-order-detail__back" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">← Ко всем заказам</a>
+	<a class="account-order-detail__back" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">← Все мои покупки</a>
 </div>
 
 <?php

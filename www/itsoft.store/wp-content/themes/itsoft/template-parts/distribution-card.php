@@ -31,7 +31,13 @@ $display_title = preg_replace( [ '/^Образ\s+/ui', '/\s+скачать$/ui' 
 	data-title="<?php echo esc_attr( strtolower( wp_strip_all_tags( get_the_title() ) ) ); ?>"
 	data-modified="<?php echo esc_attr( get_the_modified_date( 'U' ) ); ?>"
 >
-	<span class="distribution-card__paper-icon" aria-hidden="true">▤</span>
+	<span class="distribution-card__paper-icon" aria-hidden="true">
+		<?php if ( has_post_thumbnail() ) : ?>
+			<?php the_post_thumbnail( 'distribution-thumb', [ 'alt' => '', 'loading' => 'lazy' ] ); ?>
+		<?php else : ?>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8m-8 4h8m-8 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+		<?php endif; ?>
+	</span>
 	<div class="distribution-card__body">
 		<h2 class="distribution-card__title"><a href="<?php the_permalink(); ?>"><?php echo esc_html( $display_title ); ?></a></h2>
 		<div class="distribution-card__eyebrow"><span><?php esc_html_e( 'Дистрибутив · Windows', 'itsoft' ); ?></span></div>
@@ -46,10 +52,10 @@ $display_title = preg_replace( [ '/^Образ\s+/ui', '/\s+скачать$/ui' 
 				<span><?php echo esc_html( $format ); ?></span>
 			<?php endforeach; ?>
 		</div>
-		<div class="distribution-card__footer">
-			<a class="distribution-card__button" href="<?php the_permalink(); ?>">
-				<?php esc_html_e( 'Подробнее', 'itsoft' ); ?><span aria-hidden="true">→</span>
-			</a>
-		</div>
+	</div>
+	<div class="distribution-card__footer">
+		<a class="distribution-card__button" href="<?php the_permalink(); ?>">
+			<?php esc_html_e( 'Подробнее', 'itsoft' ); ?><span aria-hidden="true">→</span>
+		</a>
 	</div>
 </article>

@@ -26,19 +26,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wc_bis_form<?php echo $is_visible ? '' : ' hidden'; ?>" data-bis-product-id="<?php echo absint( $product_id ); ?>">
 
 	<h3 id="wc_bis_form_heading_<?php echo absint( $product_id ); ?>">
-		<?php echo wp_kses_post( __( 'Want to be notified when this product is back in stock?', 'woocommerce' ) ); ?>
+		<?php esc_html_e( 'Нет в наличии', 'itsoft' ); ?>
 	</h3>
+	<p class="wc_bis_form__lead">
+		<?php esc_html_e( 'Оставьте e-mail. Мы напишем, когда товар снова появится в продаже.', 'itsoft' ); ?>
+	</p>
 
 	<form method="post" novalidate aria-labelledby="wc_bis_form_heading_<?php echo absint( $product_id ); ?>">
 		<div class="wc_bis_form__form-row">
 			<?php if ( $show_email_field ) : ?>
 
-				<label for="wc_bis_email_<?php echo absint( $product_id ); ?>" class="screen-reader-text"><?php echo esc_html_x( 'Email address to be notified when this product is back in stock', 'back in stock form', 'woocommerce' ); ?></label>
+				<label for="wc_bis_email_<?php echo absint( $product_id ); ?>" class="wc_bis_form__label"><?php esc_html_e( 'Ваш e-mail', 'itsoft' ); ?></label>
 				<input
 					type="email"
 					name="wc_bis_email"
 					class="wc_bis_form__input"
-					placeholder="<?php echo esc_attr_x( 'Enter your e-mail', 'back in stock form', 'woocommerce' ); ?>"
+					placeholder="name@example.com"
 					id="wc_bis_email_<?php echo absint( $product_id ); ?>"
 					required
 					aria-required="true"
@@ -51,7 +54,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				name="wc_bis_register"
 				class="<?php echo esc_attr( $button_class ); ?>"
 			>
-				<?php echo esc_html( __( 'Notify me', 'woocommerce' ) ); ?>
+				<?php esc_html_e( 'Сообщить о поступлении', 'itsoft' ); ?>
 			</button>
 		</div>
 

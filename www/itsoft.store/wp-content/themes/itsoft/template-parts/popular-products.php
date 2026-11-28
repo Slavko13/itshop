@@ -14,7 +14,7 @@ $manual_products    = array_values( array_intersect( $manual_products, $availabl
 
 $args = array(
     'post_type'           => 'product',
-    'posts_per_page'      => 3,
+    'posts_per_page'      => 4,
     'meta_key'            => '_wc_review_count',
     'orderby'             => 'meta_value_num',
     'order'               => 'DESC',
@@ -43,11 +43,20 @@ if ( $popular_products->have_posts() ) : ?>
                 <a href="<?php echo esc_url( get_permalink( wc_get_page_id( 'shop' ) ) ); ?>" class="btn-show-all"><?php esc_html_e( 'Весь каталог', 'itsoft' ); ?> <span aria-hidden="true">→</span></a>
             </div>
 
-            <div class="products-block__grid">
+            <div class="products-block__carousel">
+                <button class="products-block__arrow products-block__arrow--prev" type="button" aria-label="<?php esc_attr_e( 'Предыдущие товары', 'itsoft' ); ?>">‹</button>
+                <div class="products-block__viewport">
+                    <div class="products-block__grid">
+                <?php $GLOBALS['itsoft_rendering_home_popular'] = true; ?>
                 <?php while ( $popular_products->have_posts() ) : $popular_products->the_post(); ?>
                     <?php wc_get_template_part( 'content', 'product-card' ); ?>
                 <?php endwhile; ?>
+                <?php unset( $GLOBALS['itsoft_rendering_home_popular'] ); ?>
+                    </div>
+                </div>
+                <button class="products-block__arrow products-block__arrow--next" type="button" aria-label="<?php esc_attr_e( 'Следующие товары', 'itsoft' ); ?>">›</button>
             </div>
+            <div class="products-block__pagination" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>
 
         </div>
     </section>

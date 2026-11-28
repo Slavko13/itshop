@@ -1,0 +1,119 @@
+import { test, expect } from '@playwright/test';
+
+test('mobile header aligns the menu, search, account and cart on shared routes', async ({ page }) => {
+	test.skip(page.viewportSize().width !== 390, 'Mobile Paper reference');
+	const actions = ['.mobile-nav__burger', '.header-main__search .search__mobile-button', '.header-main__user .user-nav__login', '.header-main__user .user-nav__cart'];
+	for (const route of ['/', '/shop/', '/articles/', '/faq/', '/my-account/', '/cart/']) {
+		await page.goto(route, { waitUntil: 'domcontentloaded' });
+		const header = page.locator('.header-main__row');
+		const boxes = await Promise.all(actions.map((selector) => header.locator(selector).boundingBox()));
+		for (const [index, box] of boxes.entries()) {
+			expect([box.width, box.height], `${route} ${actions[index]}`).toEqual([44, 44]);
+			expect(Math.abs(box.y + box.height / 2 - 32), `${route} ${actions[index]}`).toBeLessThanOrEqual(.5);
+		}
+		expect(boxes.map((box) => Math.round(box.x + box.width / 2)), route).toEqual([31, 267, 312, 357]);
+	}
+});
+
+test('catalog menu shows the default branch and real archive links', async ({ page }) => {
+	await page.goto('/');
+	const menu = page.locator('.catalog__nav');
+	const mobile = page.viewportSize().width <= 1024;
+	const trigger = page.locator(mobile ? '.mobile-nav__burger' : '.catalog-btn');
+	await trigger.click();
+	await expect(menu.locator('.is-default .catalog-nav__parent-link')).toHaveText('Microsoft Office');
+	await expect(menu.getByRole('link', { name: 'Microsoft SQL Server' })).toHaveAttribute('href', /microsoft-sql-server/);
+	await expect(menu.getByRole('link', { name: 'Весь каталог' })).toBeVisible();
+
+	for (const branch of ['Microsoft Office', 'Microsoft Windows']) {
+		await menu.getByRole('button', { name: `Показать подкатегории: ${branch}` }).click();
+		await expect(menu.locator('.open .catalog-nav__children-title')).toHaveText(branch);
+		await expect(menu.locator('.open .catalog-nav__children-panel').getByRole('link', { name: `Все продукты ${branch}` })).toBeVisible();
+		if (page.viewportSize().width === 390) {
+			const layout = await menu.locator('.catalog-nav__layout').boundingBox();
+			expect(layout).toEqual({ x: 20, y: 88, width: 350, height: branch === 'Microsoft Office' ? 544 : 320 });
+			const rows = await menu.locator('.open .catalog-nav__child-link').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+			expect(rows.every((height) => height === 44)).toBe(true);
+		}
+		if (mobile) await menu.getByRole('button', { name: /Каталог программ/ }).click();
+	}
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
+	await expect(trigger).toBeFocused();
+	await trigger.click();
+	await expect(menu.locator('.open')).toHaveCount(0);
+});
+
+test('help panel stays above the backdrop and closes back to its trigger', async ({ page }) => {
+	await page.goto('/');
+	const mobile = page.viewportSize().width <= 1024;
+	const rootTrigger = page.locator(mobile ? '.mobile-nav__burger' : '.header-help__toggle');
+	await rootTrigger.click();
+	if (mobile) await page.locator('.catalog-nav__help-toggle').click();
+	const menu = page.locator(mobile ? '#itsoft-mobile-help' : '#itsoft-desktop-help');
+	await expect(menu.getByRole('link')).toHaveCount(4);
+	if (page.viewportSize().width === 390) {
+		expect(await menu.boundingBox()).toEqual({ x: 20, y: 88, width: 350, height: 320 });
+		const rows = await menu.locator('.header-help__links a').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+		expect(rows).toEqual([62, 62, 62]);
+	}
+	for (const link of await menu.getByRole('link').all()) {
+		await expect(link).toBeVisible();
+		await expect(link).toHaveAttribute('href', /https?:\/\//);
+	}
+	await menu.getByRole('button', { name: 'Закрыть помощь' }).click();
+	await expect(menu).toBeHidden();
+	await expect(rootTrigger).toBeFocused();
+});
+
+test('header search uses only the selectable suggestions for the current layout', async ({ page }) => {
+	await page.goto('/');
+	const search = page.locator('.header-main__search');
+	const trigger = search.getByRole('button', { name: 'Открыть поиск' });
+	await trigger.click();
+	const input = search.getByRole('combobox');
+	await expect(input).toBeFocused();
+	await input.fill('Windows');
+	const mobile = page.viewportSize().width <= 1024;
+	const options = search.getByRole('option');
+	await expect(options).toHaveCount(mobile ? 1 : 3);
+	await input.press('ArrowDown');
+	await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+	await search.locator('.search-suggestions__all').click();
+	await expect(page.getByRole('heading', { name: 'Результаты поиска', exact: true })).toBeVisible();
+	const images = page.locator('.itsoft-search .catalog-card__image-link .catalog-card__image');
+	expect(await images.count()).toBeGreaterThan(0);
+	for (const image of await images.all()) {
+		await expect(image).toHaveCSS('object-fit', 'contain');
+		const fits = await image.evaluate((element) => element.getBoundingClientRect().height <= element.parentElement.getBoundingClientRect().height + 1);
+		expect(fits).toBe(true);
+	}
+	await expect(page.locator('.itsoft-search__pagination .current')).toHaveText('1');
+	const cookieClose = page.locator('#cn-close-notice');
+	if (await cookieClose.isVisible()) await cookieClose.click();
+	await page.locator('.itsoft-search__pagination').getByRole('link', { name: /Дальше/ }).click();
+	await expect(page.locator('.itsoft-search__pagination .current')).toHaveText('2');
+});
+
+test('not-found page returns 404 and offers a working search', async ({ page }) => {
+	const response = await page.goto('/this-page-does-not-exist-paper-qa/');
+	expect(response.status()).toBe(404);
+	const main = page.locator('.not-found-page');
+	await expect(main.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
+	const width = page.viewportSize().width;
+	if (width === 390) {
+		expect(await main.locator('.not-found-page__card').boundingBox()).toEqual({ x: 20, y: 88, width: 350, height: 344 });
+		expect(await main.locator('input[type="search"]').boundingBox()).toEqual({ x: 44, y: 302, width: 204, height: 46 });
+	} else if (width === 1440) {
+		expect(await main.locator('.not-found-page__card').boundingBox()).toEqual({ x: 370, y: 108, width: 700, height: 351 });
+		expect(await main.locator('input[type="search"]').boundingBox()).toEqual({ x: 394, y: 329, width: 550, height: 46 });
+	}
+	await main.locator('input[type="search"]').fill('Windows 99');
+	await main.getByRole('button', { name: 'Найти' }).click();
+	await expect(page.getByRole('heading', { name: 'Ничего не найдено' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Очистить запрос' })).toBeVisible();
+	if (width === 390 || width === 1440) {
+		const empty = await page.locator('.itsoft-search__empty').boundingBox();
+		expect(empty).toEqual(width === 390 ? { x: 20, y: 238, width: 350, height: 316 } : { x: 80, y: 298, width: 1280, height: 237 });
+	}
+});

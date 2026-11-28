@@ -26,10 +26,15 @@ $container_attrs = sprintf(
 <section class="product-reviews" id="product-reviews" <?php echo $container_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<div class="product-reviews__inner">
 		<header class="product-reviews__heading">
-			<div class="product-reviews__title"><?php esc_html_e( 'Отзывы о товаре', 'itsoft' ); ?></div>
+			<div>
+				<div class="product-reviews__title"><?php esc_html_e( 'Отзывы о товаре', 'itsoft' ); ?></div>
+				<?php if ( ! empty( $reviews_context['total'] ) ) : ?>
+					<div class="product-reviews__summary"><span aria-hidden="true">★</span> <?php echo esc_html( $reviews_context['summary'] ); ?></div>
+				<?php endif; ?>
+			</div>
 			<a
 				class="product-reviews__write"
-				href="#review_form"
+					href="#review_form_wrapper"
 				data-review-form-toggle
 				aria-controls="review_form_wrapper"
 				aria-expanded="false"
@@ -44,8 +49,7 @@ $container_attrs = sprintf(
 
 		<?php if ( comments_open( $product->get_id() ) ) : ?>
 			<?php
-			$verification_required = ( 'yes' === get_option( 'woocommerce_review_rating_verification_required' ) );
-			$can_submit_review     = ( ! $verification_required || wc_customer_bought_product( '', get_current_user_id(), $product->get_id() ) );
+			$can_submit_review = Itsoft_Product_Reviews::can_submit_product_review( $product->get_id() );
 			?>
 			<div class="product-reviews__form" id="review_form_wrapper" data-review-form hidden>
 				<div class="product-reviews__form-header">
@@ -162,6 +166,7 @@ $container_attrs = sprintf(
 		<?php endif; ?>
 
 		<footer class="product-reviews__footer">
+			<div class="product-reviews__status" data-reviews-status><?php echo esc_html( $reviews_context['status'] ); ?></div>
 			<div class="product-reviews__feedback" data-reviews-feedback aria-live="polite"></div>
 			<button
 				class="product-reviews__more"
@@ -169,7 +174,7 @@ $container_attrs = sprintf(
 				data-reviews-more
 				<?php echo $reviews_context['has_more'] ? '' : 'hidden'; ?>
 			>
-				<?php esc_html_e( 'Показать больше отзывов', 'itsoft' ); ?>
+				<?php echo esc_html( $reviews_context['more_label'] ); ?>
 			</button>
 		</footer>
 	</div>

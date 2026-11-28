@@ -11,13 +11,27 @@ if( !$cats ) {
 }
 
 $category_icons = array(
-    'microsoft-office'     => 'microsoft-office.svg',
-    'microsoft-windows'    => 'microsoft-windows.svg',
-    'microsoft-365'        => 'microsoft-365.svg',
-    'microsoft-visio'      => 'microsoft-visio.svg',
-    'microsoft-project'    => 'microsoft-project.svg',
-    'windows-server-rds'   => 'windows-server.svg',
-    'microsoft-sql-server' => 'microsoft-sql-server.svg',
+    'microsoft-office'     => 'microsoft-office.png',
+    'microsoft-windows'    => 'microsoft-windows.png',
+    'microsoft-365'        => 'microsoft-365.png',
+    'microsoft-visio'      => 'microsoft-visio.png',
+    'microsoft-project'    => 'microsoft-project.png',
+    'windows-server-rds'   => 'windows-server.png',
+    'microsoft-sql-server' => 'microsoft-sql-server.png',
+);
+
+$category_descriptions = array(
+    'microsoft-office'     => __( '2016 / 2019 / 2021 / 2024 / macOS', 'itsoft' ),
+    'microsoft-windows'    => __( 'Windows 10 / Windows 11', 'itsoft' ),
+    'microsoft-365'        => __( 'Подписки Microsoft 365', 'itsoft' ),
+    'microsoft-visio'      => __( 'Диаграммы и схемы', 'itsoft' ),
+    'microsoft-project'    => __( 'Управление проектами', 'itsoft' ),
+    'windows-server-rds'   => __( 'Серверные операционные системы', 'itsoft' ),
+    'microsoft-sql-server' => __( 'Управление базами данных', 'itsoft' ),
+);
+
+$category_descriptions_mobile = array(
+    'windows-server-rds' => __( 'Серверные ОС', 'itsoft' ),
 );
 
 // ACF repeaters can preserve non-zero array keys after rows are reordered.
@@ -29,7 +43,7 @@ $rendered_category_index = 0;
 <section class="shop-cats" id="home-categories" aria-labelledby="home-categories-title">
     <div class="home-section-heading">
         <div>
-            <h2 class="shop-cats__title" id="home-categories-title"><?php echo esc_html( get_field( 'home_cats_title' ) ?: __( 'Популярные категории', 'itsoft' ) ); ?></h2>
+            <h2 class="shop-cats__title" id="home-categories-title"><?php esc_html_e( 'Каталог лицензий', 'itsoft' ); ?></h2>
         </div>
         <p><?php esc_html_e( 'Перейдите сразу к нужной линейке программ и версиям.', 'itsoft' ); ?></p>
     </div>
@@ -44,7 +58,7 @@ $rendered_category_index = 0;
             
             // Use transparent vector artwork for the featured category set.
             if ( isset( $category_icons[ $cat_obj->slug ] ) ) {
-                $image_url = get_template_directory_uri() . '/assets/images/category-icons/' . $category_icons[ $cat_obj->slug ];
+                $image_url = get_template_directory_uri() . '/assets/images/paper/home-categories/' . $category_icons[ $cat_obj->slug ];
                 $image_alt = $cat['shop_category_name'] ?: $cat_obj->name;
             } else {
                 $thumbnail_id = get_term_meta( $cat_obj->term_id, 'thumbnail_id', true );
@@ -59,7 +73,10 @@ $rendered_category_index = 0;
             <a class="shop-cats__item" href="<?php echo esc_url( $category_link ); ?>">
                 <div class="shop-cats__name">
                     <span class="shop-cats__link"><?php echo esc_html( $cat['shop_category_name'] ?: $cat_obj->name ); ?></span>
-                    <small><?php echo esc_html( sprintf( _n( '%s товар', '%s товаров', (int) $cat_obj->count, 'itsoft' ), number_format_i18n( (int) $cat_obj->count ) ) ); ?></small>
+                    <small>
+                        <span class="shop-cats__description-desktop"><?php echo esc_html( $category_descriptions[ $cat_obj->slug ] ?? $cat_obj->description ); ?></span>
+                        <span class="shop-cats__description-mobile"><?php echo esc_html( $category_descriptions_mobile[ $cat_obj->slug ] ?? ( $category_descriptions[ $cat_obj->slug ] ?? $cat_obj->description ) ); ?></span>
+                    </small>
                 </div>
                 
                 <div class="shop-cats__img">
@@ -67,8 +84,8 @@ $rendered_category_index = 0;
                         <img
                             src="<?php echo esc_url( $image_url ); ?>"
                             alt="<?php echo esc_attr( $image_alt ); ?>"
-                            width="160"
-                            height="160"
+                            width="381"
+                            height="174"
                             loading="<?php echo 0 === $rendered_category_index ? 'eager' : 'lazy'; ?>"
                             decoding="async"
                             <?php if ( 0 === $rendered_category_index ) : ?>fetchpriority="high"<?php endif; ?>
@@ -83,4 +100,9 @@ $rendered_category_index = 0;
             <?php $rendered_category_index++; ?>
         <?php endforeach; ?>
     </div>
+
+    <a class="shop-cats__catalog-link" href="<?php echo esc_url( get_permalink( wc_get_page_id( 'shop' ) ) ); ?>">
+        <span><?php esc_html_e( 'Перейти в каталог', 'itsoft' ); ?></span>
+        <span aria-hidden="true">→</span>
+    </a>
 </section>

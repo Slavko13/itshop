@@ -34,6 +34,9 @@ $reviews_text = sprintf(
 	_n( '%s отзыв', '%s отзывов', $review_count, 'itsoft' ),
 	number_format_i18n( $review_count )
 );
+if ( ! $review_count ) {
+	$reviews_text = __( 'Пока нет отзывов', 'itsoft' );
+}
 
 $star_svg_filled = <<<'SVG'
 <svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">

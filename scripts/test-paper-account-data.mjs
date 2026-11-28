@@ -210,7 +210,7 @@ try {
 	await waitFor(`document.querySelector('[data-account-license-value]')?.textContent === ${JSON.stringify(expectedKey)}`);
 	await waitFor(`document.querySelector('[data-account-license-action]')?.disabled === false`);
 	const revealed = await evaluate(`(() => ({ value: document.querySelector('[data-account-license-value]')?.textContent || '', button: document.querySelector('[data-account-license-action]')?.textContent.trim() || '', state: document.querySelector('[data-account-license-control]')?.dataset.state || '' }))()`);
-	check('owned license reveals through protected AJAX', revealed.value === expectedKey && revealed.button === 'Скопировать' && revealed.state === 'revealed', JSON.stringify(revealed));
+	check('owned license reveals through protected AJAX', revealed.value === expectedKey && revealed.button === 'Скопировать ключ' && revealed.state === 'revealed', JSON.stringify(revealed));
 
 	/* Headless Windows Chrome denies the system clipboard even with CDP grants. */
 	await evaluate(`Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value) => { window.__itsoftCopiedValue = value; } } })`);

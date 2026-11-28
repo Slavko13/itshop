@@ -15,40 +15,55 @@
                 </div>
 
                 <div class="footer__work work">
-                    <div class="work__item">Будни: 11:00–18:00</div>
-                    <div class="work__item">Выходные: 11:00–16:00</div>
+                    <div class="work__item">Будни: 11:00–18:00 · Выходные: 11:00–16:00</div>
                 </div>
             </div>
 
             <?php
             $footer_menus = [
-                'footer_catalog'  => 'Каталог',
-                'footer_services' => 'Помощь покупателю',
-                'footer_about'    => 'Информация',
+                'catalog' => [
+                    'title' => 'Каталог',
+                    'items' => [
+                        [ 'Microsoft Windows', '/product-category/microsoft-windows/' ],
+                        [ 'Microsoft Office', '/product-category/microsoft-office/' ],
+                        [ 'Microsoft Project', '/product-category/microsoft-project/' ],
+                        [ 'Microsoft Visio', '/product-category/microsoft-visio/' ],
+                        [ 'Windows Server', '/product-category/windows-server/' ],
+                        [ 'Windows Server RDS', '/product-category/windows-server-rds/' ],
+                    ],
+                ],
+                'help' => [
+                    'title' => 'Помощь покупателю',
+                    'items' => [
+                        [ 'Как купить', '/how-to-buy/' ],
+                        [ 'Скачать программы', '/download/' ],
+                        [ 'Вопросы и ответы', '/faq/' ],
+                        [ 'Обмен и возврат', '/obmen-i-vozvrat/' ],
+                    ],
+                ],
+                'information' => [
+                    'title' => 'Информация',
+                    'items' => [
+                        [ 'Отзывы', '/reviews/' ],
+                        [ 'Полезные статьи', '/articles/' ],
+                    ],
+                ],
             ];
             ?>
 
-            <?php foreach ( $footer_menus as $location => $fallback_title ) : ?>
-                <?php
-                $menu_title = $fallback_title;
-                ?>
+            <?php foreach ( $footer_menus as $footer_menu ) : ?>
                 <div class="footer__col">
                     <nav class="extra-nav">
-                        <div class="extra-nav__title"><?php echo esc_html( $menu_title ); ?></div>
-                        <?php if ( has_nav_menu( $location ) ) : ?>
-                            <?php
-                            wp_nav_menu( [
-                                'theme_location' => $location,
-                                'container'      => false,
-                                'menu_class'     => 'extra-nav__list',
-                                'fallback_cb'    => false,
-                                'depth'          => 1,
-                                'item_spacing'   => 'discard',
-                            ] );
-                            ?>
-                        <?php else : ?>
-                            <ul class="extra-nav__list"></ul>
-                        <?php endif; ?>
+                        <div class="extra-nav__title"><?php echo esc_html( $footer_menu['title'] ); ?></div>
+                        <ul class="extra-nav__list">
+                            <?php foreach ( $footer_menu['items'] as $footer_item ) : ?>
+                                <li class="extra-nav__item">
+                                    <a class="extra-nav__link" href="<?php echo esc_url( home_url( $footer_item[1] ) ); ?>">
+                                        <?php echo esc_html( $footer_item[0] ); ?>
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
                     </nav>
                 </div>
             <?php endforeach; ?>

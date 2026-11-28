@@ -8,6 +8,7 @@ require_once get_template_directory() . '/inc/woocommerce/product-card-controlle
 require_once get_template_directory() . '/inc/woocommerce/product-single-controller.php';
 require_once get_template_directory() . '/inc/woocommerce/product-reviews.php';
 require_once get_template_directory() . '/inc/woocommerce/catalog-template.php';
+require_once get_template_directory() . '/inc/acf-product-package.php';
 require_once get_template_directory() . '/inc/all-reviews.php';
 require_once get_template_directory() . '/inc/distribution-post-type.php';
 require_once get_template_directory() . '/inc/distribution-download-manager.php';
@@ -220,6 +221,23 @@ function itsoft_cleanup() {
 }
 
 /**
+ * Paper defines one compact five-item sorting menu. Rating sorting is not a
+ * supported storefront state and would otherwise appear only when reviews
+ * happen to exist, making the component inconsistent between archives.
+ */
+add_filter( 'woocommerce_catalog_orderby', 'itsoft_catalog_orderby_options', 20 );
+add_filter( 'woocommerce_default_catalog_orderby_options', 'itsoft_catalog_orderby_options', 20 );
+function itsoft_catalog_orderby_options( $options ) {
+	unset( $options['rating'] );
+	return $options;
+}
+
+add_filter( 'woocommerce_order_button_text', 'itsoft_checkout_order_button_text' );
+function itsoft_checkout_order_button_text() {
+	return __( 'Оформить заказ →', 'itsoft' );
+}
+
+/**
  * Return a precise validation message when the login form is submitted empty.
  * WooCommerce otherwise collapses some failed cases into a misleading
  * "incorrect credentials" notice.
@@ -398,13 +416,19 @@ function itsoft_assets() {
 				'maxPages'    => $max_pages,
 				'i18n'        => array(
 					'loading'       => esc_html__( 'Загружаем товары…', 'itsoft' ),
-					'error'         => esc_html__( 'Не удалось загрузить товары. Попробуйте ещё раз.', 'itsoft' ),
+					'errorTitle'    => esc_html__( 'Не удалось загрузить товары', 'itsoft' ),
+					'errorBody'     => esc_html__( 'Попробуйте ещё раз. Ваш запрос сохранён.', 'itsoft' ),
+					'retry'         => esc_html__( 'Повторить поиск', 'itsoft' ),
 					'completed'     => '',
 					'loadMore'      => esc_html__( 'Показать ещё', 'itsoft' ),
 					'openCategories'=> esc_html__( 'Открыть категории', 'itsoft' ),
 					'closeCategories'=> esc_html__( 'Скрыть категории', 'itsoft' ),
 					'adding'        => esc_html__( 'Добавляем…', 'itsoft' ),
 					'added'         => esc_html__( 'В корзине', 'itsoft' ),
+					'addedNotice'   => esc_html__( 'Добавлено в корзину', 'itsoft' ),
+					'quantity'      => esc_html__( 'Количество', 'itsoft' ),
+					'goToCart'      => esc_html__( 'Перейти в корзину', 'itsoft' ),
+					'close'         => esc_html__( 'Закрыть уведомление', 'itsoft' ),
 				),
 			)
 		);
@@ -426,9 +450,16 @@ function itsoft_assets() {
 			'ITSOFT_PRODUCT_CARD_CART',
 			array(
 				'cartUrl' => function_exists( 'wc_get_cart_url' ) ? esc_url_raw( wc_get_cart_url() ) : '',
+				'ajaxUrl' => esc_url_raw( admin_url( 'admin-ajax.php' ) ),
+				'nonce'   => wp_create_nonce( 'itsoft_cart' ),
 				'i18n'    => array(
-					'adding' => esc_html__( 'Добавляем…', 'itsoft' ),
-					'added'  => esc_html__( 'В корзине', 'itsoft' ),
+					'adding'        => esc_html__( 'Добавляем…', 'itsoft' ),
+					'added'         => esc_html__( 'В корзине', 'itsoft' ),
+					'selectTitle'   => esc_html__( 'Выберите тип ключа', 'itsoft' ),
+					'addSelection'  => esc_html__( 'Добавить в корзину', 'itsoft' ),
+					'total'         => esc_html__( 'Итого', 'itsoft' ),
+					'close'         => esc_html__( 'Закрыть окно выбора', 'itsoft' ),
+					'error'         => esc_html__( 'Не удалось добавить товар. Попробуйте ещё раз.', 'itsoft' ),
 				),
 			)
 		);
@@ -520,7 +551,6 @@ function itsoft_assets() {
 
 	if ( $is_distribution_view ) {
 		$distribution_style_path = get_template_directory() . '/assets/css/distribution-redesign.css';
-		$distribution_script_path = get_template_directory() . '/assets/js/distribution-redesign.js';
 
 		wp_enqueue_style(
 			'itsoft-distribution-redesign',
@@ -528,14 +558,6 @@ function itsoft_assets() {
 			array( 'itsoft-style' ),
 			file_exists( $distribution_style_path ) ? (string) filemtime( $distribution_style_path ) : $ver
 		);
-		wp_enqueue_script(
-			'itsoft-distribution-redesign',
-			get_template_directory_uri() . '/assets/js/distribution-redesign.js',
-			array(),
-			file_exists( $distribution_script_path ) ? (string) filemtime( $distribution_script_path ) : $ver,
-			true
-		);
-
 		if ( is_singular( 'distribution' ) ) {
 			wp_enqueue_style( 'fanccybox-css', get_template_directory_uri() . '/assets/css/fancybox.css', array(), '6.1' );
 			wp_enqueue_script( 'fanccybox-js', get_template_directory_uri() . '/assets/js/fancybox.umd.js', array(), '6.1', true );
@@ -582,7 +604,7 @@ function itsoft_assets() {
 		);
 	}
 
-	if ( is_singular( 'post' ) || is_category() || is_page_template( 'page-all-posts.php' ) ) {
+	if ( is_singular( 'post' ) || is_category() || is_author() || is_page_template( 'page-all-posts.php' ) ) {
 		$articles_style_path = get_template_directory() . '/assets/css/articles-paper.css';
 
 		wp_enqueue_style(
@@ -1132,8 +1154,8 @@ add_action( 'wp_ajax_itsoft_add_to_cart', 'itsoft_ajax_add_to_cart' );
 add_action( 'wp_ajax_nopriv_itsoft_add_to_cart', 'itsoft_ajax_add_to_cart' );
 
 /**
- * Builds a checkout URL that adds the product without opening its detail page.
- * For variable products the first available/default variation is used.
+ * Builds a cart URL that adds a simple product without opening its detail page.
+ * Variable products must be resolved by the Paper variation picker first.
  *
  * @param WC_Product $product Product shown in a catalog card.
  * @return string
@@ -1150,47 +1172,24 @@ function itsoft_get_quick_buy_url( $product ) {
 	);
 
 	if ( $product instanceof WC_Product_Variable ) {
-		$selected_variation = null;
-
-		foreach ( $product->get_available_variations( 'objects' ) as $variation ) {
-			if ( $variation instanceof WC_Product_Variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
-				$selected_variation = $variation;
-				break;
-			}
-		}
-
-		if ( ! $selected_variation ) {
-			return '';
-		}
-
-		$args['variation_id'] = $selected_variation->get_id();
-		$defaults             = $product->get_default_attributes();
-		$available_attributes = $product->get_variation_attributes();
-
-		foreach ( $selected_variation->get_variation_attributes() as $attribute_name => $attribute_value ) {
-			$taxonomy_name = preg_replace( '/^attribute_/', '', $attribute_name );
-			$value         = $attribute_value;
-
-			if ( '' === $value && isset( $defaults[ $taxonomy_name ] ) ) {
-				$value = $defaults[ $taxonomy_name ];
-			}
-
-			if ( '' === $value && ! empty( $available_attributes[ $taxonomy_name ] ) ) {
-				$value = reset( $available_attributes[ $taxonomy_name ] );
-			}
-
-			if ( '' === (string) $value ) {
-				return '';
-			}
-
-			$args[ $attribute_name ] = $value;
-		}
-	} elseif ( ! $product instanceof WC_Product_Simple ) {
 		return '';
 	}
 
-	return add_query_arg( $args, wc_get_checkout_url() );
+	if ( ! $product instanceof WC_Product_Simple ) {
+		return '';
+	}
+
+	return add_query_arg( $args, wc_get_cart_url() );
 }
+
+/**
+ * Keep the quick-buy cart URL safe to reload after WooCommerce adds the item.
+ */
+function itsoft_redirect_quick_buy_to_cart( $redirect_url ) {
+	$quick_buy = isset( $_GET['itsoft-buy-now'] ) ? sanitize_text_field( wp_unslash( $_GET['itsoft-buy-now'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	return '1' === $quick_buy ? wc_get_cart_url() : $redirect_url;
+}
+add_filter( 'woocommerce_add_to_cart_redirect', 'itsoft_redirect_quick_buy_to_cart' );
 
 /**
  * Advertise the native WordPress sitemap to search crawlers.
@@ -1264,20 +1263,55 @@ function itsoft_get_article_cover_url( $post_id = 0 ) {
 	return get_template_directory_uri() . '/assets/images/article-covers/' . $cover;
 }
 
+/** Cover art and metadata treatment for the articles identified in Paper 5.01. */
+function itsoft_get_paper_archive_cover( string $slug ): ?array {
+	$featured_covers = array(
+		'ustanovka-windows-11-bez-interneta-i-akkaunta-microsoft'              => 'windows-offline.png',
+		'kak-skachat-i-aktivirovat-microsoft-office-2024-ltsc-professional-plus' => 'office-2024.png',
+		'kupit-onlajn-liczenzionnyj-klyuch-na-windows-11'                      => 'license-key.png',
+	);
+	$archive_covers = array(
+		'kak-kupit-liczenziyu-windows-dlya-noutbuka-bez-predustanovlennoj-os' => 'laptop-windows.png',
+		'office-2021-vs-microsoft-365-chto-vygodnee-kupit-raz-i-navsegda'     => 'office-comparison.png',
+		'kak-aktivirovat-windows-10-11-po-czifrovomu-klyuchu'                 => 'windows-activation.png',
+		'kak-otlichit-podlinnyj-elektronnyj-klyuch-ot-piratskogo-5-priznakov-nadyozhnogo-prodavcza' => 'license-verification.png',
+		'chto-delat-esli-klyuch-ne-podoshyol-tipichnye-oshibki-pri-aktivaczii-i-kak-ih-ispravit'    => 'activation-error.png',
+		'chem-otlichaetsya-oem-retail-i-volume-liczenziya-windows-kakuyu-vybrat-i-pochemu'          => 'license-editions.png',
+	);
+	$base_url = get_template_directory_uri() . '/assets/images/paper/archive-articles/';
+	if ( isset( $featured_covers[ $slug ] ) ) {
+		return array( 'src' => $base_url . $featured_covers[ $slug ], 'dated' => true );
+	}
+	if ( isset( $archive_covers[ $slug ] ) ) {
+		return array( 'src' => $base_url . $archive_covers[ $slug ], 'dated' => false );
+	}
+	return null;
+}
+
 /**
  * Render a consistently sized article cover.
  */
 function itsoft_article_thumbnail( $post_id = 0, $class_name = 'item-posts__thumb', $loading = 'lazy' ) {
 	$post_id = $post_id ? absint( $post_id ) : get_the_ID();
 	$title   = wp_strip_all_tags( get_the_title( $post_id ) );
-	$loading = 'eager' === $loading ? 'eager' : 'lazy';
+	$variant = 'license';
+	$mark    = '✓';
+
+	if ( preg_match( '/office|microsoft\s*365|офис/iu', $title ) ) {
+		$variant = 'office';
+		$mark    = '365';
+	} elseif ( preg_match( '/windows|установ|активир|интернет|перенест/iu', $title ) ) {
+		$variant = 'windows';
+		$mark    = '11';
+	}
 
 	printf(
-		'<img class="%1$s" src="%2$s" width="1672" height="941" alt="%3$s" loading="%4$s" decoding="async">',
+		'<span class="screen-reader-text">%5$s</span><span class="%1$s itsoft-article-cover itsoft-article-cover--%2$s" aria-hidden="true"><span class="itsoft-article-cover__kicker">IT Soft · инструкция</span><strong class="itsoft-article-cover__title">%3$s</strong><span class="itsoft-article-cover__mark">%4$s</span></span>',
 		esc_attr( $class_name ),
-		esc_url( itsoft_get_article_cover_url( $post_id ) ),
-		esc_attr( sprintf( __( 'Обложка статьи «%s»', 'itsoft' ), $title ) ),
-		esc_attr( $loading )
+		esc_attr( $variant ),
+		esc_html( $title ),
+		esc_html( $mark ),
+		esc_html( sprintf( __( 'Открыть статью «%s»', 'itsoft' ), $title ) )
 	);
 }
 
@@ -1660,7 +1694,7 @@ class Kama_Breadcrumbs {
 			$out = $loc->_404;
 		}
 		elseif( is_search() ){
-			$out = sprintf( $loc->search, esc_html( $GLOBALS['s'] ) );
+			$out = sprintf( $arg->title_patt, sprintf( $loc->search, esc_html( get_search_query() ) ) );
 		}
 		elseif( is_author() ){
 			$tit = sprintf( $loc->author, esc_html( $q_obj->display_name ) );
@@ -1840,7 +1874,7 @@ class Kama_Breadcrumbs {
 			if( $ptype && $ptype->has_archive && ! in_array( $ptype->name, [ 'post', 'page', 'attachment' ] )
 			    && ( is_post_type_archive() || is_singular() || ( is_tax() && in_array( $term->taxonomy, $ptype->taxonomies ) ) )
 			){
-				$pt_title = $ptype->labels->name;
+				$pt_title = $loc->post_type_archive ?? $ptype->labels->name;
 
 				// first page of the post type archive
 				if( is_post_type_archive() && ! $paged_num ){

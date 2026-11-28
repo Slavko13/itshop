@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Itsoft_Product_Reviews {
-	private const PER_PAGE     = 10;
+	private const PER_PAGE     = 5;
 	private const AJAX_ACTION  = 'itsoft_load_product_reviews';
 	private const NONCE_ACTION = 'itsoft_product_reviews_nonce';
 
@@ -20,9 +20,27 @@ final class Itsoft_Product_Reviews {
 	 * @return void
 	 */
 	public static function init(): void {
+		add_action( 'pre_comment_on_post', [ __CLASS__, 'validate_product_reviewer' ], 9 );
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'enqueue_assets' ] );
 		add_action( 'wp_ajax_' . self::AJAX_ACTION, [ __CLASS__, 'handle_ajax' ] );
 		add_action( 'wp_ajax_nopriv_' . self::AJAX_ACTION, [ __CLASS__, 'handle_ajax' ] );
+	}
+
+	public static function can_submit_product_review( int $product_id ): bool {
+		$user_id = get_current_user_id();
+		return $user_id > 0 && wc_customer_bought_product( '', $user_id, $product_id );
+	}
+
+	public static function validate_product_reviewer( int $post_id ): void {
+		if ( 'product' !== get_post_type( $post_id ) || self::can_submit_product_review( $post_id ) ) {
+			return;
+		}
+
+		wp_die(
+			esc_html__( 'Отзывы могут оставлять только покупатели этого товара после входа в личный кабинет.', 'itsoft' ),
+			esc_html__( 'Отзыв о товаре', 'itsoft' ),
+			[ 'response' => 403, 'back_link' => true ]
+		);
 	}
 
 	/**
@@ -54,7 +72,7 @@ final class Itsoft_Product_Reviews {
 				'nonce'   => wp_create_nonce( self::NONCE_ACTION ),
 				'perPage' => self::PER_PAGE,
 				'i18n'    => [
-					'loadMore' => esc_html__( 'Показать больше отзывов', 'itsoft' ),
+					'loadMore' => esc_html__( 'Показать ещё отзывы', 'itsoft' ),
 					'loading'  => esc_html__( 'Загружаем отзывы…', 'itsoft' ),
 					'error'    => esc_html__( 'Не удалось загрузить отзывы. Попробуйте ещё раз.', 'itsoft' ),
 					'empty'    => esc_html__( 'Новых отзывов нет', 'itsoft' ),
@@ -74,12 +92,23 @@ final class Itsoft_Product_Reviews {
 		$comments = self::get_reviews( $product_id, 0 );
 		$total    = self::get_reviews_total( $product_id );
 		$loaded   = count( $comments );
+		$remaining = max( 0, $total - $loaded );
+		$next_count = min( self::PER_PAGE, $remaining );
+		$average = 0.0;
+		$product = wc_get_product( $product_id );
+		if ( $product instanceof WC_Product ) {
+			$average = (float) $product->get_average_rating();
+		}
 
 		return [
 			'total'    => $total,
 			'per_page' => self::PER_PAGE,
 			'loaded'   => $loaded,
 			'has_more' => ( $total > $loaded ),
+			'average'  => $average,
+			'summary'  => self::get_summary_label( $average, $total ),
+			'status'   => self::get_status_label( $loaded, $total ),
+			'more_label' => self::get_more_label( $next_count ),
 			'html'     => $loaded ? self::render_reviews_markup( $comments, $product_id ) : self::get_empty_state_markup(),
 		];
 	}
@@ -114,6 +143,8 @@ final class Itsoft_Product_Reviews {
 			'hasMore' => ( $loaded < $total ),
 			'loaded'  => $loaded,
 			'total'   => $total,
+			'statusLabel' => self::get_status_label( $loaded, $total ),
+			'buttonLabel' => self::get_more_label( min( self::PER_PAGE, max( 0, $total - $loaded ) ) ),
 		];
 
 		if ( ! $comments ) {
@@ -181,10 +212,10 @@ final class Itsoft_Product_Reviews {
 		$product_link  = get_permalink( $product_id );
 		$product_title = get_the_title( $product_id );
 		$initial       = self::get_initial( $comment );
-		$masked_email  = self::mask_email( $comment->comment_author_email );
+		$display_author = $comment->comment_author ?: self::mask_email( $comment->comment_author_email );
 		$content       = apply_filters( 'comment_text', $comment->comment_content, $comment );
-		$time_diff     = human_time_diff( get_comment_date( 'U', $comment ), current_time( 'timestamp' ) );
-		$time_label    = sprintf( esc_html__( '%s назад', 'itsoft' ), $time_diff );
+		$time_label    = get_comment_date( 'j F', $comment );
+		$is_verified   = function_exists( 'wc_review_is_from_verified_owner' ) && wc_review_is_from_verified_owner( $comment->comment_ID );
 		?>
 		<article class="product-reviews__item review-card" data-review-id="<?php echo esc_attr( $comment->comment_ID ); ?>">
 			<header class="review-card__header">
@@ -193,10 +224,12 @@ final class Itsoft_Product_Reviews {
 				</div>
 				<div class="review-card__meta">
 					<div class="review-card__author">
-						<span class="review-card__email"><?php echo esc_html( $masked_email ); ?></span>
-						<span class="review-card__verified" aria-label="<?php esc_attr_e( 'Покупка подтверждена', 'itsoft' ); ?>">
-							<?php echo self::get_check_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-						</span>
+						<span class="review-card__email"><?php echo esc_html( $display_author ); ?></span>
+						<?php if ( $is_verified ) : ?>
+							<span class="review-card__verified" aria-label="<?php esc_attr_e( 'Покупка подтверждена', 'itsoft' ); ?>">
+								<?php echo self::get_check_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							</span>
+						<?php endif; ?>
 					</div>
 					<div class="review-card__product">
 						<span><?php echo ( 'product' === get_post_type( $product_id ) ) ? esc_html__( 'Товар:', 'itsoft' ) : esc_html__( 'Объект:', 'itsoft' ); ?></span>
@@ -220,12 +253,10 @@ final class Itsoft_Product_Reviews {
 						</div>
 					<?php endif; ?>
 				</div>
+				<time class="review-card__time" datetime="<?php echo esc_attr( get_comment_date( DATE_W3C, $comment ) ); ?>"><?php echo esc_html( $time_label ); ?></time>
 			</header>
 			<div class="review-card__content">
 				<?php echo wp_kses_post( wpautop( $content ) ); ?>
-				<time class="review-card__time" datetime="<?php echo esc_attr( get_comment_date( DATE_W3C, $comment ) ); ?>">
-					<?php echo esc_html( $time_label ); ?>
-				</time>
 			</div>
 		</article>
 		<?php
@@ -275,6 +306,67 @@ final class Itsoft_Product_Reviews {
 				'count'   => true,
 			]
 		);
+	}
+
+	/** Human-readable rating and count used by the Paper review heading. */
+	private static function get_summary_label( float $average, int $total ): string {
+		if ( $total <= 0 ) {
+			return esc_html__( 'Пока нет отзывов', 'itsoft' );
+		}
+
+		$rating = number_format_i18n( $average, 1 );
+		$count  = sprintf( '%1$s %2$s', number_format_i18n( $total ), self::get_reviews_word( $total ) );
+
+		return sprintf( '%1$s из 5 · %2$s', $rating, $count );
+	}
+
+	/** Loaded/all counter shown below reviews. */
+	private static function get_status_label( int $loaded, int $total ): string {
+		if ( $total <= 0 ) {
+			return '';
+		}
+
+		if ( $loaded >= $total ) {
+			return sprintf(
+				_n( 'Показан весь %s отзыв', 'Показаны все %s отзывов', $total, 'itsoft' ),
+				number_format_i18n( $total )
+			);
+		}
+
+		return sprintf(
+			esc_html__( 'Показано %1$s из %2$s отзывов', 'itsoft' ),
+			number_format_i18n( $loaded ),
+			number_format_i18n( $total )
+		);
+	}
+
+	/** Exact next-chunk label from Paper. */
+	private static function get_more_label( int $count ): string {
+		if ( $count <= 0 ) {
+			return '';
+		}
+
+		return sprintf( 'Показать ещё %1$s %2$s', number_format_i18n( $count ), self::get_reviews_word( $count ) );
+	}
+
+	/** Russian plural form without depending on a loaded translation catalogue. */
+	private static function get_reviews_word( int $count ): string {
+		$mod_100 = $count % 100;
+		$mod_10  = $count % 10;
+
+		if ( $mod_100 >= 11 && $mod_100 <= 14 ) {
+			return 'отзывов';
+		}
+
+		if ( 1 === $mod_10 ) {
+			return 'отзыв';
+		}
+
+		if ( $mod_10 >= 2 && $mod_10 <= 4 ) {
+			return 'отзыва';
+		}
+
+		return 'отзывов';
 	}
 
 	/**

@@ -34,9 +34,8 @@ $published_count = (int) wp_count_posts( 'distribution' )->publish;
 			<div class="downloads-paper__hero-main">
 				<h1><?php echo esc_html( get_the_title() ?: 'Скачать программы' ); ?></h1>
 				<p>Найдите установочный файл по названию программы или выберите категорию.</p>
-				<form class="downloads-paper__search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get" role="search">
-					<label><span aria-hidden="true">⌕</span><input type="search" name="s" placeholder="Например, Office 2021 или Visio"></label>
-					<input type="hidden" name="post_type" value="distribution">
+				<form class="downloads-paper__search" action="<?php echo esc_url( get_post_type_archive_link( 'distribution' ) ); ?>" method="get" role="search" aria-label="<?php esc_attr_e( 'Поиск дистрибутивов', 'itsoft' ); ?>">
+					<label><span aria-hidden="true">⌕</span><span class="screen-reader-text"><?php esc_html_e( 'Название программы', 'itsoft' ); ?></span><input type="search" name="dist" placeholder="Например, Office 2021 или Visio"></label>
 					<button type="submit">Найти <span aria-hidden="true">→</span></button>
 				</form>
 			</div>

@@ -28,6 +28,9 @@ wc_get_template(
 		'product'          => $product,
 		'context'          => $context,
 		'prioritize_image' => $prioritize_image,
+		'search_card'      => ! empty( $search_card ),
+		'upsell_card'      => ! empty( $upsell_card ),
+		'catalog_category_card' => $catalog_category_card ?? '',
 	)
 );
 

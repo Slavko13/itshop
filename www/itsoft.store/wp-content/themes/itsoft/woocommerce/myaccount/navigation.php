@@ -9,6 +9,9 @@
 defined( 'ABSPATH' ) || exit;
 
 $items = wc_get_account_menu_items();
+if ( isset( $items['orders'] ) ) {
+	$items['orders'] = __( 'Мои покупки', 'itsoft' );
+}
 $customer_id  = get_current_user_id();
 $order_count  = wc_get_customer_order_count( $customer_id );
 $license_count = (int) apply_filters( 'itsoft_account_license_count', 0, $customer_id );
@@ -40,7 +43,7 @@ do_action( 'woocommerce_before_account_navigation' );
 		<div>
 			<?php foreach ( $items as $endpoint => $label ) : ?>
 				<?php if ( 'customer-logout' === $endpoint ) { continue; } ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( $endpoint ) ); ?>"><?php echo esc_html( 'dashboard' === $endpoint ? 'Обзор' : ( 'orders' === $endpoint ? 'Заказы' : ( 'licenses' === $endpoint ? 'Ключи' : 'Профиль' ) ) ); ?></a>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( $endpoint ) ); ?>"><?php echo esc_html( 'dashboard' === $endpoint ? 'Обзор' : ( 'orders' === $endpoint ? 'Мои покупки' : ( 'licenses' === $endpoint ? 'Ключи' : 'Профиль' ) ) ); ?></a>
 			<?php endforeach; ?>
 		</div>
 	</div>
@@ -74,7 +77,7 @@ do_action( 'woocommerce_before_account_navigation' );
 							<?php if ( 'customer-logout' === $endpoint ) : ?>
 								<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3.25H4.25C3.56 3.25 3 3.81 3 4.5V13.5C3 14.19 3.56 14.75 4.25 14.75H8M11.25 5.5L14.75 9L11.25 12.5M6.75 9H14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							<?php else : ?>
-								<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.75 3.75L12 9L6.75 14.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+								<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9H15M10.5 4.5L15 9L10.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							<?php endif; ?>
 						</span>
 					<?php endif; ?>

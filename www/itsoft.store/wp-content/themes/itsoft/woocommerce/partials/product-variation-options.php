@@ -27,6 +27,11 @@ if ( empty( $variation_items ) ) {
 }
 
 $var_desc = get_field( 'var_desc', $product->get_id() );
+$has_key_choice = $product instanceof WC_Product_Variable;
+if ( ! $var_desc && $has_key_choice ) {
+	$attribute_names = array_keys( $product->get_variation_attributes() );
+	$var_desc = $attribute_names ? wc_attribute_label( reset( $attribute_names ), $product ) : __( 'Тип ключа', 'itsoft' );
+}
 ?>
 
 <div class="product-card__options options" data-product-options>
@@ -53,6 +58,21 @@ $var_desc = get_field( 'var_desc', $product->get_id() );
 			$data_attributes_str = '';
 
 			if ( ! $is_linked ) {
+				if ( $variation_id && get_queried_object_id() === $product->get_id() ) {
+					$variation = wc_get_product( $variation_id );
+					$image_id = $variation instanceof WC_Product_Variation ? $variation->get_image_id( 'edit' ) : 0;
+					$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'product-image' ) : false;
+					if ( $image_url ) {
+						$data_attributes_str .= sprintf(
+							' data-image-src="%1$s" data-image-srcset="%2$s" data-image-full="%3$s" data-image-alt="%4$s"',
+							esc_url( $image_url ),
+							esc_attr( wp_get_attachment_image_srcset( $image_id, 'product-image' ) ?: '' ),
+							esc_url( wp_get_attachment_image_url( $image_id, 'full' ) ?: $image_url ),
+							esc_attr( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ?: $product->get_name() )
+						);
+					}
+				}
+
 				foreach ( $attributes as $attribute_slug => $attribute_value ) {
 					$data_attributes_str .= sprintf(
 						' data-attribute-%1$s="%2$s"',
@@ -112,6 +132,9 @@ $var_desc = get_field( 'var_desc', $product->get_id() );
 		<?php endif; ?>
 		<?php endforeach; ?>
 	</div>
+	<?php if ( $has_key_choice ) : ?>
+		<p class="options__selection" data-variation-selection aria-live="polite" data-selection-prefix="<?php esc_attr_e( 'Выбрано:', 'itsoft' ); ?>"><?php esc_html_e( 'Выберите тип ключа, чтобы увидеть цену.', 'itsoft' ); ?></p>
+	<?php endif; ?>
 
 	<a href="#variations-diff-<?php echo esc_attr( $product->get_id() ); ?>" class="options__diff-link" data-fancybox><?php esc_html_e( 'В чем различия?', 'itsoft' ); ?></a>
 

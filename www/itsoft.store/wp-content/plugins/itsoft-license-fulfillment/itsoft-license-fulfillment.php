@@ -29,6 +29,7 @@ require_once ITSOFT_LF_DIR . 'includes/class-mock-payment.php';
 require_once ITSOFT_LF_DIR . 'includes/class-checkout.php';
 require_once ITSOFT_LF_DIR . 'includes/class-cart.php';
 require_once ITSOFT_LF_DIR . 'includes/class-search.php';
+require_once ITSOFT_LF_DIR . 'includes/class-stock-notifications.php';
 require_once ITSOFT_LF_DIR . 'includes/class-customer-account.php';
 require_once ITSOFT_LF_DIR . 'includes/class-plugin.php';
 

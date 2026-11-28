@@ -76,7 +76,7 @@ do_action( 'woocommerce_before_cart' );
 					echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 						'woocommerce_cart_item_remove_link',
 						sprintf(
-							'<a role="button" href="%s" class="remove" aria-label="%s" data-product_id="%s" data-product_sku="%s">×</a>',
+							'<a role="button" href="%s" class="remove" aria-label="%s" data-product_id="%s" data-product_sku="%s"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M6.25 3.25h5.5M3.75 5.25h10.5M5 5.25l.55 9h6.9l.55-9M7.25 7.5v4.5M10.75 7.5v4.5"/></svg></a>',
 							esc_url( wc_get_cart_remove_url( $cart_item_key ) ),
 							esc_attr( sprintf( __( 'Удалить %s из корзины', 'itsoft' ), wp_strip_all_tags( $product_name ) ) ),
 							esc_attr( $product_id ),

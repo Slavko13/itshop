@@ -58,13 +58,13 @@ if ( $is_recovery ) {
 if ( ! $is_recovery && $is_logged_in && function_exists( 'is_wc_endpoint_url' ) ) {
 	if ( is_wc_endpoint_url( 'orders' ) ) {
 		$account_section = 'orders';
-		$page_title      = 'Мои заказы';
+		$page_title      = 'Мои покупки';
 	} elseif ( is_wc_endpoint_url( 'view-order' ) ) {
 		$account_section = 'order';
 		$page_title      = 'Детали заказа';
 	} elseif ( is_wc_endpoint_url( 'licenses' ) || $is_licenses ) {
 		$account_section = 'licenses';
-		$page_title      = 'Лицензионные ключи';
+		$page_title      = 'Мои покупки';
 	} elseif ( is_wc_endpoint_url( 'edit-account' ) ) {
 		$account_section = 'profile';
 		$page_title      = 'Личные данные';
@@ -75,7 +75,11 @@ if ( ! $is_recovery && $is_logged_in && function_exists( 'is_wc_endpoint_url' ) 
 <main class="account-page<?php echo $is_logged_in ? ' account-page--customer' : ' account-page--guest'; ?><?php echo $is_recovery ? ' account-page--recovery account-page--recovery-' . esc_attr( $recovery_state ) : ''; ?> account-page--<?php echo esc_attr( $account_section ); ?>">
 	<div class="grid-container">
 		<nav class="breadcrumbs account-page__breadcrumbs" aria-label="Хлебные крошки">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Главная</a>
+			<?php if ( in_array( $account_section, array( 'orders', 'licenses' ), true ) ) : ?>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( 'dashboard' ) ); ?>">Личный кабинет</a>
+			<?php else : ?>
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Главная</a>
+			<?php endif; ?>
 			<span aria-hidden="true">/</span>
 			<?php if ( 'profile' === $account_section ) : ?>
 				<a class="account-page__breadcrumb-account" href="<?php echo esc_url( wc_get_account_endpoint_url( 'dashboard' ) ); ?>">Личный кабинет</a>

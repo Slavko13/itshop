@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
 	<h2><?php esc_html_e( 'Ваш заказ', 'itsoft' ); ?></h2>
 	<table cellspacing="0" class="shop_table shop_table_responsive">
 		<tr class="cart-subtotal">
-			<th><?php esc_html_e( 'Подытог', 'itsoft' ); ?></th>
+			<?php $itsoft_cart_count = (int) WC()->cart->get_cart_contents_count(); ?>
+			<th><?php echo esc_html( sprintf( _n( '%d товар', '%d товара', $itsoft_cart_count, 'itsoft' ), $itsoft_cart_count ) ); ?></th>
 			<td data-title="<?php esc_attr_e( 'Подытог', 'itsoft' ); ?>"><?php wc_cart_totals_subtotal_html(); ?></td>
 		</tr>
 		<?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>

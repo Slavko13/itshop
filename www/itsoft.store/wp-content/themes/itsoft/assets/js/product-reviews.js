@@ -21,6 +21,7 @@
 			const list = container.querySelector('[data-reviews-list]');
 			const button = container.querySelector('[data-reviews-more]');
 			const feedback = container.querySelector('[data-reviews-feedback]');
+			const status = container.querySelector('[data-reviews-status]');
 
 			if (!list || !button) {
 				return;
@@ -31,6 +32,7 @@
 				list,
 				button,
 				feedback,
+				status,
 				productId: Number(container.dataset.productId),
 				total: Number(container.dataset.total) || 0,
 				loaded: Number(container.dataset.loaded) || 0,
@@ -99,11 +101,31 @@
 			const { data } = payload;
 
 			if (data?.html) {
-				state.list.insertAdjacentHTML('beforeend', data.html);
+				const template = document.createElement('template');
+				const knownIds = new Set(
+					[...state.list.querySelectorAll('[data-review-id]')]
+						.map((item) => item.dataset.reviewId)
+						.filter(Boolean),
+				);
+				template.innerHTML = data.html;
+				template.content.querySelectorAll('[data-review-id]').forEach((item) => {
+					const reviewId = item.dataset.reviewId;
+					if (!reviewId || knownIds.has(reviewId)) {
+						item.remove();
+						return;
+					}
+					knownIds.add(reviewId);
+				});
+				state.list.appendChild(template.content);
 			}
 
 			state.loaded = typeof data?.loaded === 'number' ? data.loaded : state.loaded + state.perPage;
 			state.total = typeof data?.total === 'number' ? data.total : state.total;
+			if ( state.status && data?.statusLabel ) state.status.textContent = data.statusLabel;
+			if ( data?.buttonLabel ) {
+				state.button.dataset.defaultLabel = data.buttonLabel;
+				state.button.textContent = data.buttonLabel;
+			}
 
 			updateButtonVisibility(state);
 

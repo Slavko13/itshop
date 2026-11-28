@@ -25,8 +25,8 @@ $recent_orders = wc_get_orders(
 	<div class="account-dashboard__grid">
 		<section class="account-dashboard-card account-dashboard-card--orders">
 			<header class="account-dashboard-card__header">
-				<div><h3>Последние заказы</h3></div>
-				<?php if ( $recent_orders ) : ?><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Все заказы</a><?php endif; ?>
+				<div><h3>Последние покупки</h3></div>
+				<?php if ( $recent_orders ) : ?><a href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Все покупки</a><?php endif; ?>
 			</header>
 
 			<?php if ( $recent_orders ) : ?>
@@ -56,7 +56,7 @@ $recent_orders = wc_get_orders(
 					<p class="account-dashboard-card__desktop-copy">После первой покупки здесь появятся состав заказа, его сумма и статус.</p>
 					<p class="account-dashboard-card__mobile-copy">Здесь доступны история покупок и данные для активации.</p>
 					<a class="button account-dashboard-card__desktop-action" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">Перейти в каталог <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.25 8H12.75M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-					<a class="button account-dashboard-card__mobile-action" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Мои заказы <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.25 8H12.75M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+					<a class="button account-dashboard-card__mobile-action" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>">Мои покупки <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.25 8H12.75M9 4.25L12.75 8L9 11.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
 				</div>
 			<?php endif; ?>
 		</section>

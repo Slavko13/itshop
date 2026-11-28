@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 final class ITSoft_LF_Installer {
-	public const SCHEMA_VERSION = '1.2.0';
+	public const SCHEMA_VERSION = '1.3.0';
 	public const CAPABILITY     = 'manage_itsoft_license_inventory';
 
 	public static function activate(): void {
@@ -29,6 +29,7 @@ final class ITSoft_LF_Installer {
 		$assignments     = $wpdb->prefix . 'itsoft_license_assignments';
 		$events          = $wpdb->prefix . 'itsoft_license_events';
 		$order_numbers   = $wpdb->prefix . 'itsoft_license_order_numbers';
+		$stock_requests  = $wpdb->prefix . 'itsoft_stock_requests';
 
 		$sql = array();
 		$sql[] = "CREATE TABLE {$pools} (
@@ -114,6 +115,19 @@ final class ITSoft_LF_Installer {
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (order_id),
 			UNIQUE KEY public_number (public_number)
+		) {$charset_collate};";
+
+		$sql[] = "CREATE TABLE {$stock_requests} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			product_id bigint(20) unsigned NOT NULL,
+			email varchar(254) NOT NULL,
+			email_key char(64) NOT NULL,
+			next_attempt bigint(20) unsigned NOT NULL DEFAULT 0,
+			lease_until bigint(20) unsigned NOT NULL DEFAULT 0,
+			attempts int unsigned NOT NULL DEFAULT 0,
+			PRIMARY KEY  (id),
+			UNIQUE KEY product_email (product_id,email_key),
+			KEY product_next_attempt (product_id,next_attempt)
 		) {$charset_collate};";
 
 		dbDelta( $sql );

@@ -8,9 +8,10 @@ class ItsoftProductSuggestions {
 		this.activeIndex = -1;
 		this.matches = [];
 		this.listbox = null;
+		this.headerPanel = form.querySelector('.search__panel');
 	}
 
-	init() {
+	init(signal) {
 		if (!this.input || this.input.dataset.suggestionsReady === 'true') return;
 
 		this.input.dataset.suggestionsReady = 'true';
@@ -24,9 +25,16 @@ class ItsoftProductSuggestions {
 		this.input.setAttribute('aria-autocomplete', 'list');
 		this.input.setAttribute('aria-controls', this.listbox.id);
 		this.input.setAttribute('aria-expanded', 'false');
-		this.form.appendChild(this.listbox);
+		(this.headerPanel || this.form).appendChild(this.listbox);
+		if (this.headerPanel) {
+			this.compactHeader = window.matchMedia('(max-width: 1024px)');
+			this.compactHeader.addEventListener('change', () => {
+				if (this.listbox.classList.contains('search-suggestions--open')) this.render(this.input.value.trim());
+			});
+		}
 
 		this.input.addEventListener('input', () => this.schedule());
+		this.form.addEventListener('submit', () => this.close());
 		this.input.addEventListener('keydown', (event) => this.handleKeydown(event));
 		this.input.addEventListener('focus', () => {
 			if (this.input.value.trim().length >= 2) this.schedule();
@@ -34,7 +42,8 @@ class ItsoftProductSuggestions {
 		this.listbox.addEventListener('pointerdown', (event) => event.preventDefault());
 		document.addEventListener('pointerdown', (event) => {
 			if (!this.form.contains(event.target)) this.close();
-		});
+		}, { signal });
+		signal?.addEventListener('abort', () => this.close(), { once: true });
 	}
 
 	settings() {
@@ -170,17 +179,25 @@ class ItsoftProductSuggestions {
 	}
 
 	render(query) {
+		if (this.headerPanel && !this.form.classList.contains('active')) return;
+		const limit = this.headerPanel ? (this.compactHeader.matches ? 1 : 3) : 6;
 		this.matches = this.products
 			.map((product) => ({ ...product, score: this.scoreProduct(product, query) }))
 			.filter((product) => product.score > 0)
 			.sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
-			.slice(0, 6);
+			.slice(0, limit);
 		this.activeIndex = -1;
 		this.listbox.replaceChildren();
 
 		const label = document.createElement('div');
 		label.className = 'search-suggestions__label';
 		label.textContent = this.settings().productsLabel || 'Товары';
+		if (this.headerPanel) {
+			const queryLabel = document.createElement('span');
+			queryLabel.className = 'search-suggestions__query';
+			queryLabel.textContent = `По запросу «${query}»`;
+			label.appendChild(queryLabel);
+		}
 		this.listbox.appendChild(label);
 
 		if (this.matches.length) {
@@ -208,6 +225,7 @@ class ItsoftProductSuggestions {
 		allResults.className = 'search-suggestions__all';
 		allResults.href = this.resultsUrl(query);
 		allResults.textContent = this.settings().allResults || 'Показать все результаты';
+		if (this.compactHeader?.matches) allResults.textContent = 'Все результаты поиска';
 		allResults.insertAdjacentHTML('beforeend', '<span aria-hidden="true">→</span>');
 		this.listbox.appendChild(allResults);
 
@@ -255,24 +273,39 @@ class ItsoftProductSuggestions {
 			content.appendChild(category);
 		}
 
+		let desktopPrice;
 		if (product.priceHtml) {
 			const price = document.createElement('span');
 			price.className = 'search-suggestions__price';
 			price.innerHTML = product.priceHtml;
+			if (this.headerPanel) {
+				desktopPrice = price.cloneNode(true);
+				desktopPrice.classList.add('search-suggestions__price--desktop');
+				price.classList.add('search-suggestions__price--mobile');
+			}
 			content.appendChild(price);
 		}
 
 		const arrow = document.createElement('span');
 		arrow.className = 'search-suggestions__arrow';
 		arrow.setAttribute('aria-hidden', 'true');
-		arrow.textContent = '→';
+		arrow.textContent = this.headerPanel ? '›' : '→';
 
-		option.append(media, content, arrow);
+		option.append(media, content);
+		if (this.headerPanel) {
+			const priceSlot = desktopPrice || document.createElement('span');
+			priceSlot.classList.add('search-suggestions__price--desktop');
+			option.appendChild(priceSlot);
+		}
+		option.appendChild(arrow);
 		return option;
 	}
 
 	resultsUrl(query) {
 		const url = new URL(this.form.action || window.location.href, window.location.origin);
+		for (const [name, value] of new FormData(this.form)) {
+			if (typeof value === 'string') url.searchParams.set(name, value);
+		}
 		url.searchParams.set('s', query);
 		return url.toString();
 	}
@@ -287,6 +320,7 @@ class ItsoftProductSuggestions {
 		}
 
 		if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return;
+		if (!this.matches.length) return;
 
 		if (event.key === 'Enter') {
 			if (this.activeIndex < 0) return;
@@ -324,12 +358,20 @@ class ItsoftProductSuggestions {
 
 ItsoftProductSuggestions.counter = 1;
 
-document.addEventListener('DOMContentLoaded', () => {
+function attachProductSuggestions(forms, signal) {
 	const products = window.ITSOFT_SEARCH_SUGGESTIONS?.products || [];
 	const aliases = window.ITSOFT_SEARCH_SUGGESTIONS?.aliases || {};
 	if (!products.length) return;
 
-	document.querySelectorAll('form[role="search"], .catalog-nav__search').forEach((form) => {
-		new ItsoftProductSuggestions(form, products, aliases).init();
+	forms.forEach((form) => {
+		new ItsoftProductSuggestions(form, products, aliases).init(signal);
 	});
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+	attachProductSuggestions(document.querySelectorAll('form[role="search"]:not(.catalog-filters__search), .catalog-nav__search'));
+});
+
+document.addEventListener('itsoft:catalog-ready', (event) => {
+	attachProductSuggestions(event.target.querySelectorAll('.catalog-filters__search'), event.detail.signal);
 });

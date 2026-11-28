@@ -173,6 +173,7 @@ final class Itsoft_All_Reviews {
 		$product_title = get_the_title( $product_id );
 		$initial       = self::get_initial( $comment );
 		$masked_email  = self::mask_email( $comment->comment_author_email );
+		$verified      = function_exists( 'wc_review_is_from_verified_owner' ) && wc_review_is_from_verified_owner( $comment->comment_ID );
 		$content       = apply_filters( 'comment_text', $comment->comment_content, $comment );
 		$time_diff     = human_time_diff( get_comment_date( 'U', $comment ), current_time( 'timestamp' ) );
 		$time_label    = sprintf( esc_html__( '%s назад', 'itsoft' ), $time_diff );
@@ -185,9 +186,11 @@ final class Itsoft_All_Reviews {
 				<div class="review-card__meta">
 					<div class="review-card__author">
 						<span class="review-card__email"><?php echo esc_html( $masked_email ); ?></span>
+						<?php if ( $verified ) : ?>
 						<span class="review-card__verified" aria-label="<?php esc_attr_e( 'Покупка подтверждена', 'itsoft' ); ?>">
 							<?php echo self::get_check_icon(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</span>
+						<?php endif; ?>
 					</div>
 					<div class="review-card__product">
 						<span><?php esc_html_e( 'Товар:', 'itsoft' ); ?></span>

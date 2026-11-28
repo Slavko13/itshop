@@ -116,6 +116,7 @@ $container_attrs = sprintf(
 		<?php endif; ?>
 
 		<footer class="product-reviews__footer">
+			<div class="product-reviews__status" data-reviews-status><?php echo esc_html( $reviews_context['status'] ); ?></div>
 			<div class="product-reviews__feedback" data-reviews-feedback aria-live="polite"></div>
 			<button
 				class="product-reviews__more"
@@ -123,7 +124,7 @@ $container_attrs = sprintf(
 				data-reviews-more
 				<?php echo $reviews_context['has_more'] ? '' : 'hidden'; ?>
 			>
-				<?php esc_html_e( 'Показать больше', 'itsoft' ); ?>
+				<?php echo esc_html( $reviews_context['more_label'] ); ?>
 			</button>
 		</footer>
 	</div>

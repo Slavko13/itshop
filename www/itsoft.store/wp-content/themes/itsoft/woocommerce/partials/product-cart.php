@@ -50,7 +50,7 @@ $is_purchasable = ! empty( $cart_context['is_purchasable'] );
 $is_in_stock    = ! empty( $cart_context['is_in_stock'] );
 
 if ( ! $is_in_stock ) {
-	$button_default_ui_text = esc_html__( 'Временно нет в наличии', 'itsoft' );
+	$button_default_ui_text = esc_html__( 'Нет в наличии', 'itsoft' );
 } elseif ( ! $is_purchasable ) {
 	$button_default_ui_text = esc_html__( 'Недоступно для покупки', 'itsoft' );
 }

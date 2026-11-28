@@ -30,7 +30,7 @@ $display_email = $customer->user_email;
 		<div class="account-shell__help">
 			<div>
 				<strong>Нужна помощь?</strong>
-				<a href="<?php echo esc_url( home_url( '/otvety-na-voprosy/' ) ); ?>">Ответы на вопросы</a>
+				<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">Ответы на вопросы</a>
 			</div>
 		</div>
 	</aside>

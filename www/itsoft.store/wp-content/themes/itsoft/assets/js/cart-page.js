@@ -78,6 +78,28 @@
 		}
 
 		const cartContent = document.querySelector( '.cart-page__woocommerce' );
+		let quantityUpdateTimer = 0;
+
+		cartContent?.addEventListener( 'change', ( event ) => {
+			if ( ! event.target.matches( '.qty' ) ) return;
+
+			const quantity = event.target;
+			window.clearTimeout( quantityUpdateTimer );
+			quantityUpdateTimer = window.setTimeout( () => {
+				const updateButton = quantity.closest( '.woocommerce-cart-form' )?.querySelector( 'button[name="update_cart"]' );
+				if ( ! quantity.isConnected ) return;
+				if ( ! updateButton ) return;
+				updateButton.disabled = false;
+				updateButton.click();
+			}, 350 );
+		} );
+
+		cartContent?.addEventListener( 'click', ( event ) => {
+			if ( event.target.closest( '.paper-cart__remove .remove' ) ) {
+				// Blurring the quantity field can queue an update just before removal.
+				window.clearTimeout( quantityUpdateTimer );
+			}
+		} );
 
 		if ( cartContent && 'MutationObserver' in window ) {
 			new MutationObserver( syncCartPageState ).observe( cartContent, {

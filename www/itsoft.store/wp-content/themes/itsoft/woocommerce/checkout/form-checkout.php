@@ -30,14 +30,24 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 			<section class="paper-checkout__panel paper-checkout__panel--payment" aria-labelledby="paper-payment-title">
 				<h2 id="paper-payment-title"><?php esc_html_e( 'Способ оплаты', 'itsoft' ); ?></h2>
 				<?php woocommerce_checkout_payment(); ?>
+				<div class="paper-checkout__optional" data-checkout-optional>
+					<label class="paper-checkout__note-toggle" for="paper-order-note-toggle">
+						<input id="paper-order-note-toggle" type="checkbox" data-checkout-note-toggle aria-controls="paper-order-note">
+						<span><?php esc_html_e( 'Добавить примечание к заказу', 'itsoft' ); ?></span>
+					</label>
+				</div>
 			</section>
 
-			<section class="paper-checkout__panel paper-checkout__optional" data-checkout-optional>
-				<label class="paper-checkout__note-toggle" for="paper-order-note-toggle">
-					<input id="paper-order-note-toggle" type="checkbox" data-checkout-note-toggle>
-					<span><?php esc_html_e( 'Добавить примечание к заказу', 'itsoft' ); ?></span>
-				</label>
-				<div class="paper-checkout__note" data-checkout-note hidden>
+			<section class="paper-checkout__panel paper-checkout__disclosures" aria-labelledby="paper-disclosures-title" data-checkout-disclosures hidden>
+				<h2 id="paper-disclosures-title"><?php esc_html_e( 'Купон и комментарий', 'itsoft' ); ?></h2>
+				<div id="paper-checkout-coupon" data-checkout-coupon hidden>
+					<div class="paper-checkout__coupon-field">
+						<label for="paper-coupon-code"><?php esc_html_e( 'Код купона', 'itsoft' ); ?></label>
+						<input type="text" id="paper-coupon-code" name="paper_coupon_code" placeholder="<?php esc_attr_e( 'Введите код', 'itsoft' ); ?>">
+					</div>
+					<button type="button" data-checkout-coupon-apply><?php esc_html_e( 'Применить', 'itsoft' ); ?></button>
+				</div>
+				<div class="paper-checkout__note" id="paper-order-note" data-checkout-note hidden>
 					<label for="order_comments"><?php esc_html_e( 'Примечание', 'itsoft' ); ?></label>
 					<textarea name="order_comments" id="order_comments" rows="3" placeholder="<?php esc_attr_e( 'Комментарий к покупке', 'itsoft' ); ?>"><?php echo esc_textarea( $checkout->get_value( 'order_comments' ) ); ?></textarea>
 				</div>

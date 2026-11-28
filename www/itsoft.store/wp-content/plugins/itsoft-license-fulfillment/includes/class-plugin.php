@@ -40,6 +40,7 @@ final class ITSoft_LF_Plugin {
 		( new ITSoft_LF_Checkout() )->register_hooks();
 		( new ITSoft_LF_Cart() )->register_hooks();
 		( new ITSoft_LF_Search() )->register_hooks();
+		ITSoft_LF_Stock_Notifications::register_hooks();
 
 		if ( is_admin() ) {
 			( new ITSoft_LF_Admin( $this->repository, $this->crypto ) )->register_hooks();

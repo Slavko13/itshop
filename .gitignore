@@ -21,6 +21,7 @@
 /mail.log
 /test-results/
 /playwright-report/
+/node_modules/
 /*.png
 /*.jpg
 /*.jpeg

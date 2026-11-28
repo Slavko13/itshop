@@ -1,4 +1,40 @@
 document.addEventListener('DOMContentLoaded', () => {
+	/* Paper 8.04: keep the Cookie Notice plugin logic, but own its exact copy. */
+	const cookieNotice = document.querySelector('#cookie-notice');
+	if (cookieNotice) {
+		const cookieName = 'cookie_notice_accepted';
+		const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+		const section = window.location.pathname.split('/')[1];
+		const usesSectionCookie = window.location.hostname === 'localhost' && /^[\w-]+$/.test(section);
+		const removeSectionCookie = () => {
+			document.cookie = `${cookieName}=; Max-Age=0; Path=/${section}; SameSite=Lax${secure}`;
+		};
+		if (usesSectionCookie) {
+			// Remove the older section-scoped decision once a site-wide decision exists.
+			const savedDecisions = document.cookie.split(';').filter((cookie) => cookie.trim().startsWith(`${cookieName}=`));
+			if (savedDecisions.length > 1) removeSectionCookie();
+		}
+		document.addEventListener('setCookieNotice', ({ detail }) => {
+			if (!['true', 'false'].includes(detail?.value) || detail.data?.globalCookie) return;
+			if (!(detail.expires instanceof Date) || !Number.isFinite(detail.expires.getTime())) return;
+			document.cookie = `${cookieName}=${detail.value}; Expires=${detail.expires.toUTCString()}; Path=/; SameSite=Lax${secure}`;
+			if (usesSectionCookie) removeSectionCookie();
+		});
+
+		const copy = cookieNotice.querySelector('.cn-text-container');
+		const accept = cookieNotice.querySelector('#cn-accept-cookie, .cn-set-cookie[data-cookie-set="accept"]');
+		if (copy) {
+			copy.innerHTML = 'Сайт использует cookie-файлы, чтобы сделать ваше пребывание на нем максимально удобным. К сайту подключен сервис веб-аналитики Яндекс.Метрика, использующий cookie-файлы. Оставаясь на сайте, вы даете свое <a href="/terms/">согласие на обработку персональных данных</a> в порядке, указанном в <a href="/privacy/">Политике обработки персональных данных</a>';
+		}
+		if (accept) {
+			accept.textContent = 'Соглашаюсь';
+			accept.setAttribute('aria-label', 'Соглашаюсь');
+			cookieNotice.querySelectorAll('.cn-buttons-container .cn-button').forEach((button) => {
+				if (button !== accept) button.hidden = true;
+			});
+		}
+	}
+
 	document.querySelectorAll('form[role="search"]').forEach((form) => {
 		const field = form.querySelector('[name="s"]');
 		if (!field) return;
@@ -132,54 +168,44 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 
     (() => {
-        const buttons = [...document.querySelectorAll('.mobile-nav__burger')];
-        const menu  = document.querySelector('.catalog__nav');
-        const body  = document.querySelector('body');
-
-        if (buttons.length && menu) {
-            buttons.forEach(button =>
-                button.addEventListener('click', () => {
-                    const isOpen = menu.classList.toggle('active');
-                    body.classList.toggle('no-scroll', isOpen);
-                    button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-                    button.setAttribute('aria-label', isOpen ? 'Закрыть каталог' : 'Открыть каталог');
-                })
-            );
-        }
-
-    })();
-
-    (() => {
         // Main Header Search
         const headerSearch = document.querySelector('.header-main__search');
         if (headerSearch) {
             const openBtns = document.querySelectorAll('.header-main__row .search__mobile-button'); // Only buttons in main header
             const closeBtn = headerSearch.querySelector('.search__mobile-close');
+            const searchInput = headerSearch.querySelector('.search__input');
+            const searchSubmit = headerSearch.querySelector('.search__submit');
+            const updateSearchSubmit = () => { searchSubmit.disabled = !searchInput.value.trim(); };
+            searchInput.addEventListener('input', updateSearchSubmit);
     
             if (openBtns.length) {
                 openBtns.forEach(btn => {
                     btn.addEventListener('click', e => {
                         e.stopPropagation();
                         headerSearch.classList.add('active');
+						document.body.classList.add('header-search-open');
 						btn.setAttribute('aria-expanded', 'true');
-						window.requestAnimationFrame(() => headerSearch.querySelector('.search__input')?.focus());
+						updateSearchSubmit();
+						window.requestAnimationFrame(() => searchInput.focus());
                     });
                 });
             }
 
 			const closeSearch = () => {
 				headerSearch.classList.remove('active');
+				document.body.classList.remove('header-search-open');
 				openBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
-				const input = headerSearch.querySelector('.search__input');
-				input?.blur();
-				input?.setAttribute('aria-expanded', 'false');
+				searchInput.blur();
+				searchInput.setAttribute('aria-expanded', 'false');
 				headerSearch.querySelectorAll('.search-suggestions--open').forEach((list) => list.classList.remove('search-suggestions--open'));
+				searchInput.removeAttribute('aria-activedescendant');
 			};
 
             if (closeBtn) {
                 closeBtn.addEventListener('click', e => {
                     e.stopPropagation();
 					closeSearch();
+					openBtns[0]?.focus();
                 });
             }
 
@@ -189,6 +215,10 @@ document.addEventListener('DOMContentLoaded', () => {
 				event.preventDefault();
 				closeSearch();
 				openBtns[0]?.focus();
+			});
+
+			document.addEventListener('pointerdown', event => {
+				if (headerSearch.classList.contains('active') && !headerSearch.contains(event.target)) closeSearch();
 			});
         }
 
@@ -222,13 +252,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		const close = () => {
 			help.classList.remove('is-open');
+			document.body.classList.remove('header-help-open');
 			toggle.setAttribute('aria-expanded', 'false');
 		};
 
 		toggle.addEventListener('click', event => {
 			event.stopPropagation();
 			const isOpen = help.classList.toggle('is-open');
+			document.body.classList.toggle('header-help-open', isOpen);
 			toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+		});
+
+		help.querySelector('.header-help__close')?.addEventListener('click', () => {
+			close();
+			toggle.focus();
 		});
 
 		help.addEventListener('keydown', event => {
@@ -245,6 +282,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Catalog button functionality
     const catalogBtn = document.querySelector('.catalog-btn');
     const popNav     = document.querySelector('.catalog__nav');
+	const catalogTriggers = [catalogBtn, ...document.querySelectorAll('.mobile-nav__burger')].filter(Boolean);
+	let lastCatalogTrigger = null;
+    const mobileHelpToggle = popNav?.querySelector('.catalog-nav__help-toggle');
+    mobileHelpToggle?.addEventListener('click', () => {
+        popNav.classList.add('has-open-help');
+        mobileHelpToggle.setAttribute('aria-expanded', 'true');
+        popNav.querySelector('.header-help__close')?.focus();
+    });
     const positionCatalogMenu = () => {
         if (!catalogBtn || !popNav) return;
 
@@ -262,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnRect = catalogBtn.getBoundingClientRect();
 		const expandedWidth = popNav.classList.contains('has-open-branch') ? 800 : 272;
         const menuWidth = Math.min(expandedWidth, containerRect.width);
-        const desiredLeft = btnRect.left - containerRect.left;
+        const desiredLeft = btnRect.left - containerRect.left - 17;
         const maxLeft = Math.max(0, containerRect.width - menuWidth);
         const menuLeft = Math.min(Math.max(0, desiredLeft), maxLeft);
 
@@ -274,6 +319,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (catalogBtn && popNav) {
 		const closeCatalog = () => {
 			popNav.classList.remove('active');
+			popNav.querySelector('.catalog-nav__parent-item.open')?.classList.remove('open');
+			popNav.querySelector('.catalog-nav__toggle-btn[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+			popNav.classList.remove('has-open-branch', 'has-open-help');
+			mobileHelpToggle?.setAttribute('aria-expanded', 'false');
 			catalogBtn.classList.remove('active');
 			catalogBtn.setAttribute('aria-expanded', 'false');
 			document.querySelectorAll('.mobile-nav__burger').forEach((button) => {
@@ -283,25 +332,64 @@ document.addEventListener('DOMContentLoaded', () => {
 			document.body.classList.remove('no-scroll');
 			document.body.classList.remove('catalog-menu-open');
 			document.body.style.overflowY = '';
+			const returnTarget = lastCatalogTrigger;
+			lastCatalogTrigger = null;
+			returnTarget?.focus();
 		};
 
-        catalogBtn.addEventListener('click', function() {
-            const isOpen = popNav.classList.toggle('active');
-            this.classList.toggle('active', isOpen);
-            this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-			document.body.classList.toggle('catalog-menu-open', isOpen);
+		catalogTriggers.forEach((trigger) => trigger.addEventListener('click', function() {
+			const isOpen = !popNav.classList.contains('active');
+			if (!isOpen) {
+				closeCatalog();
+				return;
+			}
 
-            if (isOpen) positionCatalogMenu();
-        });
+			lastCatalogTrigger = this;
+			popNav.classList.add('active');
+			catalogBtn.classList.add('active');
+			catalogTriggers.forEach((button) => {
+				button.setAttribute('aria-expanded', 'true');
+				if (button.classList.contains('mobile-nav__burger')) button.setAttribute('aria-label', 'Закрыть каталог');
+			});
+			document.body.classList.toggle('catalog-menu-open', isOpen);
+			document.body.classList.toggle('no-scroll', isOpen && window.innerWidth <= 1024);
+
+			positionCatalogMenu();
+			if (window.innerWidth <= 1024) {
+				window.requestAnimationFrame(() => {
+					popNav.querySelector('.catalog-nav__close')?.focus();
+				});
+			}
+		}));
 
 		popNav.querySelectorAll('[data-catalog-close]').forEach((button) => {
 			button.addEventListener('click', closeCatalog);
 		});
 
 		document.addEventListener('keydown', (event) => {
-			if ('Escape' === event.key && popNav.classList.contains('active')) {
+			if (!popNav.classList.contains('active')) return;
+
+			if ('Escape' === event.key) {
 				closeCatalog();
-				catalogBtn.focus();
+				return;
+			}
+
+			if ('Tab' === event.key && window.innerWidth <= 1024) {
+				const focusable = [...popNav.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+					.filter((element) => element.offsetParent !== null);
+				if (!focusable.length) return;
+				const first = focusable[0];
+				const last = focusable[focusable.length - 1];
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first.focus();
+				} else if (!popNav.contains(document.activeElement)) {
+					event.preventDefault();
+					first.focus();
+				}
 			}
 		});
 
@@ -321,5 +409,28 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (popNav.classList.contains('active')) positionCatalogMenu();
 		});
     }
+
+	document.querySelectorAll('.products-block__carousel').forEach((carousel) => {
+		const viewport = carousel.querySelector('.products-block__viewport');
+		const previous = carousel.querySelector('.products-block__arrow--prev');
+		const next = carousel.querySelector('.products-block__arrow--next');
+		if (!viewport || !previous || !next) return;
+
+		const cardStep = () => {
+			const card = viewport.querySelector('.catalog-card');
+			return card ? card.getBoundingClientRect().width + 20 : viewport.clientWidth;
+		};
+		const updateControls = () => {
+			const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+			previous.disabled = viewport.scrollLeft <= 1;
+			next.disabled = viewport.scrollLeft >= maxScroll - 1;
+		};
+
+		previous.addEventListener('click', () => viewport.scrollBy({ left: -cardStep(), behavior: 'smooth' }));
+		next.addEventListener('click', () => viewport.scrollBy({ left: cardStep(), behavior: 'smooth' }));
+		viewport.addEventListener('scroll', updateControls, { passive: true });
+		window.addEventListener('resize', updateControls);
+		updateControls();
+	});
 
 });

@@ -3,3 +3,228 @@
 @media(max-width:767px){.info-paper,.legal-paper,.content-paper{padding:24px 0 34px}.info-paper__shell,.legal-paper__shell,.content-paper__shell{gap:20px}.info-paper__intro h1,.legal-paper__header h1,.content-paper__header h1{font-size:28px;line-height:34px;letter-spacing:-.6px}.info-paper__intro p,.legal-paper__header p{font-size:14px;line-height:21px}.how-paper__steps,.returns-paper__conditions,.returns-paper__action-row,.legal-paper__layout{grid-template-columns:1fr;gap:12px}.how-paper__step{min-height:0;padding:22px}.how-paper__step h2{margin-top:14px}.how-paper__step>a{margin-top:18px}.how-paper__help{padding:22px}.how-paper__help>div{align-items:flex-start;flex-direction:column}.returns-paper__card,.returns-paper__process,.returns-paper__help{padding:22px}.returns-paper__card li{font-size:14px;line-height:21px}.returns-paper__action-row{display:flex;flex-direction:column}.returns-paper__process{order:1}.returns-paper__help{order:2}.returns-paper__help>div{flex-direction:column}.returns-paper__help a{width:100%}.returns-paper__guarantee{grid-template-columns:1fr;gap:10px}.legal-paper__layout{display:flex;flex-direction:column}.legal-paper__toc{position:static;width:100%;padding:22px}.legal-paper__content,.content-paper__content{padding:22px;border:0;border-radius:14px;font-size:14px}.legal-paper__content strong,.legal-paper__content h2,.content-paper__content h2{font-size:20px;line-height:28px}}
 
 .legal-paper__content ol{counter-reset:legal-section}.legal-paper__content ol>li{counter-increment:legal-section}.legal-paper__content ol>li strong:first-child::before{content:counter(legal-section) '. '}
+
+/* Paper 8.02. The sample is abridged, while production always shows the WordPress document in full. */
+.legal-paper--privacy {
+	background: #f8f7fa;
+}
+
+.legal-paper--privacy .breadcrumbs__list {
+	padding: 0;
+}
+
+.legal-paper--privacy .breadcrumbs__item {
+	font-size: 13px;
+}
+
+.legal-paper--privacy .breadcrumbs__item:not(:last-child)::after {
+	content: '/';
+	width: auto;
+	height: auto;
+	margin-inline: 4px;
+	background: none;
+	color: #716a80;
+}
+
+.legal-paper--privacy .legal-paper__header {
+	margin-top: -4px;
+}
+
+.legal-paper--privacy .legal-paper__toc,
+.legal-paper--privacy .legal-paper__content {
+	border: 0;
+	border-radius: 18px;
+}
+
+.legal-paper--privacy .legal-paper__toc {
+	gap: 10px;
+}
+
+.legal-paper--privacy .legal-paper__toc a {
+	text-decoration: none;
+}
+
+.legal-paper--privacy .legal-paper__toc a:hover,
+.legal-paper--privacy .legal-paper__toc a:focus-visible {
+	text-decoration: underline;
+}
+
+.legal-paper--privacy .legal-paper__content {
+	min-width: 0;
+	counter-reset: privacy-section;
+}
+
+.legal-paper--privacy .legal-paper__content > :is(p, .paragraph):first-child {
+	display: block;
+}
+
+.legal-paper--privacy .legal-paper__content h2 {
+	margin-block: 26px 10px;
+	font-size: 24px;
+	line-height: 32px;
+}
+
+.legal-paper--privacy .legal-paper__content h2:first-child {
+	margin-top: 0;
+}
+
+.legal-paper--privacy .legal-paper__content h2[id^='legal-section-'] {
+	counter-increment: privacy-section;
+}
+
+.legal-paper--privacy .legal-paper__content h2[id^='legal-section-']::before {
+	content: counter(privacy-section) '. ';
+}
+
+.legal-paper--privacy .legal-paper__updated {
+	margin: 28px 0 0;
+	font-size: 13px;
+}
+
+@media (max-width: 767px) {
+	.legal-paper--privacy .legal-paper__layout { gap: 14px; }
+	.legal-paper--privacy .legal-paper__toc,
+	.legal-paper--privacy .legal-paper__content { padding: 24px; }
+	.legal-paper--privacy .legal-paper__content h2 { font-size: 21px; line-height: 32px; }
+}
+
+.how-paper__step p,
+.how-paper__help p {
+	font-size: 15px;
+	line-height: 23px;
+}
+
+:is(.info-paper, .legal-paper) .breadcrumbs__list { padding: 0; }
+
+:is(.info-paper, .legal-paper) .breadcrumbs__item { color: #655e70; font-size: 13px; }
+
+:is(.info-paper, .legal-paper) .breadcrumbs__item:not(:last-child)::after {
+	content: '/';
+	width: auto;
+	height: auto;
+	margin-inline: 4px;
+	background: none;
+	color: #716a80;
+}
+
+.info-paper__intro h1,
+.legal-paper__header h1 { color: #211936; }
+
+.legal-paper__toc,
+.legal-paper__content { border: 0; }
+
+.legal-paper__toc { gap: 9px; }
+
+.legal-paper__toc h2 { margin: 0; }
+
+.legal-paper__toc a { font-weight: 550; line-height: 21px; text-decoration: none; }
+
+.legal-paper__toc a:hover,
+.legal-paper__toc a:focus-visible { text-decoration: underline; }
+
+.legal-paper__content > :is(p, .paragraph):first-child { display: block; }
+
+.legal-paper__content { font-size: 15px; line-height: 23px; }
+
+.legal-paper__content :is(p, li) { font-size: inherit; line-height: inherit; }
+
+.legal-paper--offer .legal-paper__content ol > li::first-line { color: #211936; font-size: 23px; font-weight: 600; }
+
+.info-paper--how :is(.how-paper__step, .how-paper__help) { border: 0; }
+
+.info-paper--how :is(.how-paper__step, .how-paper__help) a { text-decoration: none; }
+
+.how-paper__help > div { gap: 10px; }
+
+.how-paper__help-button { justify-content: center; border-color: #d9ccf6; }
+
+.how-paper__help .how-paper__help-button--primary {
+	border-color: #7045e8;
+	background: #7045e8;
+	color: #fff;
+	font-weight: 600;
+}
+
+.returns-paper__mobile-copy { display: none !important; }
+
+@media (min-width: 768px) {
+	.info-paper--returns { padding-bottom: 52px; }
+	.info-paper--returns :is(.breadcrumbs__list, .breadcrumbs__item) { line-height: 18px; }
+	.info-paper--returns .info-paper__intro p { max-width: 760px; }
+	.returns-paper__card { padding-top: 26px; }
+	.returns-paper__card ul { gap: 14px; }
+	.returns-paper__action-row { grid-template-columns: minmax(0, 1fr) minmax(300px, 32.5%); }
+	.returns-paper__process { min-height: 343px; padding-block: 26px 14px; }
+	.returns-paper__help { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+	.returns-paper__help > span { flex: none; border-radius: 12px; }
+	.returns-paper__help p { max-width: 335px; margin-top: 8px; font-size: 16px; line-height: 25px; }
+	.returns-paper__help > div { margin-top: 16px; flex-wrap: wrap; gap: 8px 16px; }
+	.returns-paper__help > div > a { min-height: 46px; height: auto; padding-inline: 18px; font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: -.01em; }
+	.returns-paper__guarantee { grid-template-columns: minmax(0, 340px) minmax(0, 800px); gap: 32px; border-color: #e9e5ef; }
+	.returns-paper__guarantee p { font-size: 16px; line-height: 25px; }
+}
+
+/* The desktop returns artboard uses the compact shell shown in Paper 6.04. */
+@media (min-width: 1280px) {
+	body:has(> .info-paper--returns) .header .header-main { height: 75px; }
+	body:has(> .info-paper--returns) .header .header-main__row.grid-container {
+		width: min(1312px, calc(100% - 128px));
+		max-width: 1312px;
+		padding-inline: 0;
+	}
+
+	body:has(> .info-paper--returns) .footer__main { padding-block: 48px 32px; }
+	body:has(> .info-paper--returns) .footer__grid { justify-content: space-between; gap: 48px; }
+	body:has(> .info-paper--returns) .footer__grid > .footer__col { width: auto; flex-basis: 200px; }
+	body:has(> .info-paper--returns) .footer__grid > .footer__col:nth-child(3) { flex-basis: 220px; }
+	body:has(> .info-paper--returns) .footer__grid > .footer__col:last-child { flex-basis: 180px; }
+	body:has(> .info-paper--returns) .footer__grid > .footer__col_info { align-items: flex-start; flex-basis: 400px; gap: 14px; }
+
+	body:has(> .info-paper--returns) :is(.footer__logo, .footer__work, .footer__contacts, .footer__description) { margin: 0; }
+	body:has(> .info-paper--returns) .footer__logo { display: flex; height: 36px; align-items: center; padding-top: 0; }
+	body:has(> .info-paper--returns) .footer__description { max-width: 280px; color: #d1cade; }
+	body:has(> .info-paper--returns) .footer__contacts { flex-direction: row; align-items: center; gap: 16px; }
+	body:has(> .info-paper--returns) .footer__tel { font: 500 20px/26px Inter, system-ui, sans-serif; }
+	body:has(> .info-paper--returns) .footer .footer__telegram { color: #e3d8ff; font: 400 14px/20px Inter, system-ui, sans-serif; }
+	body:has(> .info-paper--returns) .footer__work { color: #c4bed8; font: 400 12px/18px Inter, system-ui, sans-serif; }
+
+	body:has(> .info-paper--returns) .footer .extra-nav__title { margin-bottom: 14px; font: 500 16px/22px Inter, system-ui, sans-serif; }
+	body:has(> .info-paper--returns) .footer .extra-nav__list { gap: 8px; }
+	body:has(> .info-paper--returns) .footer .extra-nav__link { color: #d1cade; }
+	body:has(> .info-paper--returns) .footer__bar { padding-bottom: 22px; }
+	body:has(> .info-paper--returns) .footer__bar-inner { min-height: 39px; padding-top: 20px; }
+	body:has(> .info-paper--returns) .footer :is(.footer__copyright, .docs__link, .footer__developer) { line-height: 18px; }
+	body:has(> .info-paper--returns) .footer .docs__link { display: block; }
+	body:has(> .info-paper--returns) .footer__developer { padding-block: 0; border: 0; }
+}
+
+@media (max-width: 767px) {
+	.how-paper__intro-delivery { display: none; }
+	.info-paper--how .info-paper__shell { gap: 18px; }
+	.info-paper--how .info-paper__intro { gap: 8px; }
+	.info-paper__intro p, .legal-paper__header p { font-size: 15px; line-height: 23px; }
+	.legal-paper, .info-paper--returns { padding-bottom: 36px; }
+	.legal-paper__shell, .info-paper--returns .info-paper__shell { gap: 18px; }
+	.legal-paper .legal-paper__toc { gap: 8px; }
+	.legal-paper__toc, .legal-paper__content { padding: 24px; border-radius: 18px; }
+	.legal-paper--offer .legal-paper__content ol > li::first-line { font-size: 21px; }
+	.how-paper__step, .how-paper__help { padding: 24px; }
+	.how-paper__step > a { margin-top: 12px; }
+	.how-paper__steps { gap: 14px; }
+	.how-paper__help-button { width: 100%; }
+	.how-paper__help > div > a:last-child { margin-top: 4px; }
+	.returns-paper__desktop-copy, .returns-paper__help > span { display: none !important; }
+	.returns-paper__mobile-copy { display: revert !important; }
+	.info-paper--returns .info-paper__intro { margin-top: -4px; gap: 8px; }
+	.returns-paper__action-row { display: contents; }
+	.returns-paper__help { order: 0; padding: 24px; background: #fff; }
+	.returns-paper__help h2 { margin: 0; }
+	.returns-paper__help p { margin-top: 16px; }
+	.returns-paper__help > div { margin-top: 16px; gap: 10px; }
+	.returns-paper__help > div > a { border-radius: 9px; }
+	.returns-paper__help > div > a + a { border: 1px solid #d9ccf6; background: #fff; color: #7045e8; }
+	.returns-paper__help > .returns-paper__faq { display: block !important; width: 100%; height: auto; margin-top: 16px; padding: 0; background: none; color: #7045e8; font-size: 14px; font-weight: 550; line-height: 21px; }
+	.returns-paper__conditions { order: 1; }
+	.returns-paper__process { order: 2; }
+	.returns-paper__guarantee { order: 3; }
+}

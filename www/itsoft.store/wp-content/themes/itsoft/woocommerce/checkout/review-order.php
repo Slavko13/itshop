@@ -37,11 +37,7 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 
 	<div class="paper-order-summary__coupon">
-		<button type="button" data-checkout-coupon-toggle><?php esc_html_e( 'Есть купон? Добавить код', 'itsoft' ); ?> ↓</button>
-		<div data-checkout-coupon hidden>
-			<input type="text" name="paper_coupon_code" placeholder="<?php esc_attr_e( 'Введите код', 'itsoft' ); ?>">
-			<button type="button" data-checkout-coupon-apply><?php esc_html_e( 'Применить', 'itsoft' ); ?></button>
-		</div>
+		<button type="button" data-checkout-coupon-toggle aria-controls="paper-checkout-coupon" aria-expanded="false"><?php esc_html_e( 'Есть купон? Добавить код', 'itsoft' ); ?> ↓</button>
 	</div>
 
 	<?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>

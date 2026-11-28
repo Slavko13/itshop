@@ -25,7 +25,7 @@ if ( ! class_exists( 'Itsoft_Product_Single_Controller' ) ) {
 				'product_id'   => $product->get_id(),
 				'product_card' => $product_card_context,
 				'purchase'     => self::prepare_purchase_context( $product ),
-				'extra'        => self::prepare_extra_context( $product_card_context ),
+				'extra'        => self::prepare_extra_context( $product_card_context, $product ),
 				'content'      => self::prepare_content_context( $product ),
 				'faq'          => self::prepare_faq_context( $product ),
 			);
@@ -55,7 +55,7 @@ if ( ! class_exists( 'Itsoft_Product_Single_Controller' ) ) {
 				$stock_label = $product->is_on_backorder( 1 ) ? 'Доступно под заказ' : 'В наличии';
 				$stock_state = $product->is_on_backorder( 1 ) ? 'backorder' : 'available';
 			} else {
-				$stock_label = 'Временно нет в наличии';
+				$stock_label = 'Нет в наличии';
 				$stock_state = 'unavailable';
 			}
 
@@ -82,10 +82,11 @@ if ( ! class_exists( 'Itsoft_Product_Single_Controller' ) ) {
 		 * Prepares auxiliary data used across extra sections.
 		 *
 		 * @param array<string, mixed> $product_card_context Product card view model.
+		 * @param WC_Product           $product              Current WooCommerce product.
 		 *
 		 * @return array<string, mixed>
 		 */
-		private static function prepare_extra_context( array $product_card_context ) : array {
+		private static function prepare_extra_context( array $product_card_context, WC_Product $product ) : array {
 			$extra_context = isset( $product_card_context['extra'] ) && is_array( $product_card_context['extra'] )
 				? $product_card_context['extra']
 				: array();
@@ -109,8 +110,32 @@ if ( ! class_exists( 'Itsoft_Product_Single_Controller' ) ) {
 				? $extra_context['download']
 				: array();
 
+			if ( empty( $download['button_url'] ) ) {
+				// Older products may have the editorial relation set only on the distribution.
+				$linked_distributions = get_posts(
+					array(
+						'post_type'              => 'distribution',
+						'post_status'            => 'publish',
+						'fields'                 => 'ids',
+						'posts_per_page'         => 2,
+						'update_post_meta_cache' => false,
+						'update_post_term_cache' => false,
+						'meta_key'               => 'product_link',
+						'meta_value'             => $product->get_id(),
+					)
+				);
+				if ( 1 === count( $linked_distributions ) ) {
+					$download['button_url'] = get_permalink( $linked_distributions[0] );
+					$download['button_text'] = $download['button_text'] ?? apply_filters(
+						'itsoft_product_download_button_text',
+						esc_html__( 'Скачать дистрибутив', 'itsoft' ),
+						$product
+					);
+				}
+			}
+
 			$has_tags     = (bool) ( $extra_context['has_tags'] ?? ! empty( $tags ) );
-			$has_download = (bool) ( $extra_context['has_download'] ?? ! empty( $download ) );
+			$has_download = ! empty( $download );
 
 			$should_render_download_wide = ( ! $has_tags && $has_download );
 			$content_wrapper_class       = 'product-extra__content' . ( $should_render_download_wide ? ' wide' : '' );

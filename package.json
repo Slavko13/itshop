@@ -1,0 +1,14 @@
+{
+  "name": "itsoft-storefront-acceptance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test tests/e2e/redesign/public-smoke.spec.mjs",
+    "test:e2e:redesign": "playwright test tests/e2e/redesign"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@playwright/test": "^1.56.1"
+  }
+}

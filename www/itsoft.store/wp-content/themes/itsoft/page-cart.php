@@ -12,7 +12,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 
 <div class="grid-container">
 	<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?>
-		<nav class="breadcrumbs" aria-label="Хлебные крошки">
+		<nav class="breadcrumbs cart-page__breadcrumbs" aria-label="Хлебные крошки">
 			<?php kama_breadcrumbs( " " ); ?>
 		</nav>
 	<?php endif; ?>
@@ -71,7 +71,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 					<aside class="cart-benefits" aria-label="<?php esc_attr_e( 'Информация о заказе', 'itsoft' ); ?>">
 						<div class="cart-benefits__item">
 							<span class="cart-benefits__icon" aria-hidden="true">
-								<svg viewBox="0 0 24 24" focusable="false"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21"/></svg>
+								<svg viewBox="0 0 24 24" focusable="false"><circle cx="15.5" cy="8.5" r="4.5"/><path d="m12 12-8 8H2v-4l7-7"/></svg>
 							</span>
 							<span><strong><?php esc_html_e( 'Получение ключа', 'itsoft' ); ?></strong><small><?php esc_html_e( 'После подтверждения оплаты.', 'itsoft' ); ?></small><small class="cart-benefits__mobile-copy"><?php esc_html_e( 'Ключ доступен после подтверждения оплаты.', 'itsoft' ); ?></small></span>
 						</div>
@@ -85,7 +85,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 							<span class="cart-benefits__icon" aria-hidden="true">
 								<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 5 6v5c0 4.6 2.9 8.4 7 10 4.1-1.6 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg>
 							</span>
-							<span><strong><?php esc_html_e( 'Безопасное оформление', 'itsoft' ); ?></strong><small><?php esc_html_e( 'Состав заказа виден до оплаты', 'itsoft' ); ?></small></span>
+							<span><strong><?php esc_html_e( 'Проверка заказа', 'itsoft' ); ?></strong><small><?php esc_html_e( 'Состав и сумма видны до оплаты.', 'itsoft' ); ?></small></span>
 						</div>
 					</aside>
 				<?php endif; ?>

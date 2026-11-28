@@ -15,8 +15,15 @@ $title = $acf ? trim( (string) get_field( 'home_hero_title', $front_page_id ) ) 
 $text  = $acf ? trim( (string) get_field( 'home_hero_text', $front_page_id ) ) : '';
 
 $title = $title ?: __( 'Лицензионное ПО без переплат', 'itsoft' );
-$default_text = __( 'Лицензии для Windows, Office и других программ. Ключ активации придёт на email после оплаты.', 'itsoft' );
-if ( '' === $text || __( 'Подберите программу, оплатите заказ и получите электронный ключ на e-mail.', 'itsoft' ) === $text ) {
+$default_text_intro = __( 'Ключи для Windows, Office и нейросетей.', 'itsoft' );
+$default_text_delivery = __( 'После оплаты пришлём ключ и инструкцию на e-mail.', 'itsoft' );
+$default_text = $default_text_intro . ' ' . $default_text_delivery;
+$superseded_texts = array(
+	'',
+	__( 'Подберите программу, оплатите заказ и получите электронный ключ на e-mail.', 'itsoft' ),
+	__( 'Лицензии для Windows, Office и других программ. Ключ активации придёт на email после оплаты.', 'itsoft' ),
+);
+if ( in_array( $text, $superseded_texts, true ) ) {
 	$text = $default_text;
 }
 $text  = preg_replace( '/\s*Для физических товаров[^.]*\.?/iu', '', $text );
@@ -41,29 +48,33 @@ $primary_url   = $primary_url ?: $shop_url;
 					<?php echo esc_html( $title ); ?>
 				<?php endif; ?>
 			</h1>
-			<p class="home-hero__text"><?php echo esc_html( $text ); ?></p>
+			<p class="home-hero__text">
+				<?php if ( $default_text === $text ) : ?>
+					<span><?php echo esc_html( $default_text_intro ); ?></span><br class="home-hero__text-break" />
+					<span><?php echo esc_html( $default_text_delivery ); ?></span>
+				<?php else : ?>
+					<?php echo esc_html( $text ); ?>
+				<?php endif; ?>
+			</p>
 			<div class="home-hero__actions">
 				<a class="home-hero__button home-hero__button--primary" href="<?php echo esc_url( $primary_url ); ?>">
 					<span><?php echo esc_html( $primary_label ); ?></span>
-					<i aria-hidden="true">→</i>
+					<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19" /></svg>
 				</a>
 			</div>
 		</div>
 
-		<div class="home-hero__visual" aria-hidden="true">
-			<div class="license-envelope">
-				<div class="license-envelope__card license-envelope__card--windows">
-					<strong>Microsoft Windows 11</strong><small>Ключ активации</small>
-				</div>
-				<div class="license-envelope__card license-envelope__card--office">
-					<strong>Microsoft Office</strong><small>Ключ активации ·•••••</small>
-				</div>
-				<div class="license-envelope__card license-envelope__card--ai">
-					<strong>Нейросети</strong><small>Ключ доступа</small>
-				</div>
-				<div class="license-envelope__back"></div>
-				<div class="license-envelope__front"><span>Айтисофт</span></div>
-			</div>
+		<div class="home-hero__visual" aria-hidden="true" data-paper-component="10FK-0:hero-illustration">
+			<?php $hero_asset = get_template_directory_uri() . '/assets/images/paper/home-hero/'; ?>
+			<img class="home-hero__pixel-shadow" src="<?php echo esc_url( $hero_asset . 'pixel-shadow.svg' ); ?>" alt="" />
+			<img class="home-hero__envelope-back" src="<?php echo esc_url( $hero_asset . 'envelope-back.png' ); ?>" alt="" />
+			<img class="home-hero__license home-hero__license--windows" src="<?php echo esc_url( $hero_asset . 'license-windows.png' ); ?>" alt="" />
+			<img class="home-hero__license home-hero__license--ai" src="<?php echo esc_url( $hero_asset . 'license-ai.png' ); ?>" alt="" />
+			<img class="home-hero__license home-hero__license--office" src="<?php echo esc_url( $hero_asset . 'license-office.png' ); ?>" alt="" />
+			<img class="home-hero__envelope-front" src="<?php echo esc_url( $hero_asset . 'envelope-front.png' ); ?>" alt="" />
+			<img class="home-hero__envelope-logo" src="<?php echo esc_url( $hero_asset . 'envelope-logo.svg' ); ?>" alt="" />
+			<img class="home-hero__envelope-mark" src="<?php echo esc_url( $hero_asset . 'envelope-mark.png' ); ?>" alt="" />
+			<img class="home-hero__mobile-composition" src="<?php echo esc_url( $hero_asset . 'mobile-composition.png' ); ?>" alt="" />
 		</div>
 	</div>
 

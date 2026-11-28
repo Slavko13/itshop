@@ -70,7 +70,7 @@
 				content.setAttribute( 'aria-hidden', isActive ? 'false' : 'true' );
 			}
 
-			if ( icon ) {
+			if ( icon && ! icon.firstElementChild ) {
 				icon.textContent = isActive ? '−' : '+';
 			}
 		}

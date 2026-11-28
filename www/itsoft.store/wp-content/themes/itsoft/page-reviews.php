@@ -15,10 +15,8 @@ $container_attrs = sprintf(
 	absint( $reviews_context['per_page'] )
 );
 
-$reviews_require_login = (bool) get_option( 'comment_registration' );
-$verified_only         = ( 'yes' === get_option( 'woocommerce_review_rating_verification_required' ) );
-$current_user          = wp_get_current_user();
-$review_products       = function_exists( 'wc_get_products' )
+$current_user    = wp_get_current_user();
+$review_products = $current_user->exists() && function_exists( 'wc_get_products' )
 	? wc_get_products(
 		[
 			'status'  => 'publish',
@@ -32,17 +30,9 @@ $review_products       = function_exists( 'wc_get_products' )
 $review_products = array_values(
 	array_filter(
 		$review_products,
-		static function ( $product ) use ( $verified_only, $current_user ) {
-			if ( ! itsoft_is_product_available_for_sale( $product ) || ! comments_open( $product->get_id() ) ) {
-				return false;
-			}
-
-			if ( ! $verified_only ) {
-				return true;
-			}
-
-			return $current_user->exists()
-				&& wc_customer_bought_product( $current_user->user_email, $current_user->ID, $product->get_id() );
+		static function ( $product ) {
+			return comments_open( $product->get_id() )
+				&& Itsoft_Product_Reviews::can_submit_product_review( $product->get_id() );
 		}
 	)
 );
@@ -78,7 +68,7 @@ $yandex_link  = get_field( 'yandex_review_btn_link' );
 
 		<div class="reviews-paper__layout">
 			<div class="reviews-paper__reviews-column">
-				<section class="reviews-paper__reviews-card" <?php echo $container_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+				<section id="all-reviews" class="reviews-paper__reviews-card" <?php echo $container_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 					<header>
 						<h2><?php esc_html_e( 'Отзывы на сайте', 'itsoft' ); ?></h2>
 						<span><?php echo esc_html( sprintf( _n( '%s отзыв', '%s отзывов', absint( $reviews_context['total'] ), 'itsoft' ), number_format_i18n( absint( $reviews_context['total'] ) ) ) ); ?></span>
@@ -108,7 +98,7 @@ $yandex_link  = get_field( 'yandex_review_btn_link' );
 			<section class="page-reviews__form-card" aria-labelledby="review-form-title">
 				<h2 id="review-form-title"><?php esc_html_e( 'Оставить отзыв', 'itsoft' ); ?></h2>
 
-				<?php if ( ( $reviews_require_login || $verified_only ) && ! is_user_logged_in() ) : ?>
+				<?php if ( ! $current_user->exists() ) : ?>
 					<div class="page-reviews__form-notice">
 						<?php
 						printf(
@@ -118,7 +108,7 @@ $yandex_link  = get_field( 'yandex_review_btn_link' );
 						?>
 					</div>
 				<?php elseif ( empty( $review_products ) ) : ?>
-					<div class="page-reviews__form-notice"><?php esc_html_e( 'Сейчас нет доступных товаров для отправки отзыва.', 'itsoft' ); ?></div>
+					<div class="page-reviews__form-notice"><?php esc_html_e( 'Оставить отзыв можно о товаре из ваших покупок.', 'itsoft' ); ?></div>
 				<?php else : ?>
 					<form class="page-reviews__form" action="<?php echo esc_url( site_url( '/wp-comments-post.php' ) ); ?>" method="post">
 						<div class="page-reviews__form-grid">
@@ -146,17 +136,6 @@ $yandex_link  = get_field( 'yandex_review_btn_link' );
 								<span><?php esc_html_e( 'Ваш отзыв', 'itsoft' ); ?> <b aria-hidden="true">*</b></span>
 								<textarea id="review-comment" name="comment" rows="4" placeholder="<?php esc_attr_e( 'Как прошли покупка, получение ключа и активация?', 'itsoft' ); ?>" required></textarea>
 							</label>
-
-							<?php if ( ! is_user_logged_in() ) : ?>
-								<label class="page-reviews__field page-reviews__field--author" for="review-author">
-									<span><?php esc_html_e( 'Имя', 'itsoft' ); ?> <b aria-hidden="true">*</b></span>
-									<input id="review-author" name="author" type="text" placeholder="<?php esc_attr_e( 'Ваше имя', 'itsoft' ); ?>" autocomplete="name" required>
-								</label>
-								<label class="page-reviews__field page-reviews__field--email" for="review-email">
-									<span><?php esc_html_e( 'E-mail', 'itsoft' ); ?> <b aria-hidden="true">*</b></span>
-									<input id="review-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-								</label>
-							<?php endif; ?>
 						</div>
 
 						<input type="hidden" name="comment_parent" value="0">

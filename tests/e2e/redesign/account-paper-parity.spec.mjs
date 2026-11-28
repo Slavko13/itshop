@@ -1,0 +1,82 @@
+import { test, expect } from '@playwright/test';
+
+const base = new URL(process.env.ITSOFT_BASE_URL || 'http://localhost:8080');
+const issuedOrder = process.env.ITSOFT_ISSUED_ORDER_ID;
+const ownerPassword = process.env.ITSOFT_ACCOUNT_PASSWORD;
+const emptyPassword = process.env.ITSOFT_EMPTY_ACCOUNT_PASSWORD;
+const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+
+async function signIn(page, username, password, { remember = false } = {}) {
+	await page.goto('/my-account/');
+	const closeCookie = page.locator('#cn-close-notice');
+	if (await closeCookie.isVisible()) await closeCookie.click();
+	await page.locator('#username').fill(username);
+	await page.locator('#password').fill(password);
+	if (remember) await page.locator('#rememberme').check();
+	await page.locator('button[name="login"]').click();
+	await expect(page.locator('.account-page--customer')).toBeVisible({ timeout: 25_000 });
+}
+
+test('fixture purchase history keeps status, price and a working order action', async ({ page }) => {
+	test.skip(!isLocal || !ownerPassword || !/^\d+$/.test(issuedOrder || ''), 'Requires the existing local account-data fixture.');
+	await signIn(page, process.env.ITSOFT_ACCOUNT_USER || 'itsoft-paper-account-owner', ownerPassword);
+	await page.goto('/my-account/orders/');
+	await expect(page.getByRole('heading', { name: 'Мои покупки', exact: true })).toBeVisible();
+	const panel = page.locator('.account-orders-panel');
+	await expect(panel.getByRole('heading', { name: 'История покупок' })).toBeVisible();
+	const entry = panel.locator(page.viewportSize().width <= 1080
+		? '.account-order-mobile-card' : '.account-orders-table__row:not(.account-orders-table__row--head)')
+		.filter({ has: page.locator(`a[href*="/view-order/${issuedOrder}/"]`) });
+	await expect(entry.locator('.account-orders-table__meta')).toContainText('₽');
+	await expect(entry.locator('.account-order-status')).not.toBeEmpty();
+	const view = entry.locator('[class$="action--view"]');
+	await expect(view).toHaveText('Открыть покупку');
+	await view.click();
+	await expect(page).toHaveURL(new RegExp(`/view-order/${issuedOrder}/`));
+	await expect(page.locator('.account-order-detail__head h2')).toHaveText(/^Заказ №\s+\d+/);
+	await expect(page.locator('.account-order-detail__delivery .button')).toHaveAttribute('href', /\/licenses\//);
+	await expect(page.locator('.account-order-detail__item')).not.toHaveCount(0);
+});
+
+test('empty dashboard stays usable through the existing account navigation', async ({ page }) => {
+	test.skip(!isLocal || !emptyPassword, 'Requires the existing empty local account fixture.');
+	await signIn(page, 'itsoft-paper-account-empty', emptyPassword);
+	await expect(page.getByRole('heading', { name: 'Последние покупки' })).toBeVisible();
+	const navigation = page.getByRole('navigation', { name: 'Разделы личного кабинета' });
+	await expect(navigation.getByRole('link', { name: /Мои покупки/ })).toBeVisible();
+	await expect(navigation.locator('a[href*="/licenses/"]:visible')).toHaveCount(1);
+	const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+	expect(hasOverflow).toBe(false);
+});
+
+test('remembered sign-in and profile controls stay available', async ({ page, context }) => {
+	test.skip(!isLocal || !emptyPassword, 'Requires the existing empty local account fixture.');
+	await signIn(page, 'itsoft-paper-account-empty', emptyPassword, { remember: true });
+	const cookies = await context.cookies();
+	const loggedIn = cookies.find(cookie => cookie.name.startsWith('wordpress_logged_in_'));
+	expect(loggedIn?.expires).toBeGreaterThan(Date.now() / 1000 + 86_400);
+
+	await page.goto('/my-account/edit-account/');
+	const form = page.locator('.account-profile-form');
+	const compact = page.viewportSize().width <= 820;
+	for (const id of ['account_first_name', 'account_last_name', 'account_email', 'billing_phone']) {
+		const field = form.locator('#' + id);
+		await expect(field).toBeVisible();
+		await expect(field).toHaveCSS('height', '46px');
+	}
+	const save = form.getByRole('button', { name: 'Сохранить изменения' });
+	await expect(save).toBeVisible();
+	await expect(save).toHaveCSS('height', compact ? '44px' : '48px');
+	const password = form.locator('#password_current');
+	if (compact) {
+		const toggle = form.locator('[data-profile-password-toggle]');
+		await expect(toggle).toHaveText('Изменить пароль');
+		await expect(password).toBeHidden();
+		await toggle.click();
+		await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		await expect(password).toBeFocused();
+	}
+	await expect(password).toBeVisible();
+	const viewportOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+	expect(viewportOverflow).toBeLessThanOrEqual(1);
+});

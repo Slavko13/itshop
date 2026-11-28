@@ -2,7 +2,8 @@
 	'use strict';
 
 	function initAuthTabs(root) {
-		var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-auth-tab]'));
+		var tabs = Array.prototype.slice.call(root.querySelectorAll('.account-auth__tab[role="tab"][data-auth-tab]'));
+		var switchers = Array.prototype.slice.call(root.querySelectorAll('[data-auth-tab]:not(.account-auth__tab)'));
 		var panels = Array.prototype.slice.call(root.querySelectorAll('[data-auth-panel]'));
 
 		if (!tabs.length || !panels.length) {
@@ -58,6 +59,16 @@
 				var target = tabs[(next + tabs.length) % tabs.length];
 				activate(target.getAttribute('data-auth-tab'), false);
 				target.focus();
+			});
+		});
+
+		switchers.forEach(function (switcher) {
+			switcher.addEventListener('click', function () {
+				var name = switcher.getAttribute('data-auth-tab');
+				activate(name, true);
+				if (window.history && window.history.replaceState) {
+					window.history.replaceState(null, '', name === 'register' ? '#register' : window.location.pathname + window.location.search);
+				}
 			});
 		});
 
@@ -266,11 +277,30 @@
 		});
 
 		document.addEventListener('keydown', function (event) {
-			if (modal.hidden || event.key !== 'Escape') {
+			if (modal.hidden) {
 				return;
 			}
-			event.preventDefault();
-			closeModal();
+
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				closeModal();
+				return;
+			}
+
+			if (event.key === 'Tab') {
+				var focusable = Array.prototype.slice.call(modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+					.filter(function (element) { return element.offsetParent !== null; });
+				if (!focusable.length) return;
+				var first = focusable[0];
+				var last = focusable[focusable.length - 1];
+				if (event.shiftKey && document.activeElement === first) {
+					event.preventDefault();
+					last.focus();
+				} else if (!event.shiftKey && document.activeElement === last) {
+					event.preventDefault();
+					first.focus();
+				}
+			}
 		});
 	}
 

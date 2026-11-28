@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const families = [
+	{ ids: ['19VM-0', '1A19-0'], route: '/stati/ustanovka-windows-11-bez-interneta-i-akkaunta-microsoft/', root: '.article-paper' },
+	{ ids: ['1A4I-0', '1A8B-0'], route: '/how-to-buy/', root: '.info-paper--how' },
+	{ ids: ['1AIJ-0', '1ANY-0'], route: '/reviews/', root: '.reviews-paper' },
+	{ ids: ['1AQN-0', '1AUJ-0'], route: '/obmen-i-vozvrat/', root: '.info-paper--returns' },
+	{ ids: ['1AWS-0', '1B3M-0'], route: '/download/', root: '.downloads-paper' },
+	{ ids: ['1B86-0', '1BE5-0'], route: '/distribution/', root: '.distribution-archive' },
+	{ ids: ['1BK4-0', '1BP4-0'], route: '/download/microsoft-office/', root: '.distribution-taxonomy' },
+	{ ids: ['1BU4-0', '1BYE-0'], route: '/download/ofisnye-prilozheniya/', root: '.distribution-taxonomy' },
+	{ ids: ['1C2O-0', '1C6A-0'], route: '/distribution/?dist=Office+2099', root: '.distribution-archive' },
+	{ ids: ['1C9W-0', '1CES-0'], route: '/distribution/microsoft-project-2021-professional/', root: '.distribution-single' },
+	{ ids: ['1DO2-0', '1DRX-0'], route: '/terms/', root: '.legal-paper' },
+	{ ids: ['1E2G-0', '1E6B-0'], route: '/offer/', root: '.legal-paper' },
+	{ ids: ['21JY-0', '221K-0'], route: '/', root: '#cookie-notice', cookie: true },
+];
+
+for (const family of families) {
+		test(`Support Paper ${family.ids.join(', ')} ${family.route}`, async ({ browser }, testInfo) => {
+			test.skip(!['desktop-chromium', 'mobile-chromium'].includes(testInfo.project.name), 'Native Paper viewports');
+			const mobile = testInfo.project.name === 'mobile-chromium';
+			const id = family.ids[Number(mobile)];
+			const directory = join('artifacts/redesign/parity', id);
+			const capture = process.env.ITSOFT_WRITE_PAPER_CAPTURE === '1';
+			const paper = capture ? await readFile(join(directory, 'paper.png')) : null;
+			const width = paper?.readUInt32BE(16) || (mobile ? 390 : 1440);
+			const height = family.cookie && paper ? paper.readUInt32BE(20) : (mobile ? 844 : 1000);
+			const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL, viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1 });
+			try {
+				const page = await context.newPage();
+				const response = await page.goto(family.route);
+				expect(response?.status()).toBe(200);
+				await expect(page.locator(family.root)).toBeVisible();
+				if (family.cookie) {
+					await expect(page.locator(family.root)).toHaveCSS('background-color', 'rgb(40, 29, 66)');
+					const close = page.locator('#cn-close-notice');
+					await expect(close).toHaveCSS('width', '44px');
+					await expect(close).toHaveCSS('height', '44px');
+				} else {
+					const dismiss = page.locator('#cn-refuse-cookie, #cn-close-notice');
+					if (await dismiss.first().isVisible()) await dismiss.first().click();
+					else if (await page.locator('#cn-accept-cookie').isVisible()) await page.locator('#cn-accept-cookie').click();
+				}
+				const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(overflow).toBeLessThanOrEqual(1);
+				if (!capture) return;
+				await page.evaluate(async () => {
+					await document.fonts.ready;
+					for (const image of document.images) image.loading = 'eager';
+					await Promise.race([Promise.all([...document.images].map(image => image.decode().catch(() => {}))), new Promise(resolve => setTimeout(resolve, 4_000))]);
+				});
+				await page.screenshot({ path: join(directory, 'actual.png'), fullPage: !family.cookie, animations: 'disabled' });
+				const layout = await page.locator(`${family.root}, ${family.root} h1, .footer`).evaluateAll(elements => elements.map(element => ({ selector: element.className, top: element.getBoundingClientRect().y + scrollY, width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height })));
+				await writeFile(join(directory, 'actual-layout.json'), `${JSON.stringify(layout, null, 2)}\n`);
+			} finally {
+				await context.close();
+			}
+		});
+}
+
+test('distribution search submits the archive query and preserves the selected category', async ({ page }) => {
+	await page.goto('/download/');
+	const input = page.getByRole('searchbox', { name: 'Название программы' });
+	await input.fill('Office 2099');
+	await input.press('Enter');
+	await expect(page).toHaveURL(/\/distribution\/\?dist=Office\+2099$/);
+	await expect(page.getByRole('heading', { name: 'Ничего не найдено' })).toBeVisible();
+	await expect(page.getByText('По запросу «Office 2099»', { exact: false })).toBeVisible();
+	await page.getByRole('link', { name: 'Очистить запрос' }).click();
+	await expect(page).toHaveURL(/\/distribution\/$/);
+	await expect(page.locator('.distribution-card')).toHaveCount(6);
+	await page.getByRole('navigation', { name: 'Категории дистрибутивов' }).getByRole('link', { name: 'Microsoft Office' }).click();
+	await expect(page.locator('.distribution-paper-tabs [aria-current="page"]')).toHaveText('Microsoft Office');
+	await input.fill('Office 2099');
+	await input.press('Enter');
+	await expect(page).toHaveURL(/\/download\/microsoft-office\/\?dist=Office\+2099$/);
+	await page.getByRole('link', { name: 'Очистить запрос' }).click();
+	await expect(page).toHaveURL(/\/download\/microsoft-office\/$/);
+	await page.goto('/distribution/?dist=Microsoft+Project+2021+Professional');
+	await expect(page.locator('.distribution-card')).toHaveCount(1);
+	await expect(page.locator('.distribution-card__title a')).toHaveAttribute('href', /\/distribution\/microsoft-project-2021-professional\/$/);
+});
+
+test('visitors can read public reviews and must sign in to submit their purchase review', async ({ page }) => {
+	await page.goto('/reviews/');
+	await expect(page.locator('#all-reviews')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Оставить отзыв' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Войдите в аккаунт' })).toHaveAttribute('href', /\/my-account\/?$/);
+	await expect(page.locator('.page-reviews__form')).toHaveCount(0);
+});

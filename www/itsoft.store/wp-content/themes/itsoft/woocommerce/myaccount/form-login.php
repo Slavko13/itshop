@@ -71,6 +71,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 			<?php if ( $registration_enabled ) : ?>
 				<div class="account-auth__panel<?php echo $register_active ? ' is-active' : ''; ?>" id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" data-auth-panel="register">
 					<div class="account-auth__heading">
+						<span class="account-auth__register-mark" aria-hidden="true">*</span>
 						<h2><span class="account-auth__desktop-title">Создать аккаунт</span><span class="account-auth__mobile-title">Регистрация</span></h2>
 						<p><span class="account-auth__desktop-copy">Укажите почту, с которой будете входить в личный кабинет.</span><span class="account-auth__mobile-copy">Создайте аккаунт, чтобы хранить заказы и лицензионные ключи.</span></p>
 					</div>
@@ -105,7 +106,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 										<path d="M5 7L12 12.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
 									</svg>
 								</span>
-								<p><strong>Пароль задаётся по ссылке</strong><br>После регистрации мы отправим письмо на указанный адрес.</p>
+								<p><?php esc_html_e( 'После регистрации отправим на этот адрес ссылку для создания пароля.', 'itsoft' ); ?></p>
 							</div>
 						<?php endif; ?>
 
@@ -123,14 +124,14 @@ do_action( 'woocommerce_before_customer_login_form' );
 
 	<aside class="account-auth__aside" aria-label="Преимущества личного кабинета">
 		<span class="account-auth__aside-mark" aria-hidden="true">
-			<svg class="account-auth__aside-mark-desktop" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M20 3.5V36.5M3.5 20H36.5M8.33 8.33L31.67 31.67M31.67 8.33L8.33 31.67" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+			<svg class="account-auth__aside-mark-desktop" width="33" height="56" viewBox="0 0 33.026 56" xmlns="http://www.w3.org/2000/svg">
+				<path d="M25.46 14.79 25.46 20.25 31.01 20.25 31.01 14.79 25.56 14.79ZM25.46 3.55 25.46 9.01 31.01 9.01 31.01 3.55 25.56 3.55ZM13.41 1.21 13.41 26.02 13.1 27.95 12.47 29.77 11.52 31.5 10.06 33.31 8.7 34.53 7.33 35.44 5.13 36.45 3.04 36.96 1.26 37.06 1.26 42.83 3.46 43.04 5.87 43.75 8.8 45.47 10.58 47.19 11.84 48.91 12.78 50.94 13.3 53.06 13.41 54.68 19.38 54.68 19.59 52.45 20.53 49.72 21.89 47.59 23.36 46.07 25.35 44.55 27.55 43.54 29.44 43.04 31.64 42.83 31.64 37.06 29.23 36.87 27.45 36.36 25.88 35.65 23.89 34.33 22.21 32.71 21.16 31.29 20.01 28.96 19.59 27.44 19.38 25.73 19.48 14.69 25.25 14.59 25.25 9.21 19.48 9.11 19.48 1.21 13.51 1.21ZM16.34 35.03 16.55 35.03 19.48 38.38 21.58 39.9 18.44 42.53 16.45 44.96 13.72 41.92 11.31 40.01 14.88 36.87 16.24 35.14Z" fill="currentColor" fill-rule="evenodd"/>
 			</svg>
 			<span class="account-auth__aside-mark-mobile">*</span>
 		</span>
 		<div class="account-auth__aside-content">
 			<strong>Личный кабинет It-софт</strong>
-			<h2>Ваши заказы<br>и ключи активации</h2>
+			<h2>Ваши заказы<br> и ключи активации</h2>
 		</div>
 	</aside>
 </div>

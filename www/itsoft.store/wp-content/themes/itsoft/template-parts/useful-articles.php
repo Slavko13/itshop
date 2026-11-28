@@ -39,10 +39,32 @@ $cat_link = esc_url( get_category_link( $current_cat->term_id ) );
         <a href="<?php echo $cat_link; ?>" class="btn-show-all"><?php esc_html_e( 'Все статьи', 'itsoft' ); ?> <span aria-hidden="true">→</span></a>
     </div>
     <div class="useful-articles__list">
-        <?php while ( $query->have_posts() ) : $query->the_post(); ?>
+        <?php
+        $paper_covers = array( 'windows-offline.webp', 'office-2024.webp', 'license-key.webp' );
+        $article_index = 0;
+        while ( $query->have_posts() ) :
+            $query->the_post();
+            $paper_cover = $paper_covers[ $article_index ] ?? '';
+            ?>
             <div class="item-posts__item">
-                <a class="item-posts__link" href="<?php the_permalink(); ?>">
-                    <?php itsoft_article_thumbnail( 0, 'item-posts__thumb', 'eager' ); ?>
+                <a
+                    class="item-posts__link"
+                    href="<?php the_permalink(); ?>"
+                    aria-label="<?php echo esc_attr( sprintf( __( 'Открыть статью «%s»', 'itsoft' ), get_the_title() ) ); ?>"
+                >
+                    <?php if ( $paper_cover ) : ?>
+                        <img
+                            class="item-posts__thumb item-posts__thumb--paper"
+                            src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/paper/home-articles/' . $paper_cover ); ?>"
+                            alt=""
+                            width="382"
+                            height="250"
+                            loading="eager"
+                            decoding="async"
+                        >
+                    <?php else : ?>
+                        <?php itsoft_article_thumbnail( 0, 'item-posts__thumb', 'eager' ); ?>
+                    <?php endif; ?>
                 </a>
                 <div class="item-posts__info">
                     <div class="item-posts__status">
@@ -56,12 +78,16 @@ $cat_link = esc_url( get_category_link( $current_cat->term_id ) );
                     <a class="item-posts__title" href="<?php the_permalink(); ?>">
                         <?php the_title(); ?>
                     </a>
+                    <a class="item-posts__read-more" href="<?php the_permalink(); ?>">
+                        <?php esc_html_e( 'Читать статью', 'itsoft' ); ?> <span aria-hidden="true">↗</span>
+                    </a>
                 </div>
             </div>
+            <?php $article_index++; ?>
         <?php endwhile; ?>
         <?php wp_reset_postdata(); ?>
     </div>
     <div class="useful-articles__more">
-        <a href="<?php echo $cat_link; ?>" class="useful-articles__show-more"><?php esc_html_e( 'Показать все', 'itsoft' ); ?></a>
+        <a href="<?php echo $cat_link; ?>" class="useful-articles__show-more"><?php esc_html_e( 'Все статьи', 'itsoft' ); ?></a>
     </div>
 </section>

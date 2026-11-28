@@ -15,7 +15,7 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 	 * @param int     $depth Tree depth.
 	 * @return array<int, int|string>
 	 */
-	function itsoft_get_catalog_term_sort_key( WP_Term $term, int $depth = 0 ) : array {
+	function itsoft_get_catalog_term_sort_key( WP_Term $term, int $depth = 0, bool $newest_first = false ) : array {
 		$name = trim( (string) $term->name );
 		$slug = strtolower( (string) $term->slug );
 
@@ -27,6 +27,7 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 				'microsoft-visio'      => 3,
 				'windows-server'       => 4,
 				'windows-server-rds'   => 5,
+				'microsoft-sql-server' => 6,
 			);
 
 			if ( isset( $priority[ $slug ] ) ) {
@@ -43,11 +44,11 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 		}
 
 		if ( preg_match( '/\b(20\d{2})\b/u', $name, $matches ) ) {
-			return array( 0, (int) $matches[1], $name );
+			return array( 0, ( $newest_first ? -1 : 1 ) * (int) $matches[1], $name );
 		}
 
 		if ( preg_match( '/\bWindows\s+(\d{1,2})\b/ui', $name, $matches ) ) {
-			return array( 0, (int) $matches[1], $name );
+			return array( 0, ( $newest_first ? -1 : 1 ) * (int) $matches[1], $name );
 		}
 
 		$is_macos = false !== stripos( $name, 'mac' ) || false !== stripos( $slug, 'mac' );
@@ -62,17 +63,17 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 	 * @param int   $depth Tree depth.
 	 * @return array
 	 */
-	function itsoft_sort_catalog_category_tree( array $nodes, int $depth = 0 ) : array {
+	function itsoft_sort_catalog_category_tree( array $nodes, int $depth = 0, bool $newest_first = false ) : array {
 		foreach ( $nodes as &$node ) {
 			if ( ! empty( $node['children'] ) ) {
-				$node['children'] = itsoft_sort_catalog_category_tree( $node['children'], $depth + 1 );
+				$node['children'] = itsoft_sort_catalog_category_tree( $node['children'], $depth + 1, $newest_first );
 			}
 		}
 		unset( $node );
 
 		usort(
 			$nodes,
-			static function ( array $left, array $right ) use ( $depth ) : int {
+			static function ( array $left, array $right ) use ( $depth, $newest_first ) : int {
 				$left_term  = $left['term'] ?? null;
 				$right_term = $right['term'] ?? null;
 
@@ -80,8 +81,8 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 					return 0;
 				}
 
-				$left_key  = itsoft_get_catalog_term_sort_key( $left_term, $depth );
-				$right_key = itsoft_get_catalog_term_sort_key( $right_term, $depth );
+				$left_key  = itsoft_get_catalog_term_sort_key( $left_term, $depth, $newest_first );
+				$right_key = itsoft_get_catalog_term_sort_key( $right_term, $depth, $newest_first );
 
 				for ( $index = 0; $index < count( $left_key ); $index++ ) {
 					if ( $left_key[ $index ] === $right_key[ $index ] ) {
@@ -105,11 +106,12 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 	 *
 	 * @return array<int, array{term: WP_Term, children: array}>
 	 */
-	function itsoft_get_catalog_category_tree() : array {
-		static $tree_cache = null;
+	function itsoft_get_catalog_category_tree( bool $include_featured_empty = false ) : array {
+		static $tree_cache = array();
+		$cache_key = (int) $include_featured_empty;
 
-		if ( null !== $tree_cache ) {
-			return $tree_cache;
+		if ( isset( $tree_cache[ $cache_key ] ) ) {
+			return $tree_cache[ $cache_key ];
 		}
 
 		$terms = get_terms(
@@ -122,8 +124,8 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 		);
 
 		if ( is_wp_error( $terms ) || empty( $terms ) ) {
-			$tree_cache = array();
-			return $tree_cache;
+			$tree_cache[ $cache_key ] = array();
+			return $tree_cache[ $cache_key ];
 		}
 
 		$grouped = array();
@@ -155,11 +157,10 @@ if ( ! function_exists( 'itsoft_get_catalog_category_tree' ) ) {
 			return $branch;
 		};
 
-		$tree_cache = $build_branch( 0 );
-		$tree_cache = itsoft_prune_catalog_category_tree( $tree_cache );
-		$tree_cache = itsoft_sort_catalog_category_tree( $tree_cache );
+		$tree = itsoft_prune_catalog_category_tree( $build_branch( 0 ), $include_featured_empty );
+		$tree_cache[ $cache_key ] = itsoft_sort_catalog_category_tree( $tree, 0, $include_featured_empty );
 
-		return $tree_cache;
+		return $tree_cache[ $cache_key ];
 	}
 }
 
@@ -171,7 +172,7 @@ if ( ! function_exists( 'itsoft_prune_catalog_category_tree' ) ) {
 	 *
 	 * @return array
 	 */
-	function itsoft_prune_catalog_category_tree( array $nodes ) : array {
+	function itsoft_prune_catalog_category_tree( array $nodes, bool $include_featured_empty = false ) : array {
 		$filtered = array();
 
 		foreach ( $nodes as $node ) {
@@ -182,12 +183,13 @@ if ( ! function_exists( 'itsoft_prune_catalog_category_tree' ) ) {
 			$children = array();
 
 			if ( ! empty( $node['children'] ) && is_array( $node['children'] ) ) {
-				$children = itsoft_prune_catalog_category_tree( $node['children'] );
+				$children = itsoft_prune_catalog_category_tree( $node['children'], $include_featured_empty );
 			}
 
 			$has_products = (int) $node['term']->count > 0;
 
-			if ( ! $has_products && empty( $children ) ) {
+			$is_featured_empty = $include_featured_empty && in_array( $node['term']->slug, array( 'microsoft-365', 'microsoft-sql-server' ), true );
+			if ( ! $has_products && empty( $children ) && ! $is_featured_empty ) {
 				continue;
 			}
 
@@ -224,7 +226,8 @@ if ( ! function_exists( 'itsoft_render_catalog_category_tree' ) ) {
 				'list_class'   => 'catalog-tree',
 				'item_class'   => 'catalog-tree__item',
 				'link_class'   => 'catalog-tree__link',
-				'open_first'   => false,
+				'open_first'    => false,
+				'current_mark' => false,
 			)
 		);
 
@@ -279,23 +282,28 @@ if ( ! function_exists( 'itsoft_render_catalog_category_tree' ) ) {
 			);
 
 			$output .= '<div class="catalog-tree__row">';
-			$link_content = esc_html( $term->name );
+			$term_name    = str_replace( 'MacOS', 'macOS', $term->name );
+			$link_content = esc_html( $term_name );
 			if ( 0 === (int) $args['depth'] ) {
-				$artwork = itsoft_get_catalog_category_artwork( $term );
-				$icon    = '';
-				if ( ! empty( $artwork['url'] ) ) {
-					$icon = sprintf(
-						'<span class="catalog-tree__art" aria-hidden="true"><img src="%1$s" alt="" width="22" height="22" loading="lazy" decoding="async"></span>',
-						esc_url( $artwork['url'] )
-					);
+				$icon = itsoft_catalog_get_icon( $term->slug );
+				if ( '' === $icon ) {
+					$artwork = itsoft_get_catalog_category_artwork( $term );
+					if ( ! empty( $artwork['url'] ) ) {
+						$icon = sprintf( '<img src="%s" alt="" width="22" height="22" loading="lazy" decoding="async">', esc_url( $artwork['url'] ) );
+					}
 				}
-				$link_content = $icon . '<span class="catalog-tree__label">' . esc_html( $term->name ) . '</span>';
+				$icon = '' !== $icon ? '<span class="catalog-tree__art" aria-hidden="true">' . $icon . '</span>' : '';
+				$link_content = $icon . '<span class="catalog-tree__label">' . esc_html( $term_name ) . '</span>';
+			}
+			if ( $args['current_mark'] && $is_current && empty( $children ) ) {
+				$link_content .= '<span class="catalog-tree__check" aria-hidden="true">' . itsoft_catalog_get_icon( 'check' ) . '</span>';
 			}
 			$output .= sprintf(
-				'<a class="%1$s" href="%2$s">%3$s</a>',
+				'<a class="%1$s" href="%2$s"%4$s>%3$s</a>',
 				esc_attr( implode( ' ', array_filter( $link_classes ) ) ),
 				esc_url( $term_link ),
-				$link_content
+				$link_content,
+				$is_current ? ' aria-current="page"' : ''
 			);
 
 			if ( ! empty( $children ) ) {
@@ -383,8 +391,32 @@ if ( ! function_exists( 'itsoft_catalog_get_icon' ) ) {
 			'menu'   => '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 				<path d="M2 4H14M2 8H14M2 12H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
 			</svg>',
+			'chevron-down' => '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>',
+			'compact-search' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.7"/>
+				<path d="m15 15 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+			</svg>',
 			'arrow-right' => '<svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
 				<path d="M0.78125 0.624695L4.78125 5.62469L0.78125 10.6247" stroke="#6C4CFF" stroke-width="2" />
+			</svg>',
+			'folder' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<path d="M3 7h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>',
+			'check' => '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+			'windows-server' => '<svg width="22" height="22" viewBox="0 0 56 56"><path d="M3 10L25 7V26H3ZM29 6.5L53 3V26H29ZM3 30H25V49L3 46ZM29 30H53V53L29 49.5Z" fill="#7045E8"/></svg>',
+			'windows-server-rds' => '<svg width="22" height="22" viewBox="0 0 56 60">
+				<rect x="9" y="4" width="38" height="26" rx="3" fill="none" stroke="#7045E8" stroke-width="2.5"/>
+				<path d="M28 30V40M21 35H35M12 44V42C12 40.9 12.9 40 14 40H42C43.1 40 44 40.9 44 42V44" fill="none" stroke="#7045E8" stroke-width="2" stroke-linecap="round"/>
+				<circle cx="12" cy="48" r="4" fill="#7045E8"/>
+				<path d="M5 59V57C5 54 8 52 12 52C16 52 19 54 19 57V59Z" fill="#7045E8"/>
+				<circle cx="44" cy="48" r="4" fill="#7045E8"/>
+				<path d="M37 59V57C37 54 40 52 44 52C48 52 51 54 51 57V59Z" fill="#7045E8"/>
+			</svg>',
+			'microsoft-sql-server' => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+				<ellipse cx="12" cy="5.5" rx="7.5" ry="3.2" stroke="#765CD0" stroke-width="1.6"/>
+				<path d="M4.5 5.5V18c0 4.3 15 4.3 15 0V5.5M4.5 12c0 4.3 15 4.3 15 0" stroke="#765CD0" stroke-width="1.6"/>
 			</svg>',
 		);
 

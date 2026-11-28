@@ -106,7 +106,7 @@ final class ITSoft_LF_Customer_Account {
 			</div>
 		<?php else : ?>
 			<section class="account-license-panel" aria-labelledby="account-license-title">
-				<h2 id="account-license-title">Ваши ключи</h2>
+				<h2 id="account-license-title">Доступ к покупке</h2>
 				<div class="account-license-panel__list">
 					<?php foreach ( $entries as $entry ) : ?>
 						<article class="account-license-entry account-license-entry--<?php echo esc_attr( $entry['state'] ); ?>">
@@ -293,7 +293,7 @@ final class ITSoft_LF_Customer_Account {
 						valueNode.textContent = value;
 						control.dataset.state = 'revealed';
 						button.setAttribute('aria-expanded', 'true');
-						button.textContent = 'Скопировать';
+						button.textContent = 'Скопировать ключ';
 					})
 					.catch(function (error) { errorNode.textContent = error.message || 'Не удалось открыть ключ.'; errorNode.hidden = false; button.textContent = 'Показать ключ'; })
 					.finally(function () { button.disabled = false; });

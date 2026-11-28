@@ -71,6 +71,30 @@ function itsoft_register_distribution_content_types() {
     register_taxonomy( 'download', array( 'distribution' ), $taxonomy_args );
 }
 
+/** Return the text submitted through the public distribution search. */
+function itsoft_distribution_search_text() {
+	$search = get_query_var( 'dist' );
+	return is_string( $search ) ? trim( sanitize_text_field( $search ) ) : '';
+}
+
+add_filter( 'query_vars', static function ( $query_vars ) {
+	$query_vars[] = 'dist';
+	return $query_vars;
+} );
+
+add_action( 'pre_get_posts', static function ( WP_Query $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! ( $query->is_post_type_archive( 'distribution' ) || $query->is_tax( 'download' ) ) ) {
+		return;
+	}
+
+	$query->set( 'posts_per_page', 6 );
+	$query->set( 'orderby', array( 'modified' => 'DESC', 'ID' => 'DESC' ) );
+	$search = $query->get( 'dist' );
+	if ( is_string( $search ) && '' !== trim( $search ) ) {
+		$query->set( 's', sanitize_text_field( $search ) );
+	}
+} );
+
 /**
  * Open comments for distribution post type by default.
  */

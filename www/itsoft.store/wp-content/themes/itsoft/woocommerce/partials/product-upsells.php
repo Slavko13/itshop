@@ -83,11 +83,11 @@ $products = new WP_Query( $args );
 if ( $products->have_posts() ) : ?>
 
 	<div class="product-upsells">
-		<h2><?php esc_html_e( 'С этим товаром покупают также', 'itsoft' ); ?></h2>
+		<h2><?php esc_html_e( 'С этим товаром покупают', 'itsoft' ); ?></h2>
 
 		<div class="product-upsells-grid">
 			<?php while ( $products->have_posts() ) : $products->the_post(); ?>
-				<?php wc_get_template_part( 'content', 'product-card' ); ?>
+				<?php wc_get_template( 'content-product-card.php', array( 'upsell_card' => true ) ); ?>
 			<?php endwhile; ?>
 		</div>
 	</div>

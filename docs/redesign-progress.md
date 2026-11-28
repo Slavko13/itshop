@@ -14,7 +14,19 @@
 2. Existing WordPress/WooCommerce templates and dynamic data.
 3. Current local storefront for behavior and regression comparison.
 
-Paper inventory contains 119 top-level desktop/mobile artboards plus two nested hero reference compositions. The first implementation slice uses the desktop and 390 px home artboards, plus their shared header and footer.
+The completed Paper inventory contains 162 top-level desktop/mobile artboards plus two nested hero reference compositions. Early entries below mention 119 because they record the state before the final Paper re-inventory; they are retained as historical change-log entries, not current acceptance totals.
+
+## Current status (2026-11-24)
+
+- Re-read the complete canonical page `p-A-0` (**162** top-level artboards), all 8 handoff boards on `p-6-1`, and 11 Maria comments.
+- Expanded the acceptance matrix with the 43 states missing from the earlier 119-board inventory.
+- Implemented and tested product-search archives, Paper page navigation, sorting with preserved query, added-product notice, simple/variable quick buy, review pagination 5→8, out-of-stock copy, search focus/Escape, cookie gating and the ACF product-package repeater.
+- Replaced the superseded infinite-loader acceptance with the actual Paper pagination contract: page selection, current-page state, unique products on the final page and return to the same catalogue page are verified.
+- Current public smoke is **476/476** for 118 discovered URLs across four viewports. The current visual evidence directory contains **108 PNG + 108 JSON** files (27 routes/states × four viewports).
+- Filled cart update/remove/empty and checkout pre-submit validation pass on 1280 and 390 px without creating an order.
+- Paper states 2.08 and 2.09 are visually implemented and verified through local `WP_DEBUG` fixtures. Only the real back-in-stock subscription backend/plugin remains an external dependency; production never fakes a successful subscription.
+- Final viewport projects are green: **738 passed, 10 intentional skips, 0 failures** across 1440×1000, 1280×800, 768×1024 and 390×844. The skips are limited to viewport-specific or absent optional review-fixture scenarios.
+- Current truth and exact next action are recorded in `docs/redesign-audit.md` and `docs/paper-artboard-matrix.md`.
 
 ## Baseline (2026-11-21)
 
@@ -147,4 +159,17 @@ The legacy storefront suite still reports visual-contract failures for the super
 - Protected licence values from initial HTML; reveal now requires a nonce and a fresh ownership check, while foreign order and assignment access is rejected.
 - Added desktop/mobile account-data screenshots and an 18-check browser suite for order history, detail, licence reveal/copy and access control.
 - Final `test-paper-redesign.mjs`, `test-account-responsive.mjs`, `test-paper-account-data.mjs`, account smoke and licence-order smoke suites all pass locally.
-- The acceptance matrix now contains no remaining `audit` or `fixture` states; all 119 top-level artboards plus the two nested hero references are accounted for.
+- At this historical checkpoint the known 119-board subset had no remaining `audit` or `fixture` states. The later complete 162-board inventory supersedes this statement; see the current status above.
+
+### 2026-11-21 — final full-map audit and regression cycle
+
+- Re-read the canonical Paper page `p-A-0` and measured the shared mobile catalogue, sorting, product, cart, checkout, account, article and footer components.
+- Removed the remaining home-order and spacing divergences, aligned product resources at 768 px, and replaced raster article thumbnails with responsive native covers.
+- Fixed shared interaction defects: duplicate add-to-cart requests, the already-in-cart transition, invalid coupon feedback, mobile catalogue focus, logout-dialog focus, auth-tab semantics and automatic cart recalculation.
+- Added a real author archive, valid search breadcrumbs, accessible article-cover links and corrected muted/old-price contrast.
+- Added Playwright coverage for the four required viewports, dynamic sitemap discovery, repeated-card assertions, purchase states, accessibility and persistent visual evidence.
+- Full public smoke passes **476/476** for **118 URLs × four viewports**, with every route checked for response, primary content, local resources, browser errors and horizontal overflow.
+- Final component/purchase suite passes **46** tests with **6** intentional non-mobile skips; visual evidence passes **60/60**; cross-page interface passes **70/70**; the existing Paper acceptance suite is fully green.
+- This checkpoint's unified redesign run passed **582** tests with **6** intentional non-mobile skips and **0 failures**. Later Paper expansion added new state tests, so current acceptance is reported by the 24 November section above and the audit rather than reusing this historical total.
+- PHP lint passes for all **126** theme PHP files and Node syntax checks pass for all **12** changed JS/MJS files.
+- The exact coverage map and proof paths are recorded in `docs/redesign-audit.md`.

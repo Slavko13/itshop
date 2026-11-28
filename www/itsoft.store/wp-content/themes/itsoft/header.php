@@ -23,15 +23,11 @@
                 <a class="header-primary__link" href="<?php echo esc_url( home_url( '/download/' ) ); ?>"><?php esc_html_e( 'Скачать программы', 'itsoft' ); ?></a>
                 <a class="header-primary__link" href="<?php echo esc_url( home_url( '/reviews/' ) ); ?>"><?php esc_html_e( 'Отзывы', 'itsoft' ); ?></a>
                 <div class="header-help">
-                    <button class="header-primary__link header-help__toggle" type="button" aria-expanded="false">
+                    <button class="header-primary__link header-help__toggle" type="button" aria-expanded="false" aria-controls="itsoft-desktop-help">
                         <span><?php esc_html_e( 'Помощь', 'itsoft' ); ?></span>
                         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </button>
-                    <div class="header-help__menu">
-                        <a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Вопросы и ответы', 'itsoft' ); ?></a>
-                        <a href="<?php echo esc_url( home_url( '/refund_returns/' ) ); ?>"><?php esc_html_e( 'Обмен и возврат', 'itsoft' ); ?></a>
-                        <a href="<?php echo esc_url( home_url( '/articles/' ) ); ?>"><?php esc_html_e( 'Полезные статьи', 'itsoft' ); ?></a>
-                    </div>
+                    <?php get_template_part( 'template-parts/header/help-menu' ); ?>
                 </div>
             </nav>
             <?php get_template_part( 'template-parts/header/search-form' ); ?>
@@ -51,7 +47,7 @@
     ?>
     <?php if( is_front_page() ): ?>
         <?php get_template_part( 'template-parts/home/hero' ); ?>
-    <?php elseif ( ! $itsoft_is_catalog_archive ) : ?>
+    <?php elseif ( ! $itsoft_is_catalog_archive && ! is_404() && ! is_search() ) : ?>
         <?php
         $hero_small_shortcode = trim( (string) get_theme_mod( 'itsoft_hero_small_shortcode', '' ) );
         $hero_small_has_slider = '' !== $hero_small_shortcode;

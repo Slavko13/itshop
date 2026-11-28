@@ -7,8 +7,8 @@
             aria-controls="itsoft-catalog-navigation"
             aria-expanded="false"
         >
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M6.25 8.75H33.75M6.25 16.25H33.75M6.25 23.75H33.75M6.25 31.25H33.75" stroke="#6C4CFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
         </button>
     </div>
