@@ -2630,6 +2630,7 @@
 	font-size: 15px;
 	font-weight: 700;
 	line-height: 1.35;
+	overflow-wrap: anywhere;
 	text-decoration: none;
 }
 
@@ -2768,10 +2769,6 @@
 	.cart-page .paper-cart__product-copy {
 		min-width: 0;
 		padding-right: 0;
-	}
-
-	.cart-page .paper-cart__name {
-		overflow-wrap: anywhere;
 	}
 
 	.cart-page .paper-cart__image,

@@ -34,6 +34,39 @@ test('home hero keeps the Paper action dimensions at native widths', async ({ pa
 	if (width === 1440) expect([box.width, box.height]).toEqual([248, 54]);
 });
 
+test('home product cards show two complete title lines and align prices and actions', async ({ page }) => {
+	await visit(page, '/');
+	const cards = page.locator('.home-main > .popular-products:not(.recommend-products) .catalog-card');
+	expect(await cards.count()).toBeGreaterThan(2);
+	const mobile = page.viewportSize().width < 576;
+	const titles = ['Windows 11 Home', 'Microsoft Windows Server 2025 Standard', 'Windows 11 Enterprise 2024 LTSC (Корпоративная)'];
+	const layout = await cards.evaluateAll((products, samples) => products.slice(0, samples.length).map((product, index) => {
+		const title = product.querySelector('.catalog-card__title');
+		const link = title.querySelector('a');
+		link.textContent = samples[index];
+		const cardTop = product.getBoundingClientRect().top;
+		const measure = (selector) => {
+			const { top, height } = product.querySelector(selector).getBoundingClientRect();
+			return [Math.round(top - cardTop), Math.round(height)];
+		};
+		return {
+			title: measure('.catalog-card__title'),
+			link: measure('.catalog-card__title a'),
+			price: measure('.catalog-card__pricing'),
+			quick: measure('.catalog-card__home-quick'),
+			details: measure('.catalog-card__home-details'),
+		};
+	}), titles);
+	for (const [index, card] of layout.entries()) {
+		expect(card.title).toEqual(mobile ? [219, 54] : [328, 56]);
+		expect(card.link[1]).toBe((mobile ? 24 : 28) * (index === 0 ? 1 : 2));
+		expect(card.link[0] + card.link[1]).toBeLessThanOrEqual(card.title[0] + card.title[1]);
+		expect(card.price[0]).toBe(mobile ? 277 : 400);
+		expect(card.quick).toEqual(mobile ? [321, 44] : [456, 48]);
+		expect(card.details).toEqual(mobile ? [375, 44] : [514, 46]);
+	}
+});
+
 test('every home category uses the Paper highlight only on interaction', async ({ page }) => {
 	await visit(page, '/');
 	const cards = page.locator('.shop-cats__item');

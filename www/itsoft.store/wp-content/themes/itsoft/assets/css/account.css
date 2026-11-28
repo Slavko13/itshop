@@ -1398,6 +1398,7 @@ body.account-logout-open {
 	color: var(--account-text);
 	font-size: 11px;
 	line-height: 1.5;
+	overflow-wrap: anywhere;
 }
 
 .account-dashboard-card__address-link {

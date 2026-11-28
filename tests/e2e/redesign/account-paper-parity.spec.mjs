@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { unbrokenTextOverflow } from './helpers.mjs';
 
 const base = new URL(process.env.ITSOFT_BASE_URL || 'http://localhost:8080');
 const issuedOrder = process.env.ITSOFT_ISSUED_ORDER_ID;
@@ -20,6 +21,12 @@ async function signIn(page, username, password, { remember = false } = {}) {
 test('fixture purchase history keeps status, price and a working order action', async ({ page }) => {
 	test.skip(!isLocal || !ownerPassword || !/^\d+$/.test(issuedOrder || ''), 'Requires the existing local account-data fixture.');
 	await signIn(page, process.env.ITSOFT_ACCOUNT_USER || 'itsoft-paper-account-owner', ownerPassword);
+	if (page.viewportSize().width > 820) {
+		const email = page.locator('.account-profile-summary > div:first-child dd');
+		await expect(email).toBeVisible();
+		const emailOverflow = await unbrokenTextOverflow(email, 'customer.for.software.licenses.2026@example-enterprise-domain.test');
+		expect(emailOverflow[0]).toBeLessThanOrEqual(1);
+	}
 	await page.goto('/my-account/orders/');
 	await expect(page.getByRole('heading', { name: 'Мои покупки', exact: true })).toBeVisible();
 	const panel = page.locator('.account-orders-panel');
@@ -35,7 +42,15 @@ test('fixture purchase history keeps status, price and a working order action', 
 	await expect(page).toHaveURL(new RegExp(`/view-order/${issuedOrder}/`));
 	await expect(page.locator('.account-order-detail__head h2')).toHaveText(/^Заказ №\s+\d+/);
 	await expect(page.locator('.account-order-detail__delivery .button')).toHaveAttribute('href', /\/licenses\//);
-	await expect(page.locator('.account-order-detail__item')).not.toHaveCount(0);
+	const longTitle = 'MicrosoftWindows11ProfessionalEnterpriseLTSCCommercialEdition2024';
+	const purchaseTitles = page.locator('.account-order-detail__item strong:visible');
+	await expect(purchaseTitles).not.toHaveCount(0);
+	expect(Math.max(...await unbrokenTextOverflow(purchaseTitles, longTitle))).toBeLessThanOrEqual(1);
+
+	await page.goto('/my-account/licenses/');
+	const licenseTitles = page.locator('.account-license-entry__product h3:visible');
+	await expect(licenseTitles).not.toHaveCount(0);
+	expect(Math.max(...await unbrokenTextOverflow(licenseTitles, longTitle))).toBeLessThanOrEqual(1);
 });
 
 test('empty dashboard stays usable through the existing account navigation', async ({ page }) => {

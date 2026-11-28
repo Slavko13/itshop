@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import nodePath from 'node:path';
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, waitForStablePage } from './helpers.mjs';
+import { horizontalOverflow, unbrokenTextOverflow, waitForStablePage } from './helpers.mjs';
 
 async function addSimpleProduct(page) {
 	await page.goto('/shop/', { waitUntil: 'domcontentloaded' });
@@ -26,6 +26,10 @@ test('populated cart updates quantity, recalculates and reaches empty state', as
 	await waitForStablePage(page);
 	await expect(page.locator('.woocommerce-cart-form')).toBeVisible();
 	expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
+	const itemTitles = page.locator('.paper-cart__name:visible');
+	await expect(itemTitles).not.toHaveCount(0);
+	const titleOverflow = await unbrokenTextOverflow(itemTitles, 'MicrosoftWindows11ProfessionalEnterpriseLTSCCommercialEdition2024');
+	expect(Math.max(...titleOverflow)).toBeLessThanOrEqual(1);
 	await saveEvidence(page, testInfo, 'cart-populated');
 
 	const quantity = page.locator('.qty').first();

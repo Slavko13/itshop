@@ -68,6 +68,20 @@ export async function horizontalOverflow(page) {
 	));
 }
 
+export async function unbrokenTextOverflow(locator, text) {
+	return locator.evaluateAll((elements, text) => elements.map((element) => {
+		const original = [...element.childNodes];
+		element.textContent = text;
+		try {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return Math.max(0, range.getBoundingClientRect().right - element.getBoundingClientRect().right);
+		} finally {
+			element.replaceChildren(...original);
+		}
+	}), text);
+}
+
 export function artifactName(url) {
 	const parsed = new URL(url);
 	const raw = `${parsed.pathname}${parsed.search}`.replace(/^\/+|\/+$/g, '') || 'home';

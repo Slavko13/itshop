@@ -61,6 +61,73 @@ for (const family of families) {
 		});
 }
 
+test('download landing keeps the Paper widths and links to all six local records', async ({ page }) => {
+	const response = await page.goto('/download/');
+	expect(response?.status()).toBe(200);
+	await page.evaluate(() => document.fonts.ready);
+	const hub = page.locator('.downloads-paper');
+	const rows = hub.locator('.downloads-paper__row');
+	await expect(rows).toHaveCount(6);
+	for (const row of await rows.all()) {
+		const program = row.locator('.downloads-paper__program');
+		await expect(program).toHaveAttribute('href', /\/distribution\/[^/]+\/$/);
+		await expect(program.locator('strong')).toHaveText(/\S/);
+	}
+
+	const width = page.viewportSize().width;
+	if (width === 1440) {
+		expect(await hub.locator('.downloads-paper__hero').boundingBox()).toEqual({ x: 80, y: 153, width: 1280, height: 211 });
+		expect(await hub.locator('.downloads-paper__table-head').boundingBox()).toEqual({ x: 81, y: 607, width: 1278, height: 46 });
+		expect(await page.locator('#site-footer').boundingBox()).toEqual({ x: 0, y: 1196, width: 1440, height: 415 });
+	} else if (width === 390) {
+		const description = await hub.locator('.downloads-paper__hero-main > p').boundingBox();
+		const formTop = description.y + description.height + 18;
+		expect(await hub.locator('.downloads-paper__search label').boundingBox()).toEqual({ x: 20, y: formTop, width: 248, height: 46 });
+		expect(await hub.locator('.downloads-paper__search button').boundingBox()).toEqual({ x: 276, y: formTop, width: 94, height: 44 });
+		await expect(hub.getByRole('link', { name: 'Все программы' })).toHaveAttribute('href', /\/distribution\/$/);
+		const project = rows.filter({ has: page.locator('.downloads-paper__program[href$="/microsoft-project-2021-professional/"]') });
+		await expect(project.locator('.downloads-paper__program-preview img')).toHaveAttribute('src', /\/microsoft-project-2021-professional-\d+x\d+\./);
+		await expect(hub.getByRole('heading', { name: 'Все дистрибутивы' })).toBeVisible();
+	}
+});
+
+test('download archives reuse existing covers and keep mobile detail actions on one line', async ({ page }) => {
+	for (const route of ['/distribution/', '/download/ofisnye-prilozheniya/']) {
+		const response = await page.goto(route);
+		expect(response?.status()).toBe(200);
+		const cards = page.locator('.distribution-card');
+		for (const slug of ['microsoft-project-2021-professional', 'microsoft-visio-2021-professional']) {
+			const record = cards.filter({ has: page.locator(`a[href$="/${slug}/"]`) });
+			const cover = record.locator('.distribution-card__paper-icon img');
+			await expect(cover).toHaveAttribute('src', new RegExp(`/${slug}-\\d+x\\d+\\.`));
+			await cover.scrollIntoViewIfNeeded();
+			await expect.poll(() => cover.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+		}
+
+		if (page.viewportSize().width !== 390) continue;
+		for (const card of await cards.all()) {
+			const details = card.locator('.distribution-card__button');
+			await expect(details).toHaveAttribute('href', await card.locator('.distribution-card__title a').getAttribute('href'));
+			await expect(details.locator('span')).toBeVisible();
+			const onSameLine = await details.evaluate((button) => {
+				const label = [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+				const range = document.createRange();
+				range.selectNodeContents(label);
+				const text = range.getBoundingClientRect();
+				const arrow = button.querySelector('span').getBoundingClientRect();
+				return text.top < arrow.bottom && arrow.top < text.bottom;
+			});
+			expect(onSameLine).toBeTruthy();
+		}
+		await page.setViewportSize({ width: 320, height: page.viewportSize().height });
+		for (const details of await cards.locator('.distribution-card__button').all()) {
+			await expect(details.locator('span')).toBeHidden();
+			expect((await details.boundingBox()).height).toBeGreaterThanOrEqual(44);
+		}
+		await page.setViewportSize({ width: 390, height: page.viewportSize().height });
+	}
+});
+
 test('distribution search submits the archive query and preserves the selected category', async ({ page }) => {
 	await page.goto('/download/');
 	const input = page.getByRole('searchbox', { name: 'Название программы' });

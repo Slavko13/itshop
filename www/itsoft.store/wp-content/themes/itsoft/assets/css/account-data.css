@@ -297,6 +297,7 @@
 	font-size: 15px;
 	font-weight: 600;
 	line-height: 23px;
+	overflow-wrap: anywhere;
 }
 
 .account-order-detail__item span,
@@ -454,6 +455,7 @@
 	font-size: 15px;
 	font-weight: 600;
 	line-height: 23px;
+	overflow-wrap: anywhere;
 }
 
 .account-license-entry__product p {

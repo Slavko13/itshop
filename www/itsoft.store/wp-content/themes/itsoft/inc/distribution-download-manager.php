@@ -1292,6 +1292,27 @@ function itsoft_dist_get_term_count( $term_id ) {
 }
 
 /**
+ * Resolve the existing cover for a distribution card.
+ *
+ * @param int $distribution_id Distribution post ID.
+ * @return int Attachment ID or zero when the record has no cover.
+ */
+function itsoft_dist_get_preview_image_id( $distribution_id ) {
+	$thumbnail_id = (int) get_post_thumbnail_id( $distribution_id );
+	if ( $thumbnail_id && wp_attachment_is_image( $thumbnail_id ) ) {
+		return $thumbnail_id;
+	}
+
+	$product_id = get_post_meta( $distribution_id, 'product_link', true );
+	if ( ! is_numeric( $product_id ) || 'product' !== get_post_type( (int) $product_id ) || 'publish' !== get_post_status( (int) $product_id ) ) {
+		return 0;
+	}
+
+	$thumbnail_id = (int) get_post_thumbnail_id( (int) $product_id );
+	return wp_attachment_is_image( $thumbnail_id ) ? $thumbnail_id : 0;
+}
+
+/**
  * Return a download taxonomy icon URL.
  *
  * @param int $term_id Term ID.

@@ -109,3 +109,67 @@ test('Paper 125D-0 mobile sorting sheet', async ({ page }) => {
 	await expect(sheet).toBeHidden();
 	await expect(toggle).toBeFocused();
 });
+
+test('full product names and actions fit catalog, search and recommendation cards', async ({ page }) => {
+	const routes = [
+		['/shop/', '.catalog-grid'],
+		['/product-category/windows-server-rds/', '.catalog-grid'],
+		['/?s=Windows&post_type=product', '.catalog-grid'],
+		['/?s=Windows', '.itsoft-search'],
+		['/product/windows-11-iot-enterprise-2024-ltsc-korporativnaya/', '.product-upsells'],
+	];
+	const viewport = page.viewportSize();
+	const widths = viewport.width === 390 ? [390, 320] : [viewport.width];
+	for (const width of widths) {
+		await page.setViewportSize({ ...viewport, width });
+		for (const [path, scope] of routes) {
+			const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+			expect(response?.status()).toBe(200);
+			await page.evaluate(() => document.fonts.ready);
+			const cards = page.locator(`${scope} .catalog-card:visible`);
+			expect(await cards.count()).toBeGreaterThan(0);
+			if (width === 768 && scope === '.catalog-grid') {
+				const sidebar = page.locator('.catalog-sidebar__body');
+				await expect(sidebar).toBeVisible();
+				await expect(sidebar).toHaveCSS('opacity', '1');
+				const grid = page.locator('.catalog-grid__list');
+				const search = page.locator('.catalog-filters__search');
+				expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
+				expect((await search.boundingBox()).width).toBeCloseTo((await grid.boundingBox()).width, 0);
+			}
+			const clipped = await cards.evaluateAll(elements => elements.flatMap(card => {
+				const title = card.querySelector('.catalog-card__title');
+				const link = title.querySelector('.catalog-card__link');
+				const actions = card.querySelector('.catalog-card__actions');
+				const inside = (inner, outer) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
+				const textFits = (element, ...boxes) => {
+					const range = document.createRange();
+					range.selectNodeContents(element);
+					const lines = [...range.getClientRects()].filter(rect => rect.width);
+					return lines.length && lines.every(line => boxes.every(box => inside(line, box)));
+				};
+				const cardBox = card.getBoundingClientRect();
+				const errors = [];
+				if (!textFits(link, link.getBoundingClientRect(), title.getBoundingClientRect(), cardBox)) {
+					errors.push(link.textContent.trim());
+				}
+				if (actions?.getClientRects().length && !inside(actions.getBoundingClientRect(), cardBox)) {
+					errors.push(`${link.textContent.trim()} (actions)`);
+				}
+				for (const button of card.querySelectorAll('.catalog-card__buy, .catalog-card__quick-buy')) {
+					if (!button.getClientRects().length) continue;
+					const label = button.querySelector('.catalog-card__buy-label') || button;
+					const buttonBox = button.getBoundingClientRect();
+					const labelClips = getComputedStyle(label).overflowX !== 'visible';
+					const { left, right } = labelClips ? label.getBoundingClientRect() : buttonBox;
+					const labelArea = { left, right, top: buttonBox.top, bottom: buttonBox.bottom };
+					if (!textFits(label, labelArea, buttonBox, cardBox)) {
+						errors.push(`${link.textContent.trim()} (${label.textContent.trim()})`);
+					}
+				}
+				return errors;
+			}));
+			expect(clipped, `${path} at ${width}px`).toEqual([]);
+		}
+	}
+});
