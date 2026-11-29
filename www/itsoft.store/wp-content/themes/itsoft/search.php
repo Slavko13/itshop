@@ -39,7 +39,16 @@ $has_results    = have_posts();
 				<?php if ( $has_results ) : ?><p class="itsoft-search__count">
 					<?php
 					if ( $has_query_text ) {
-						echo esc_html( sprintf( 'По запросу «%s» найдено %d результатов.', $query_text, (int) $wp_query->found_posts ) );
+						$result_count = (int) $wp_query->found_posts;
+						$result_message = itsoft_plural_form(
+							$result_count,
+							array(
+								__( 'По запросу «%1$s» найден %2$s результат.', 'itsoft' ),
+								__( 'По запросу «%1$s» найдено %2$s результата.', 'itsoft' ),
+								__( 'По запросу «%1$s» найдено %2$s результатов.', 'itsoft' ),
+							)
+						);
+						echo esc_html( sprintf( $result_message, $query_text, number_format_i18n( $result_count ) ) );
 					} else {
 						echo esc_html__( 'Введите название программы, версии или лицензии.', 'itsoft' );
 					}

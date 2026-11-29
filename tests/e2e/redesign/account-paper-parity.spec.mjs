@@ -6,6 +6,7 @@ const issuedOrder = process.env.ITSOFT_ISSUED_ORDER_ID;
 const ownerPassword = process.env.ITSOFT_ACCOUNT_PASSWORD;
 const emptyPassword = process.env.ITSOFT_EMPTY_ACCOUNT_PASSWORD;
 const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+const purchasedProduct = '/product/microsoft-office-2024-dlya-doma/';
 
 async function signIn(page, username, password, { remember = false } = {}) {
 	await page.goto('/my-account/');
@@ -62,6 +63,51 @@ test('empty dashboard stays usable through the existing account navigation', asy
 	await expect(navigation.locator('a[href*="/licenses/"]:visible')).toHaveCount(1);
 	const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 	expect(hasOverflow).toBe(false);
+
+	const compact = page.viewportSize().width <= 820;
+	const card = page.locator('.account-dashboard-card--orders');
+	const action = card.getByRole('link', { name: compact ? 'Мои покупки' : 'Перейти в каталог' });
+	await expect(action).toBeVisible();
+	await expect(action).toHaveAttribute('href', compact ? /\/my-account\/orders\/$/u : /\/shop\/$/u);
+	const button = await action.boundingBox();
+	const arrow = await action.locator('svg').boundingBox();
+	expect(Math.abs(button.y + button.height / 2 - arrow.y - arrow.height / 2)).toBeLessThanOrEqual(1);
+
+	await page.goto(purchasedProduct);
+	const reviews = page.locator('[data-product-reviews]');
+	const notice = reviews.locator('.product-reviews__verify-notice');
+	await expect(notice).toHaveText('Отзывы могут оставлять покупатели этого товара.');
+	await expect(notice.getByRole('link')).toHaveCount(0);
+	await expect(reviews.locator('[data-review-form-toggle], [data-review-form]')).toHaveCount(0);
+});
+
+test('confirmed buyers can open and close the review form inline without a page jump', async ({ page, context }) => {
+	const buyerSession = process.env.ITSOFT_REVIEW_BUYER_SESSION;
+	test.skip(!isLocal || (!buyerSession && !ownerPassword), 'Requires the local buyer fixture.');
+	if (buyerSession) {
+		const { name, value } = JSON.parse(buyerSession);
+		await context.addCookies([{ name, value, url: base.origin, httpOnly: true }]);
+	} else {
+		await signIn(page, process.env.ITSOFT_ACCOUNT_USER || 'itsoft-paper-account-owner', ownerPassword);
+	}
+	await page.goto(purchasedProduct);
+	const reviews = page.locator('[data-product-reviews]');
+	const toggle = reviews.getByRole('button', { name: /Оставить первый отзыв|Написать отзыв/u });
+	const form = reviews.locator('[data-review-form]');
+	await expect(form).toBeHidden();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	await toggle.scrollIntoViewIfNeeded();
+	const before = await page.evaluate(() => window.scrollY);
+	await toggle.click();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+	await expect(form.getByRole('button', { name: 'Отправить отзыв' })).toBeVisible();
+	await expect(toggle).toBeFocused();
+	const after = await page.evaluate(() => window.scrollY);
+	expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+	await expect(page).toHaveURL(new URL(purchasedProduct, base).href);
+	await toggle.press('Enter');
+	await expect(form).toBeHidden();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('remembered sign-in and profile controls stay available', async ({ page, context }) => {

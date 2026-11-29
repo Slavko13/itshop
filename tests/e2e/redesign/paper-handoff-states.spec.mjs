@@ -264,7 +264,31 @@ test('catalog sorting preserves the product search and resets pagination', async
 	expect(url.searchParams.get('post_type')).toBe('product');
 	expect(url.searchParams.get('orderby')).toBe('price');
 	expect(url.searchParams.has('paged')).toBeFalsy();
-	await expect(page.locator('.catalog-sort__button')).toContainText('Сначала дешевле');
+	const selectedLabel = sortButton.locator('.catalog-sort__label');
+	await expect(selectedLabel).toBeVisible();
+	await expect(selectedLabel).toHaveText('Сначала дешевле');
+	const count = page.locator('.catalog-filters__results > span');
+	await expect(count).toBeVisible();
+	await expect(count).toHaveText(/^\d+\sтовар(?:а|ов)?$/u);
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(selectedLabel).toBeVisible();
+	await expect(selectedLabel).toHaveText('Сначала дешевле');
+});
+
+test('the Windows category shows the chosen sort after returning from a product', async ({ page }) => {
+	await visit(page, '/product-category/microsoft-windows/?orderby=price');
+	const archive = page.locator('.catalog--compact-category');
+	const label = archive.locator('.catalog-sort__label');
+	const count = archive.locator('.catalog-filters__results > span');
+	await expect(label).toBeVisible();
+	await expect(label).toHaveText('Сначала дешевле');
+	await expect(count).toBeVisible();
+	await archive.locator('.catalog-card__link').first().click();
+	await expect(page).toHaveURL(/\/product\//u);
+	await page.goBack();
+	await expect(page).toHaveURL(/orderby=price/u);
+	await expect(label).toBeVisible();
+	await expect(label).toHaveText('Сначала дешевле');
 });
 
 test('catalog final page keeps product ids unique and restores navigation', async ({ page }) => {

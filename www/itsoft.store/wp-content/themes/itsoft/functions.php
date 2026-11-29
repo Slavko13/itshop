@@ -262,21 +262,27 @@ function itsoft_validate_required_login_fields( $validation_error, $username, $p
 }
 
 /**
- * Do not let browsers heuristically cache dynamic pages in the local build.
- * Production caching remains untouched.
+ * Keep purchase pages tied to the current WooCommerce session.
  */
-add_filter( 'wp_headers', 'itsoft_local_nocache_headers', PHP_INT_MAX );
-function itsoft_local_nocache_headers( $headers ) {
-    if ( 'local' !== wp_get_environment_type() || is_admin() ) {
-        return $headers;
-    }
+add_filter( 'wp_headers', 'itsoft_dynamic_nocache_headers', PHP_INT_MAX );
+function itsoft_dynamic_nocache_headers( $headers ) {
+	if ( is_admin() ) {
+		return $headers;
+	}
 
-    $headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0';
-    $headers['Expires']       = 'Wed, 11 Jan 1984 05:00:00 GMT';
-    $headers['Pragma']        = 'no-cache';
-    unset( $headers['Last-Modified'] );
+	$is_purchase_page = function_exists( 'is_cart' ) && (
+		is_cart() || is_checkout() || is_page_template( 'page-cart.php' ) || is_page_template( 'page-checkout.php' )
+	);
+	if ( 'local' !== wp_get_environment_type() && ! $is_purchase_page ) {
+		return $headers;
+	}
 
-    return $headers;
+	$headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0';
+	$headers['Expires']       = 'Wed, 11 Jan 1984 05:00:00 GMT';
+	$headers['Pragma']        = 'no-cache';
+	unset( $headers['Last-Modified'] );
+
+	return $headers;
 }
 
 /*--------------------------------------------------------------
@@ -808,11 +814,12 @@ function itsoft_assets() {
 		true
 	);
 
+	$cart_badge_path = get_template_directory() . '/assets/js/cart-badge.js';
 	wp_enqueue_script(
 		'itsoft-cart-badge',
 		get_template_directory_uri() . '/assets/js/cart-badge.js',
 		array(),
-		$ver,
+		file_exists( $cart_badge_path ) ? (string) filemtime( $cart_badge_path ) : $ver,
 		true
 	);
 

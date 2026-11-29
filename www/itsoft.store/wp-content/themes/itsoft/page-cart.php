@@ -22,6 +22,7 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 
 	<main
 		class="cart-page<?php echo $itsoft_cart_is_empty ? ' cart-page--empty' : ''; ?>"
+		data-cart-page-url="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : get_permalink() ); ?>"
 		data-empty-lead="<?php echo esc_attr__( 'Выберите нужный продукт — мы сохраним его здесь и проведём вас до получения заказа.', 'itsoft' ); ?>"
 		data-filled-lead="<?php echo esc_attr__( 'Проверьте товары и количество лицензий.', 'itsoft' ); ?>"
 	>
@@ -91,10 +92,6 @@ $itsoft_cart_is_empty = function_exists( 'WC' ) && WC()->cart && WC()->cart->is_
 				<?php endif; ?>
 			</div>
 		</div>
-
-		<template id="itsoft-cart-empty-template">
-			<?php get_template_part( 'template-parts/cart/empty-state' ); ?>
-		</template>
 	</main>
 
 <?php endwhile; ?>

@@ -49,7 +49,12 @@ for (const state of states) {
 				await expect(card.locator('.catalog-card__image')).toHaveCSS('height', page.viewportSize().width < 768 ? '104px' : '166px');
 				await expect(card.locator('.catalog-card__buy')).toBeVisible();
 				await expect(card.locator('.catalog-card__quick-buy')).toBeVisible();
-				if (isMobilePaper) await expect(card.locator('.catalog-card__quick-buy')).toHaveCSS('border-radius', '8px');
+				if (isMobilePaper) {
+					await expect(card.locator('.catalog-card__quick-buy')).toHaveCSS('border-radius', '8px');
+					const label = card.locator('.catalog-card__buy-label');
+					await expect(label).toBeVisible();
+					expect(await label.evaluate((node) => node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+				}
 			}
 		}
 

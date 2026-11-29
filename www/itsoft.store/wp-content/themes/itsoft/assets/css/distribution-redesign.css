@@ -1697,6 +1697,18 @@
 	line-height: 23px;
 }
 
+.distribution-taxonomy__description {
+	max-width: 76ch;
+	margin-top: 28px;
+	color: #655e70;
+	font-size: 15px;
+	line-height: 23px;
+	overflow-wrap: anywhere;
+}
+
+.distribution-taxonomy__description > :first-child { margin-top: 0; }
+.distribution-taxonomy__description > :last-child { margin-bottom: 0; }
+
 .distribution-archive .distribution-tools,
 .distribution-taxonomy .distribution-tools {
 	display: grid;

@@ -165,8 +165,10 @@ test('product reviews reject guests in both the interface and WooCommerce submis
 	test.skip(!['localhost', '127.0.0.1', '[::1]'].includes(new URL(page.url()).hostname), 'Local submission guard fixture only');
 	const productReviews = page.locator('[data-product-reviews]');
 	const productId = await productReviews.getAttribute('data-product-id');
-	await productReviews.getByRole('link', { name: /Оставить первый отзыв|Написать отзыв/u }).click();
-	await expect(productReviews.locator('.product-reviews__verify-notice')).toBeVisible();
+	await expect(productReviews.getByRole('button', { name: /Оставить первый отзыв|Написать отзыв/u })).toHaveCount(0);
+	const notice = productReviews.locator('.product-reviews__verify-notice');
+	await expect(notice).toBeVisible();
+	await expect(notice.getByRole('link', { name: 'Войти в личный кабинет' })).toHaveAttribute('href', /\/my-account\/?$/u);
 	await expect(productReviews.getByRole('button', { name: 'Отправить отзыв' })).toHaveCount(0);
 	const response = await page.request.post('/wp-comments-post.php', {
 		form: { comment_post_ID: productId, author: 'Local verification', email: 'local-review-guard@example.invalid', comment: 'Anonymous review guard', rating: '5' },

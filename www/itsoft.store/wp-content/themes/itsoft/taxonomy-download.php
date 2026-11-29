@@ -7,9 +7,12 @@
 
 get_header();
 
-$current_term = get_queried_object();
-$term_desc_full = $current_term instanceof WP_Term ? term_description( $current_term->term_id, 'download' ) : '';
-$term_desc      = $term_desc_full ? wp_trim_words( wp_strip_all_tags( $term_desc_full ), 38, '…' ) : '';
+$current_term     = get_queried_object();
+$term_description = $current_term instanceof WP_Term ? term_description( $current_term->term_id, 'download' ) : '';
+$use_short_intro  = $current_term instanceof WP_Term && in_array( $current_term->slug, array( 'microsoft-office', 'ofisnye-prilozheniya' ), true );
+$intro            = ! $use_short_intro && $term_description
+	? wp_trim_words( wp_strip_all_tags( $term_description ), 38, '…' )
+	: __( 'Выберите установочный файл для нужной версии программы.', 'itsoft' );
 $term_url = $current_term instanceof WP_Term ? get_term_link( $current_term ) : '';
 $term_url = is_string( $term_url ) && '' !== $term_url ? $term_url : get_post_type_archive_link( 'distribution' );
 $searching = '' !== itsoft_distribution_search_text();
@@ -22,11 +25,7 @@ $searching = '' !== itsoft_distribution_search_text();
 
 		<header class="distribution-page-head">
 			<h1><?php single_term_title(); ?></h1>
-			<?php if ( $term_desc ) : ?>
-				<p class="distribution-page-head__description"><?php echo esc_html( $term_desc ); ?></p>
-			<?php else : ?>
-				<p><?php esc_html_e( 'Выберите установочный файл для нужной версии программы.', 'itsoft' ); ?></p>
-			<?php endif; ?>
+			<p class="distribution-page-head__description"><?php echo esc_html( $intro ); ?></p>
 		</header>
 
 		<?php get_template_part( 'template-parts/distribution-search-form', null, [ 'action' => $term_url ] ); ?>
@@ -45,6 +44,9 @@ $searching = '' !== itsoft_distribution_search_text();
 			<?php get_template_part( 'template-parts/distribution-search-empty', null, [ 'clear_url' => $term_url ] ); ?>
 		<?php else : ?>
 			<div class="distribution-empty"><h2><?php esc_html_e( 'В этой категории пока нет доступных файлов', 'itsoft' ); ?></h2><p><?php esc_html_e( 'Мы добавим дистрибутивы после проверки источников.', 'itsoft' ); ?></p></div>
+		<?php endif; ?>
+		<?php if ( $use_short_intro && $term_description && trim( wp_strip_all_tags( $term_description ) ) !== $intro ) : ?>
+			<div class="distribution-taxonomy__description"><?php echo wp_kses_post( $term_description ); ?></div>
 		<?php endif; ?>
 	</div>
 </main>

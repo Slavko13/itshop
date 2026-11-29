@@ -81,6 +81,11 @@ test('header search uses only the selectable suggestions for the current layout'
 	await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
 	await search.locator('.search-suggestions__all').click();
 	await expect(page.getByRole('heading', { name: 'Результаты поиска', exact: true })).toBeVisible();
+	const count = page.locator('.itsoft-search__count');
+	await expect(count).toHaveText(/найдено?\s+[\d\s]+результат(?:а|ов)?\./u);
+	const match = (await count.textContent()).match(/(\d+)\s+(результат(?:а|ов)?)/u);
+	const expectedForm = { one: 'результат', few: 'результата', many: 'результатов' }[new Intl.PluralRules('ru').select(Number(match[1]))];
+	expect(match[2]).toBe(expectedForm);
 	const images = page.locator('.itsoft-search .catalog-card__image-link .catalog-card__image');
 	expect(await images.count()).toBeGreaterThan(0);
 	for (const image of await images.all()) {
@@ -93,6 +98,37 @@ test('header search uses only the selectable suggestions for the current layout'
 	if (await cookieClose.isVisible()) await cookieClose.click();
 	await page.locator('.itsoft-search__pagination').getByRole('link', { name: /Дальше/ }).click();
 	await expect(page.locator('.itsoft-search__pagination .current')).toHaveText('2');
+});
+
+test('footer legal links match the headings of their destination documents', async ({ page }) => {
+	await page.goto('/');
+	const documents = page.locator('.footer__docs');
+	const links = [];
+	for (const [name, path] of [['Пользовательское соглашение', '/terms/'], ['Политика конфиденциальности', '/privacy/'], ['Оферта', '/offer/']]) {
+		const link = documents.getByRole('link', { name, exact: true });
+		await expect(link).toBeVisible();
+		const href = await link.getAttribute('href');
+		expect(new URL(href, page.url()).pathname).toBe(path);
+		links.push({ name, href });
+	}
+	for (const { name, href } of links) {
+		await page.goto(href);
+		await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+	}
+});
+
+test('the homepage and footer use the same article archive', async ({ page }) => {
+	await page.goto('/');
+	const homepageLinks = page.locator('.useful-articles :is(a.btn-show-all, a.useful-articles__show-more)');
+	const footerLink = page.locator('#site-footer').getByRole('link', { name: 'Полезные статьи', exact: true });
+	await expect(footerLink).toHaveAttribute('href', /\/articles\/$/u);
+	await expect(homepageLinks.filter({ visible: true })).toHaveAttribute('href', await footerLink.getAttribute('href'));
+	await page.goto(await footerLink.getAttribute('href'));
+	const articles = page.locator('.articles-paper--index .articles-paper__card');
+	await expect(articles.first().getByRole('link', { name: 'Читать статью' })).toBeVisible();
+	const target = await articles.first().getByRole('link', { name: 'Читать статью' }).getAttribute('href');
+	await page.goto(target);
+	await expect(page.locator('.article-paper h1')).toBeVisible();
 });
 
 test('not-found page returns 404 and offers a working search', async ({ page }) => {

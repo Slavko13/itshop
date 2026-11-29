@@ -45,7 +45,7 @@ $rendered_category_index = 0;
         <div>
             <h2 class="shop-cats__title" id="home-categories-title"><?php esc_html_e( 'Каталог лицензий', 'itsoft' ); ?></h2>
         </div>
-        <p><?php esc_html_e( 'Перейдите сразу к нужной линейке программ и версиям.', 'itsoft' ); ?></p>
+        <p><?php esc_html_e( 'Перейдите сразу к нужной линейке программ и версий', 'itsoft' ); ?></p>
     </div>
     
     <div class="shop-cats__list">

@@ -147,6 +147,8 @@
 	gap: 18px;
 }
 
+.article-paper__crumb-short { display: none; }
+
 .article-paper {
 	padding-bottom: 52px;
 }
@@ -383,6 +385,9 @@
 	.article-paper__header {
 		gap: 12px;
 	}
+
+	.article-paper__crumb-full { display: none; }
+	.article-paper__crumb-short { display: inline; }
 
 	.article-paper { padding-bottom: 36px; }
 	.article-paper__shell { gap: 18px; }

@@ -174,38 +174,51 @@
 	list-style: none !important;
 }
 
-.checkout-page--form #payment ul.payment_methods li {
-	display: grid;
-	grid-template-columns: 18px minmax(0, 1fr);
-	gap: 5px 10px;
-	align-items: start;
+.checkout-page--form #payment ul.payment_methods > li {
 	margin: 0;
-	padding: 16px;
+	padding: 0;
 	border: 0;
-	border-radius: 10px;
-	background: #f0ebff;
 	list-style: none outside none !important;
 	text-align: left;
 }
 
-.checkout-page--form #payment ul.payment_methods li::before,
-.checkout-page--form #payment ul.payment_methods li::marker {
+.checkout-page--form #payment ul.payment_methods > .wc_payment_method {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	gap: 5px 10px;
+	align-items: start;
+	padding: 16px;
+	border-radius: 10px;
+	background: #f0ebff;
+}
+
+.checkout-page--form #payment ul.payment_methods > li:not(.wc_payment_method) {
+	display: block;
+}
+
+.checkout-page--form #payment ul.payment_methods > li:not(.wc_payment_method) > .woocommerce-info {
+	margin: 0;
+	overflow-wrap: break-word;
+}
+
+.checkout-page--form #payment ul.payment_methods > li::before,
+.checkout-page--form #payment ul.payment_methods > li::marker {
 	display: none !important;
 	content: none !important;
 }
 
-.checkout-page--form #payment ul.payment_methods li + li {
+.checkout-page--form #payment ul.payment_methods > li + li {
 	margin-top: 8px;
 }
 
-.checkout-page--form #payment ul.payment_methods li label {
+.checkout-page--form #payment ul.payment_methods > .wc_payment_method > label {
 	grid-column: 2;
 	color: #242130;
 	font-size: 14px;
 	font-weight: 700;
 }
 
-.checkout-page--form #payment ul.payment_methods li input {
+.checkout-page--form #payment ul.payment_methods > .wc_payment_method > .input-radio {
 	display: block !important;
 	position: static;
 	grid-column: 1;
@@ -223,11 +236,11 @@
 	cursor: pointer;
 }
 
-.checkout-page--form #payment ul.payment_methods li input:checked {
+.checkout-page--form #payment ul.payment_methods > .wc_payment_method > .input-radio:checked {
 	background: radial-gradient(circle, #7042ed 0 4px, #fff 5px);
 }
 
-.checkout-page--form #payment ul.payment_methods li input:focus-visible {
+.checkout-page--form #payment ul.payment_methods > .wc_payment_method > .input-radio:focus-visible {
 	outline: 3px solid rgba(112, 66, 237, 0.2);
 	outline-offset: 2px;
 }

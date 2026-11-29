@@ -11,7 +11,7 @@
 
                 <div class="footer__contacts">
                     <a href="tel:+79934796500" class="footer__tel">+7 993 479 6500</a>
-                    <a href="https://t.me/itsoft_help" class="footer__telegram" target="_blank" rel="noopener">Написать в Telegram <span aria-hidden="true">→</span></a>
+                    <a href="https://t.me/itsoft_help" class="footer__telegram" target="_blank" rel="noopener">Написать в Telegram <span class="footer__telegram-arrow" aria-hidden="true"></span></a>
                 </div>
 
                 <div class="footer__work work">
@@ -78,7 +78,7 @@
 
             <nav class="footer__docs docs">
                 <ul class="docs__list">
-                    <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/terms/' ) ); ?>">Согласие на обработку персональных данных</a></li>
+                    <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/terms/' ) ); ?>"><?php esc_html_e( 'Пользовательское соглашение', 'itsoft' ); ?></a></li>
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/privacy/' ) ); ?>">Политика конфиденциальности</a></li>
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/offer/' ) ); ?>">Оферта</a></li>
                 </ul>

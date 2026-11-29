@@ -1,51 +1,16 @@
 /* global jQuery */
 ( () => {
 	'use strict';
+	let isRefreshing = false;
 
-	const mountEmptyState = ( page ) => {
-		const host = page.querySelector( '.cart-page__woocommerce' );
-		const template = page.querySelector( '#itsoft-cart-empty-template' );
-
-		if ( ! host || ! template ) {
-			return false;
-		}
-
-		const wooRoot = document.createElement( 'div' );
-		wooRoot.className = 'woocommerce';
-		wooRoot.appendChild( template.content.cloneNode( true ) );
-		host.replaceChildren( wooRoot );
-
-		return true;
-	};
-
-	const syncCartPageState = ( forceEmpty = false ) => {
+	const syncCartPageState = () => {
 		const page = document.querySelector( '.cart-page' );
 
 		if ( ! page ) {
 			return;
 		}
 
-		// Some WooCommerce fragment refreshes emit wc_cart_emptied while a
-		// variation is still present in the server cart. Never replace a valid
-		// rendered cart when the authoritative header count is non-zero.
-		const headerCount = Number.parseInt(
-			document.querySelector( '[data-cart-count]' )?.textContent || '0',
-			10
-		);
-		if ( forceEmpty && Number.isFinite( headerCount ) && headerCount > 0 ) {
-			forceEmpty = false;
-		}
-
-		let emptyState = page.querySelector( '.cart-empty-state' );
-		const cartForm = page.querySelector( '.woocommerce-cart-form' );
-		const wooRoot = page.querySelector( '.cart-page__woocommerce > .woocommerce' );
-
-		if ( ! emptyState && ! cartForm && ( forceEmpty || ! wooRoot ) ) {
-			mountEmptyState( page );
-			emptyState = page.querySelector( '.cart-empty-state' );
-		}
-
-		const isEmpty = Boolean( emptyState );
+		const isEmpty = Boolean( page.querySelector( '.cart-empty-state' ) );
 		const lead = page.querySelector( '.cart-page__lead' );
 		const hero = page.querySelector( '.cart-page__hero' );
 
@@ -64,15 +29,39 @@
 		}
 	};
 
+	const refreshCartPage = ( event ) => {
+		const page = document.querySelector( '[data-cart-page-url]' );
+		const count = event.detail;
+		if ( ! page || ! Number.isInteger( count ) || count < 0 ) return;
+
+		const hasCart = Boolean( page.querySelector( '.woocommerce-cart-form .cart_item' ) );
+		const currentUrl = new URL( window.location.href );
+		const refreshParam = 'itsoft-cart-refresh';
+		if ( hasCart === ( count > 0 ) ) {
+			if ( currentUrl.searchParams.has( refreshParam ) ) {
+				currentUrl.searchParams.delete( refreshParam );
+				window.history.replaceState( window.history.state, '', currentUrl );
+			}
+			return;
+		}
+
+		if ( isRefreshing || currentUrl.searchParams.has( refreshParam ) ) return;
+		const cartUrl = new URL( page.dataset.cartPageUrl, currentUrl );
+		cartUrl.searchParams.set( refreshParam, '1' );
+		isRefreshing = true;
+		window.location.replace( cartUrl );
+	};
+
 	const onReady = () => {
 		syncCartPageState();
+		document.addEventListener( 'itsoft/cart-session', refreshCartPage );
+		window.addEventListener( 'pageshow', ( event ) => {
+			if ( event.persisted ) window.location.reload();
+		} );
 
 		if ( window.jQuery && document.body ) {
 			jQuery( document.body )
-				.on( 'wc_cart_emptied', () => {
-					window.requestAnimationFrame( () => syncCartPageState( true ) );
-				} )
-				.on( 'updated_wc_div', () => {
+				.on( 'wc_cart_emptied updated_wc_div', () => {
 					window.requestAnimationFrame( () => syncCartPageState() );
 				} );
 		}

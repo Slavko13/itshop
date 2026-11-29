@@ -245,7 +245,7 @@ add_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archiv
 						<div class="catalog-filters__results" aria-live="polite">
 							<?php if ( $has_products ) : ?>
 								<strong><?php echo esc_html( $is_catalog_search ? __( 'Результаты поиска', 'itsoft' ) : ( $is_shop_archive ? __( 'Все товары', 'itsoft' ) : ( $is_office_root ? __( 'Все товары Office', 'itsoft' ) : __( 'Товары', 'itsoft' ) ) ) ); ?></strong>
-								<span><?php echo esc_html( sprintf( _n( '%s товар', '%s товаров', $product_count, 'itsoft' ), number_format_i18n( $product_count ) ) ); ?></span>
+								<span><?php echo esc_html( sprintf( itsoft_plural_form( $product_count, array( __( '%s товар', 'itsoft' ), __( '%s товара', 'itsoft' ), __( '%s товаров', 'itsoft' ) ) ), number_format_i18n( $product_count ) ) ); ?></span>
 							<?php endif; ?>
 						</div>
 						<div class="catalog-filters__ordering">

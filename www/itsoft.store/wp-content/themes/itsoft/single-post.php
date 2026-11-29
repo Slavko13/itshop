@@ -35,14 +35,23 @@ while ( have_posts() ) :
 	}
 	$related = new WP_Query( $related_args );
 	$related_posts = $related->posts;
-	$paper_cover = itsoft_get_paper_archive_cover( (string) get_post_field( 'post_name', $current_id ) );
+	$post_slug       = (string) get_post_field( 'post_name', $current_id );
+	$paper_cover     = itsoft_get_paper_archive_cover( $post_slug );
+	$windows_offline = 'ustanovka-windows-11-bez-interneta-i-akkaunta-microsoft' === $post_slug;
+	$breadcrumbs_args = [];
+	if ( $windows_offline ) {
+		$breadcrumbs_args['title_patt'] = sprintf(
+			'<li class="breadcrumbs__item breadcrumbs__item_current" aria-current="page"><span class="breadcrumbs__current"><span class="article-paper__crumb-full" itemprop="name">%%s</span><span class="article-paper__crumb-short">%s</span></span></li>',
+			esc_html__( 'Windows 11', 'itsoft' )
+		);
+	}
 	?>
 	<main class="article-paper">
 		<div class="grid-container article-paper__shell">
 			<header class="article-paper__header">
 				<nav class="breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
 					<?php if ( function_exists( 'kama_breadcrumbs' ) ) : ?>
-						<?php kama_breadcrumbs( ' ' ); ?>
+						<?php kama_breadcrumbs( ' ', [], $breadcrumbs_args ); ?>
 					<?php endif; ?>
 				</nav>
 				<h1><?php the_title(); ?></h1>
@@ -61,7 +70,21 @@ while ( have_posts() ) :
 					<?php if ( $paper_cover ) : ?>
 						<img class="article-paper__feature" src="<?php echo esc_url( $paper_cover['src'] ); ?>" width="792" height="520" alt="" fetchpriority="high" decoding="async">
 					<?php endif; ?>
-					<?php the_content(); ?>
+					<?php
+					$legacy_cover_id = $windows_offline && $paper_cover ? get_post_thumbnail_id( $current_id ) : 0;
+					if ( $legacy_cover_id ) {
+						// The Paper cover replaces the featured image embedded before the introduction.
+						$remove_legacy_cover = static function ( $content ) use ( $legacy_cover_id ) {
+							$pattern = '~\A(\s*<p\b[^>]*>\s*)<img\b(?=[^>]*\sclass\s*=\s*["\'][^"\']*\bwp-image-' . absint( $legacy_cover_id ) . '\b)[^>]*>~i';
+							return preg_replace( $pattern, '$1', $content, 1 ) ?? $content;
+						};
+						add_filter( 'the_content', $remove_legacy_cover, 8 );
+						the_content();
+						remove_filter( 'the_content', $remove_legacy_cover, 8 );
+					} else {
+						the_content();
+					}
+					?>
 					<nav class="article-paper__pager" aria-label="<?php esc_attr_e( 'Навигация по статьям', 'itsoft' ); ?>">
 						<a href="<?php echo esc_url( $archive_url ); ?>">← <?php esc_html_e( 'Все статьи', 'itsoft' ); ?></a>
 						<?php if ( $next ) : ?>

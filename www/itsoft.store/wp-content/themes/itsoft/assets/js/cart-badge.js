@@ -32,6 +32,7 @@
 
 			const options = {
 				method,
+				cache: 'no-store',
 				headers: {
 					'Content-Type': 'application/json',
 				},
@@ -143,6 +144,7 @@
 			try {
 				const cart = await this.api.getCart();
 				this.applyCart( cart );
+				document.dispatchEvent( new CustomEvent( 'itsoft/cart-session', { detail: cart?.items_count } ) );
 			} catch ( error ) {
 				console.warn( '[CartBadge] unable to refresh cart', error );
 			} finally {

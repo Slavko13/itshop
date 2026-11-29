@@ -13,7 +13,7 @@ $shop_url = function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'shop' ) > 0
 ?>
 
 <h1 class="cart-empty-state__title"><?php esc_html_e( 'Корзина', 'itsoft' ); ?></h1>
-<section class="cart-empty cart-empty-state" aria-labelledby="cart-empty-title">
+<section class="cart-empty cart-empty-state wc-empty-cart-message" aria-labelledby="cart-empty-title">
 	<div class="cart-empty-state__body">
 		<div class="cart-empty-state__visual" aria-hidden="true">
 			<svg class="cart-empty-state__desktop" width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">

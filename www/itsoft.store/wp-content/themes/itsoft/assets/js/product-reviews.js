@@ -187,6 +187,14 @@
 
 		updateAriaState();
 
+		if (toggle instanceof HTMLButtonElement) {
+			toggle.addEventListener('click', () => {
+				formWrapper.toggleAttribute('hidden');
+				updateAriaState();
+			});
+			return;
+		}
+
 		const scrollToForm = () => {
 			const target = formWrapper.querySelector('#review_form') || formWrapper;
 

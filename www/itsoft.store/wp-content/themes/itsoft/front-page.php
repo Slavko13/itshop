@@ -1,5 +1,5 @@
 <?php get_header(); ?>
-    <div class="grid-container">
+    <main class="home-layout">
         <div class="home-main">
 
             <?php get_template_part( 'template-parts/shop-categories' ); ?>
@@ -15,5 +15,5 @@
                 <span class="home-store-note__mobile"><?php esc_html_e( 'В Айтисофт можно выбрать ключи для программ Microsoft. Цифровая лицензия приходит на e-mail после оплаты.', 'itsoft' ); ?></span>
             </p>
         </div>
-    </div>
+    </main>
 <?php get_footer(); ?>

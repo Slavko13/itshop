@@ -128,6 +128,53 @@ test('download archives reuse existing covers and keep mobile detail actions on 
 	}
 });
 
+test('the Windows 11 article starts its introduction just after the Paper cover', async ({ page }) => {
+	const response = await page.goto('/stati/ustanovka-windows-11-bez-interneta-i-akkaunta-microsoft/');
+	expect(response?.status()).toBe(200);
+	const content = page.locator('.article-paper__content');
+	const cover = content.locator('.article-paper__feature');
+	const introduction = content.locator(':scope > p').filter({ hasText: 'При установке Windows 11' });
+	await expect(cover).toBeVisible();
+	await expect(introduction).toBeVisible();
+	await expect(introduction.locator('img')).toHaveCount(0);
+	await expect(content.getByText(/Подключение к Интернету/).first()).toBeVisible();
+	const coverBox = await cover.boundingBox();
+	const introBox = await introduction.boundingBox();
+	const gap = introBox.y - coverBox.y - coverBox.height;
+	expect(gap).toBeGreaterThanOrEqual(0);
+	expect(gap).toBeLessThanOrEqual(24);
+	const currentCrumb = page.locator('.article-paper__header .breadcrumbs__current > span:visible');
+	if (page.viewportSize().width < 768) {
+		await expect(currentCrumb).toHaveText('Windows 11');
+	} else {
+		await expect(currentCrumb).toHaveText('Установка Windows 11 без Интернета и аккаунта Microsoft');
+	}
+});
+
+test('Office download categories show the list before the published description', async ({ page }) => {
+	const introText = 'Выберите установочный файл для нужной версии программы.';
+	for (const [slug, category] of [['microsoft-office', 'Microsoft Office'], ['ofisnye-prilozheniya', 'Офисные приложения']]) {
+		const response = await page.goto(`/download/${slug}/`);
+		expect(response?.status()).toBe(200);
+		const intro = page.locator('.distribution-page-head__description');
+		await expect(intro).toHaveText(introText);
+		const search = page.getByRole('search', { name: 'Поиск дистрибутивов' });
+		await expect(search).toBeVisible();
+		const activeCategory = page.locator('.distribution-paper-tabs [aria-current="page"]');
+		await expect(activeCategory).toHaveText(category);
+		const list = page.locator('.distribution-paper-list');
+		await expect(list.locator('.distribution-card__title').first()).toBeInViewport();
+		const description = page.locator('.distribution-taxonomy__description');
+		const positions = await Promise.all([intro, search, activeCategory, list, description].map((element) => element.boundingBox()));
+		const [introBox, searchBox, categoryBox, listBox, descriptionBox] = positions;
+		expect(searchBox.y - introBox.y - introBox.height).toBeLessThanOrEqual(32);
+		expect(searchBox.y).toBeLessThan(categoryBox.y);
+		expect(categoryBox.y).toBeLessThan(listBox.y);
+		expect(descriptionBox.y).toBeGreaterThan(listBox.y + listBox.height);
+		expect((await description.innerText()).trim().length).toBeGreaterThan(introText.length);
+	}
+});
+
 test('distribution search submits the archive query and preserves the selected category', async ({ page }) => {
 	await page.goto('/download/');
 	const input = page.getByRole('searchbox', { name: 'Название программы' });

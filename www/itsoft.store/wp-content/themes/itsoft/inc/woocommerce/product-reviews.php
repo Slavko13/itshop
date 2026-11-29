@@ -53,13 +53,13 @@ final class Itsoft_Product_Reviews {
 			return;
 		}
 
-		$theme_version = wp_get_theme()->get( 'Version' );
+		$script_path = get_template_directory() . '/assets/js/product-reviews.js';
 
 		wp_enqueue_script(
 			'itsoft-product-reviews',
 			get_template_directory_uri() . '/assets/js/product-reviews.js',
 			[ 'jquery' ],
-			$theme_version,
+			file_exists( $script_path ) ? (string) filemtime( $script_path ) : wp_get_theme()->get( 'Version' ),
 			true
 		);
 
