@@ -13,9 +13,7 @@ do_action( 'woocommerce_before_lost_password_confirmation_message' );
 
 <div class="account-recovery account-recovery--sent" data-recovery-state="sent">
 	<section class="account-recovery__card">
-		<span class="account-recovery__icon" aria-hidden="true">
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 7L12 12.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		</span>
+		<?php get_template_part( 'template-parts/account/recovery-icon' ); ?>
 		<h2>Ссылка для восстановления</h2>
 		<p class="account-recovery__intro">Если аккаунт есть, на указанный адрес придёт письмо со ссылкой.</p>
 		<p class="account-recovery__note">Не нашли письмо? Проверьте «Спам» или запросите ссылку ещё раз.</p>

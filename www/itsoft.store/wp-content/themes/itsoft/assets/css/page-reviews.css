@@ -1,6 +1,6 @@
 /** Paper-aligned customer reviews page. */
 .reviews-paper{padding:28px 0 56px;background:#fbfafd;color:#211936}.reviews-paper__shell{display:flex!important;flex-direction:column;gap:28px}.reviews-paper .breadcrumbs{margin:0}.reviews-paper__intro{display:flex;flex-direction:column;gap:10px}.reviews-paper__intro h1{margin:0;font-size:36px;font-weight:600;line-height:44px;letter-spacing:-1px}.reviews-paper__intro p{margin:0;color:#655e70;font-size:16px;line-height:25px}.reviews-paper__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.reviews-paper__reviews-column{display:flex;min-width:0;flex-direction:column;gap:20px}.reviews-paper__reviews-card,.page-reviews__form-card{box-sizing:border-box;min-width:0;border:1px solid #eeeaf3;border-radius:18px;background:#fff}.reviews-paper__reviews-card{padding:26px 28px 28px}.reviews-paper__reviews-card>header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:20px;border-bottom:1px solid #eeeaf3}.reviews-paper__reviews-card h2,.reviews-paper__external h2,.page-reviews__form-card>h2{margin:0;color:#211936;font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.4px}.reviews-paper__reviews-card>header>span{color:#716a80;font-size:14px;line-height:20px}.reviews-paper .product-reviews__list{display:flex;margin:0;flex-direction:column;gap:0}.reviews-paper .review-card{padding:22px 0 0;border:0;border-radius:0;box-shadow:none;background:transparent}.reviews-paper .review-card+.review-card{margin-top:22px;border-top:1px solid #eeeaf3}.reviews-paper .review-card__header{display:flex;align-items:center;gap:12px}.reviews-paper .review-card__avatar{width:42px;height:42px;border-radius:50%;background:#e7f3e9;color:#38704a;font-size:18px}.reviews-paper .review-card__meta{display:grid;min-width:0;flex:1;grid-template-columns:1fr auto;gap:3px 12px}.reviews-paper .review-card__author{grid-column:1;grid-row:1}.reviews-paper .review-card__email{font-size:14px;font-weight:500}.reviews-paper .review-card__verified{display:none}.reviews-paper .review-card__rating{grid-column:2;grid-row:1/span 2;align-self:center}.reviews-paper .review-card__star svg{width:18px;height:18px}.reviews-paper .review-card__product{grid-column:1;grid-row:3;margin-top:16px;font-size:14px;line-height:21px}.reviews-paper .review-card__content{display:flex;margin-top:16px;flex-direction:column;gap:12px;font-size:18px;line-height:27px}.reviews-paper .review-card__content p{margin:0}.reviews-paper .review-card__time{order:-1;color:#716a80;font-size:12px;line-height:18px}.reviews-paper .product-reviews__footer{display:flex;margin-top:20px;align-items:center;flex-direction:column;gap:10px}.reviews-paper .product-reviews__more{width:auto;height:40px;min-height:40px;padding:0 16px;border:1px solid #d8ccf4;border-radius:8px;background:#fff;color:#6540cf;font-size:14px;font-weight:500}.reviews-paper__external{display:flex;padding:22px 28px;align-items:center;justify-content:space-between;gap:20px;border-radius:16px;background:#f2edfd}.reviews-paper__external p{margin:4px 0 0;color:#655e70;font-size:14px;line-height:21px}.reviews-paper__external>a{display:inline-flex;height:40px;padding:0 14px;align-items:center;gap:8px;border:1px solid #d8ccf4;border-radius:8px;background:#fff;color:#6540cf;font-size:14px;font-weight:500;white-space:nowrap}.page-reviews__form-card{display:flex;padding:26px 28px 28px;flex-direction:column;gap:20px}.page-reviews__form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 16px}.page-reviews__field,.page-reviews__rating-field{display:flex;min-width:0;flex-direction:column;gap:7px;color:#211936;font-size:14px;font-weight:500;line-height:20px}.page-reviews__field b,.page-reviews__rating-field b{color:#7045e8}.page-reviews__field--product,.page-reviews__field--comment,.page-reviews__rating-field{grid-column:1/-1}.page-reviews__field input,.page-reviews__field select,.page-reviews__field textarea{box-sizing:border-box;width:100%;min-height:46px;padding:11px 14px;border:1px solid #dcd7e5;border-radius:8px;outline:0;background:#fff;color:#211936;font:400 14px/21px Inter,system-ui,sans-serif}.page-reviews__field textarea{min-height:104px;resize:vertical}.page-reviews__field input:focus,.page-reviews__field select:focus,.page-reviews__field textarea:focus{border-color:#7045e8;box-shadow:0 0 0 3px rgba(112,69,232,.1)}.page-reviews__rating-field{flex-direction:row;align-items:center;justify-content:space-between}.page-reviews__stars{display:flex;direction:rtl;gap:4px}.page-reviews__stars input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.page-reviews__stars label{display:flex;width:36px;height:40px;align-items:center;justify-content:center;color:#8d849e;font-size:32px;font-weight:400;line-height:1;cursor:pointer}.page-reviews__stars label:hover,.page-reviews__stars label:hover~label,.page-reviews__stars input:checked~label,.page-reviews__stars input:focus-visible+label{color:#7045e8}.page-reviews__form-footer{display:flex;padding-top:16px;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #eeeaf3}.page-reviews__form-footer p{max-width:265px;margin:0;color:#716a80;font-size:14px;line-height:21px}.page-reviews__submit{display:inline-flex;height:46px;min-height:46px;padding:0 20px;align-items:center;justify-content:center;border:0;border-radius:8px;background:#7045e8;color:#fff;font-size:14px;font-weight:500;cursor:pointer}.page-reviews__submit:hover,.page-reviews__submit:focus-visible{background:#5e34d3}.page-reviews__form-notice{padding:16px;border:1px solid #d8ccf4;border-radius:10px;background:#f2edfd;color:#211936;font-size:14px;line-height:21px}.reviews-paper__mobile-summary{display:none}
-@media(max-width:767px){.reviews-paper{padding:24px 0 34px}.reviews-paper__shell{gap:20px}.reviews-paper__intro h1{font-size:28px;line-height:34px;letter-spacing:-.6px}.reviews-paper__intro p{display:none}.reviews-paper__mobile-summary{display:flex;padding:24px;flex-direction:column;gap:18px;border-radius:18px;background:#fff}.reviews-paper__mobile-summary>span:first-child{align-self:flex-start;padding:5px 10px;border-radius:999px;background:#f2edfd;color:#7045e8;font-size:12px;font-weight:600;line-height:16px}.reviews-paper__mobile-summary strong{font-size:20px;font-weight:600;line-height:27px}.reviews-paper__mobile-summary a,.reviews-paper__mobile-link{color:#7045e8;font-size:14px;font-weight:500;line-height:20px}.reviews-paper__layout{display:block}.reviews-paper__reviews-column{display:none}.page-reviews__form-card{padding:24px;gap:18px;border:0;border-radius:18px}.page-reviews__form-card>h2{font-size:20px;font-weight:500;line-height:28px}.page-reviews__form-grid{display:flex;flex-direction:column;gap:16px}.page-reviews__field--product{display:none}.page-reviews__field--author{order:1}.page-reviews__field--email{order:2}.page-reviews__field--comment{order:3}.page-reviews__rating-field{order:4;align-items:flex-start;flex-direction:column;gap:6px}.page-reviews__rating-field>span{display:none}.page-reviews__stars{direction:rtl;transform:translateX(-4px)}.page-reviews__stars label{width:26px;height:28px;font-size:26px}.page-reviews__field input,.page-reviews__field select,.page-reviews__field textarea{min-height:46px}.page-reviews__field textarea{min-height:46px;max-height:96px}.page-reviews__form-footer{padding:0;border:0}.page-reviews__form-footer p{display:none}.page-reviews__submit{width:100%}}
+@media(max-width:767px){.reviews-paper{padding:24px 0 34px}.reviews-paper__shell{gap:20px}.reviews-paper__intro h1{font-size:28px;line-height:34px;letter-spacing:-.6px}.reviews-paper__intro p{display:none}.reviews-paper__mobile-summary{display:flex;padding:24px;flex-direction:column;gap:18px;border-radius:18px;background:#fff}.reviews-paper__mobile-summary>span:first-child{align-self:flex-start;padding:5px 10px;border-radius:999px;background:#f2edfd;color:#7045e8;font-size:12px;font-weight:600;line-height:16px}.reviews-paper__mobile-summary strong{font-size:20px;font-weight:600;line-height:27px}.reviews-paper__mobile-summary a,.reviews-paper__mobile-link{color:#7045e8;font-size:14px;font-weight:500;line-height:20px}.reviews-paper__layout{display:block}.reviews-paper__reviews-column{display:none}.page-reviews__form-card{padding:24px;gap:18px;border:0;border-radius:18px}.page-reviews__form-card>h2{font-size:20px;font-weight:500;line-height:28px}.page-reviews__form-grid{display:flex;flex-direction:column;gap:16px}.page-reviews__field--author{order:1}.page-reviews__field--email{order:2}.page-reviews__field--product{order:2}.page-reviews__field--comment{order:3}.page-reviews__rating-field{order:4;align-items:flex-start;flex-direction:column;gap:6px}.page-reviews__rating-field>span{display:none}.page-reviews__stars{direction:rtl;transform:translateX(-4px)}.page-reviews__stars label{width:26px;height:28px;font-size:26px}.page-reviews__field input,.page-reviews__field select,.page-reviews__field textarea{min-height:46px}.page-reviews__field textarea{min-height:46px;max-height:96px}.page-reviews__form-footer{padding:0;border:0}.page-reviews__form-footer p{display:none}.page-reviews__submit{width:100%}}
 
 .reviews-paper__title-mobile{display:none}
 .reviews-paper .review-card{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:12px;row-gap:16px}
@@ -23,5 +23,53 @@
 	.reviews-paper .review-card { column-gap: 8px; }
 	.reviews-paper .review-card__author { overflow-wrap: anywhere; }
 	.reviews-paper .review-card__star svg { width: 13px; height: 13px; }
-	.page-reviews__field--product { display: flex; }
+}
+@media (min-width: 768px) {
+	.page-reviews__field--author,
+	.page-reviews__field--email {
+		order: 1;
+	}
+}
+
+@media (max-width: 767px) {
+	.reviews-paper .page-reviews__form-card,
+	.reviews-paper .page-reviews__form-grid {
+		gap: 12px;
+	}
+
+	.reviews-paper .page-reviews__field {
+		--itsoft-field-min-height: 46px;
+		--itsoft-field-border: #e6e1eb;
+		--itsoft-field-radius: 8px;
+		gap: 5px;
+		font-size: 13px;
+		font-weight: 550;
+	}
+
+	.reviews-paper .page-reviews__field :is(input, select, textarea) {
+		padding-inline: 12px;
+		border-color: var(--itsoft-field-border);
+	}
+
+	.reviews-paper .page-reviews__field :is(input, select, textarea):focus {
+		border-color: #7045e8;
+	}
+
+	.reviews-paper .page-reviews__field :is(input, select) {
+		height: var(--itsoft-field-min-height);
+	}
+
+	.reviews-paper .page-reviews__field input[readonly] {
+		color: #716a80;
+	}
+
+	.reviews-paper .page-reviews__form-footer {
+		margin-top: 12px;
+	}
+
+	.reviews-paper .page-reviews__submit {
+		height: 44px;
+		min-height: 44px;
+		font-weight: 600;
+	}
 }

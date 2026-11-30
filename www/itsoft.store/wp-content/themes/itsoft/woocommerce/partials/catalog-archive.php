@@ -223,7 +223,8 @@ add_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archiv
 					<form class="catalog-filters__search" id="itsoft-catalog-search" role="search" method="get" action="<?php echo esc_url( $term_link ); ?>">
 						<label class="catalog-filters__field">
 							<span class="catalog-filters__icon" aria-hidden="true">
-								<?php echo itsoft_catalog_get_icon( $use_compact_category ? 'compact-search' : 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<span class="catalog-filters__icon-desktop"><?php echo itsoft_catalog_get_icon( $use_compact_category ? 'compact-search' : 'archive-search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+								<span class="catalog-filters__icon-mobile"><?php echo itsoft_catalog_get_icon( 'compact-search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
 							</span>
 							<span class="screen-reader-text"><?php esc_html_e( 'Поиск по каталогу', 'itsoft' ); ?></span>
 							<input class="catalog-filters__input" type="search" name="s" value="<?php echo esc_attr( $search_value ); ?>" placeholder="<?php esc_attr_e( 'Название программы', 'itsoft' ); ?>" autocomplete="off" />

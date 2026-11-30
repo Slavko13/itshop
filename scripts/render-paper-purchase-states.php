@@ -29,17 +29,15 @@ foreach ( array( 'waiting' => 'pending', 'failed' => 'failed', 'paid' => 'comple
 	$result[ $screen ] = wc_get_template_html( 'checkout/thankyou.php', array( 'order' => $preview ) );
 }
 
-$product_name = '';
-foreach ( $order->get_items() as $item ) {
-	$product_name = $item->get_name();
-	break;
-}
+$email_order = clone $order;
+$email_order->set_billing_email( 'anna@example.com' );
 
 $result['email'] = wc_get_template_html(
 	'emails/customer-license-key.php',
 	array(
-		'order'        => $order,
-		'license_rows' => array( array( 'product_name' => $product_name, 'key' => 'DEMO-OFFICE-2024' ) ),
+		'order'         => $email_order,
+		'license_rows'  => array( array( 'product_name' => 'Microsoft Office 2024 LTSC Professional Plus', 'key' => 'DEMO-OFFICE-2024' ) ),
+		'paper_preview' => array( 'subject_product' => 'Office 2024', 'order_number' => '1042' ),
 	),
 	'',
 	ITSOFT_LF_DIR . 'templates/'

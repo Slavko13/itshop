@@ -51,7 +51,11 @@ defined( 'ABSPATH' ) || exit;
 		do_action( 'woocommerce_proceed_to_checkout' );
 		add_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 );
 		?>
-		<a href="<?php echo esc_url( wc_get_checkout_url() ); ?>" class="checkout-button button alt wc-forward"><?php esc_html_e( 'Перейти к оформлению', 'itsoft' ); ?></a>
+		<a href="<?php echo esc_url( wc_get_checkout_url() ); ?>" class="checkout-button button alt wc-forward">
+			<span><?php esc_html_e( 'Перейти к оформлению', 'itsoft' ); ?></span>
+			<svg class="cart-action-arrow__desktop" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10h12m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			<span class="cart-action-arrow__mobile" aria-hidden="true">→</span>
+		</a>
 	</div>
 	<?php do_action( 'woocommerce_after_cart_totals' ); ?>
 </div>

@@ -69,6 +69,7 @@ do_action( 'woocommerce_before_customer_login_form' );
 			</div>
 
 			<?php if ( $registration_enabled ) : ?>
+				<?php $privacy_policy_url = get_privacy_policy_url() ?: home_url( '/privacy/' ); ?>
 				<div class="account-auth__panel<?php echo $register_active ? ' is-active' : ''; ?>" id="account-panel-register" role="tabpanel" aria-labelledby="account-tab-register" data-auth-panel="register">
 					<div class="account-auth__heading">
 						<span class="account-auth__register-mark" aria-hidden="true">*</span>
@@ -81,39 +82,42 @@ do_action( 'woocommerce_before_customer_login_form' );
 						<?php if ( 'no' === get_option( 'woocommerce_registration_generate_username' ) ) : ?>
 							<p class="woocommerce-form-row form-row form-row-wide">
 								<label for="reg_username">Имя пользователя <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
-								<input type="text" class="woocommerce-Input input-text" name="username" id="reg_username" autocomplete="username" value="<?php echo ! empty( $_POST['username'] ) ? esc_attr( wp_unslash( $_POST['username'] ) ) : ''; ?>" required aria-required="true">
+								<input type="text" class="woocommerce-Input input-text" name="username" id="reg_username" autocomplete="username" value="<?php echo isset( $_POST['username'] ) && is_string( $_POST['username'] ) ? esc_attr( wp_unslash( $_POST['username'] ) ) : ''; ?>" required aria-required="true">
 							</p>
 						<?php endif; ?>
 
 						<p class="woocommerce-form-row form-row form-row-wide">
 							<label for="reg_email">E-mail <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
-							<input type="email" class="woocommerce-Input input-text" name="email" id="reg_email" autocomplete="email" value="<?php echo ! empty( $_POST['email'] ) ? esc_attr( wp_unslash( $_POST['email'] ) ) : ''; ?>" placeholder="name@example.ru" required aria-required="true">
+							<input type="email" class="woocommerce-Input input-text" name="email" id="reg_email" autocomplete="email" value="<?php echo isset( $_POST['email'] ) && is_string( $_POST['email'] ) ? esc_attr( wp_unslash( $_POST['email'] ) ) : ''; ?>" placeholder="name@example.ru" required aria-required="true">
 						</p>
 
-						<?php if ( 'no' === get_option( 'woocommerce_registration_generate_password' ) ) : ?>
-							<p class="woocommerce-form-row form-row form-row-wide account-form__password">
-								<label for="reg_password">Пароль <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
-								<span class="account-form__password-control">
-									<input type="password" class="woocommerce-Input input-text" name="password" id="reg_password" autocomplete="new-password" required aria-required="true">
-									<?php get_template_part( 'template-parts/account/password-toggle', null, array( 'target' => 'reg_password' ) ); ?>
-								</span>
-							</p>
-						<?php else : ?>
-							<div class="account-form__notice">
-								<span class="account-form__notice-icon" aria-hidden="true">
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-										<rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7" />
-										<path d="M5 7L12 12.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-									</svg>
-								</span>
-								<p><?php esc_html_e( 'После регистрации отправим на этот адрес ссылку для создания пароля.', 'itsoft' ); ?></p>
-							</div>
-						<?php endif; ?>
+						<p class="woocommerce-form-row form-row form-row-wide account-form__password">
+							<label for="reg_password">Пароль <span class="required" aria-hidden="true">*</span><span class="screen-reader-text">Обязательное поле</span></label>
+							<span class="account-form__password-control">
+								<input type="password" class="woocommerce-Input input-text" name="password" id="reg_password" autocomplete="new-password" maxlength="4096" placeholder="Введите пароль" required aria-required="true">
+								<?php get_template_part( 'template-parts/account/password-toggle', null, array( 'target' => 'reg_password' ) ); ?>
+							</span>
+						</p>
 
-						<?php do_action( 'woocommerce_register_form' ); ?>
+						<div class="account-check account-form__consent">
+							<input type="checkbox" name="itsoft_registration_consent" id="reg_consent" value="1" aria-labelledby="reg_consent_text" required <?php checked( '1' === ( $_POST['itsoft_registration_consent'] ?? '' ) ); ?>>
+							<span id="reg_consent_text"><label for="reg_consent">Согласен с</label> <a href="<?php echo esc_url( $privacy_policy_url ); ?>">условиями обработки данных</a></span>
+						</div>
+
+						<?php
+						// The required checkbox links to the same policy. Keep other WooCommerce form extensions.
+						$privacy_notice_priority = has_action( 'woocommerce_register_form', 'wc_registration_privacy_policy_text' );
+						if ( false !== $privacy_notice_priority ) {
+							remove_action( 'woocommerce_register_form', 'wc_registration_privacy_policy_text', $privacy_notice_priority );
+						}
+						do_action( 'woocommerce_register_form' );
+						if ( false !== $privacy_notice_priority ) {
+							add_action( 'woocommerce_register_form', 'wc_registration_privacy_policy_text', $privacy_notice_priority );
+						}
+						?>
 
 						<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
-						<button type="submit" class="woocommerce-Button woocommerce-button button account-form__submit" name="register" value="Регистрация">Создать аккаунт</button>
+						<button type="submit" class="woocommerce-Button woocommerce-button button account-form__submit" name="register" value="Регистрация">Зарегистрироваться</button>
 						<p class="account-auth__switch">Уже есть аккаунт? <button type="button" data-auth-tab="login">Войти</button></p>
 						<?php do_action( 'woocommerce_register_form_end' ); ?>
 					</form>

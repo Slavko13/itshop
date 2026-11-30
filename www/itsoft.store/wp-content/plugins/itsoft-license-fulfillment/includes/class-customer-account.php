@@ -22,6 +22,7 @@ final class ITSoft_LF_Customer_Account {
 		add_filter( 'woocommerce_account_menu_items', array( $this, 'filter_menu_items' ) );
 		add_action( 'template_redirect', array( $this, 'redirect_address_endpoint' ) );
 		add_action( 'woocommerce_account_' . self::ENDPOINT . '_endpoint', array( $this, 'render_endpoint' ) );
+		add_action( 'itsoft_account_order_key_controls', array( $this, 'render_order_key_controls' ) );
 		add_filter( 'itsoft_account_license_count', array( $this, 'filter_license_count' ), 10, 2 );
 		add_action( 'wp_ajax_' . self::REVEAL_ACTION, array( $this, 'reveal_license_value' ) );
 	}
@@ -118,30 +119,68 @@ final class ITSoft_LF_Customer_Account {
 								</div>
 							</div>
 
-							<?php if ( 'issued' === $entry['state'] ) : ?>
-								<div class="account-license-entry__control" data-account-license-control data-state="hidden">
-									<code data-account-license-value><?php echo esc_html( $entry['masked'] ); ?></code>
-									<div class="account-license-entry__actions">
-										<button type="button" data-account-license-action data-assignment-id="<?php echo esc_attr( (string) $entry['assignment_id'] ); ?>" aria-expanded="false">Показать ключ</button>
-										<a href="<?php echo esc_url( home_url( '/download/' ) ); ?>">Активация →</a>
-									</div>
-									<div class="account-license-entry__copied" data-account-license-copied hidden>
-										<strong>Ключ скопирован</strong>
-										<span>Вставьте его в окне активации программы.</span>
-									</div>
-									<p class="account-license-entry__error" data-account-license-error role="alert" hidden></p>
-								</div>
-							<?php else : ?>
-								<div class="account-license-entry__pending">
-									<strong>Ключ готовится к выдаче</strong>
-									<span>Он появится здесь после подтверждения оплаты.</span>
-								</div>
-							<?php endif; ?>
+							<?php $this->render_entry_key( $entry ); ?>
 						</article>
 					<?php endforeach; ?>
 				</div>
 			</section>
 		<?php endif; ?>
+		<?php
+	}
+
+	public function render_order_key_controls( WC_Order $order ): void {
+		$customer_id = get_current_user_id();
+		if ( $customer_id < 1 || (int) $order->get_customer_id() !== $customer_id ) {
+			return;
+		}
+
+		$entries = $this->get_order_entries( $order );
+		if ( ! $entries ) {
+			return;
+		}
+
+		$this->enqueue_archive_interactions();
+		?>
+		<section class="account-order-detail__delivery" aria-labelledby="account-order-delivery-title">
+			<h2 id="account-order-delivery-title">Получение ключа</h2>
+			<p>Данные для активации доступны здесь после оплаты. Копию мы отправим на e-mail заказа.</p>
+			<div class="account-license-panel__list">
+				<?php foreach ( $entries as $entry ) : ?>
+					<div class="account-license-entry">
+						<?php if ( count( $entries ) > 1 ) : ?>
+							<h3><?php echo esc_html( $entry['product_name'] ); ?></h3>
+						<?php endif; ?>
+						<?php $this->render_entry_key( $entry ); ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</section>
+		<?php
+	}
+
+	private function render_entry_key( array $entry ): void {
+		if ( 'issued' !== $entry['state'] ) {
+			?>
+			<div class="account-license-entry__pending">
+				<strong>Ключ готовится к выдаче</strong>
+				<span>Он появится здесь после подтверждения оплаты.</span>
+			</div>
+			<?php
+			return;
+		}
+		?>
+		<div class="account-license-entry__control" data-account-license-control data-state="hidden">
+			<code data-account-license-value><?php echo esc_html( $entry['masked'] ); ?></code>
+			<div class="account-license-entry__actions">
+				<button type="button" data-account-license-action data-assignment-id="<?php echo esc_attr( (string) $entry['assignment_id'] ); ?>" aria-expanded="false">Показать ключ</button>
+				<a href="<?php echo esc_url( home_url( '/download/' ) ); ?>">Активация →</a>
+			</div>
+			<div class="account-license-entry__copied" data-account-license-copied hidden>
+				<strong>Ключ скопирован</strong>
+				<span>Вставьте его в окне активации программы.</span>
+			</div>
+			<p class="account-license-entry__error" data-account-license-error role="alert" hidden></p>
+		</div>
 		<?php
 	}
 
@@ -190,19 +229,26 @@ final class ITSoft_LF_Customer_Account {
 				continue;
 			}
 
-			foreach ( $order->get_items() as $item_id => $item ) {
-				$product     = $item->get_product();
-				$product_id  = $product ? (int) $product->get_id() : (int) $item->get_product_id();
-				$assignments = $this->repository->get_assignments_for_item( (int) $item_id );
-				$image       = $product ? $product->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) : '';
+			array_push( $entries, ...$this->get_order_entries( $order ) );
+		}
 
-				foreach ( $assignments as $assignment ) {
-					$entries[] = $this->make_entry( $order, $item, $image, 'issued', (string) $assignment->masked_value, (int) $assignment->id );
-				}
+		return $entries;
+	}
 
-				if ( ! $assignments && $product_id > 0 && $this->repository->resolve_product_mapping( $product_id ) ) {
-					$entries[] = $this->make_entry( $order, $item, $image, 'pending', '', 0 );
-				}
+	private function get_order_entries( WC_Order $order ): array {
+		$entries = array();
+		foreach ( $order->get_items() as $item_id => $item ) {
+			$product     = $item->get_product();
+			$product_id  = $product ? (int) $product->get_id() : (int) $item->get_product_id();
+			$assignments = $this->repository->get_assignments_for_item( (int) $item_id );
+			$image       = $product ? $product->get_image( 'woocommerce_thumbnail', array( 'loading' => 'lazy' ) ) : '';
+
+			foreach ( $assignments as $assignment ) {
+				$entries[] = $this->make_entry( $order, $item, $image, 'issued', (string) $assignment->masked_value, (int) $assignment->id );
+			}
+
+			if ( ! $assignments && $product_id > 0 && $this->repository->resolve_product_mapping( $product_id ) ) {
+				$entries[] = $this->make_entry( $order, $item, $image, 'pending', '', 0 );
 			}
 		}
 

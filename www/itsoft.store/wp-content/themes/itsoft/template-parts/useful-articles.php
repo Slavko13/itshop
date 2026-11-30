@@ -99,6 +99,9 @@ $desktop_wrap = array(
         <?php wp_reset_postdata(); ?>
     </div>
     <div class="useful-articles__more">
-        <a href="<?php echo esc_url( $articles_url ); ?>" class="useful-articles__show-more"><?php esc_html_e( 'Все статьи', 'itsoft' ); ?></a>
+        <a href="<?php echo esc_url( $articles_url ); ?>" class="useful-articles__show-more">
+            <span><?php esc_html_e( 'Все статьи', 'itsoft' ); ?></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
     </div>
 </section>

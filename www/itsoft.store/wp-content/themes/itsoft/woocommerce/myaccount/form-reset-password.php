@@ -13,9 +13,7 @@ do_action( 'woocommerce_before_reset_password_form' );
 
 <div class="account-recovery account-recovery--new-password" data-recovery-state="new-password">
 	<section class="account-recovery__card">
-		<span class="account-recovery__icon" aria-hidden="true">
-			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8.5" cy="15.5" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M11 13L19 5M16 5H19V8M13.5 10.5L16 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		</span>
+		<?php get_template_part( 'template-parts/account/recovery-icon', null, array( 'icon' => 'key' ) ); ?>
 		<h2>Установите новый пароль</h2>
 		<p class="account-recovery__intro"><?php echo apply_filters( 'woocommerce_reset_password_message', 'После сохранения войдите с новым паролем.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
 

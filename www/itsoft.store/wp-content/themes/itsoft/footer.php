@@ -7,7 +7,7 @@
                     <?php get_template_part( 'template-parts/brand-logo', null, array( 'variant' => 'light' ) ); ?>
                 </a>
 
-                <p class="footer__description">Ключи для Windows, Office и других программ</p>
+                <p class="footer__description">Ключи для Windows, Office<br class="footer__description-break"> и других программ</p>
 
                 <div class="footer__contacts">
                     <a href="tel:+79934796500" class="footer__tel">+7 993 479 6500</a>
@@ -51,9 +51,9 @@
             ];
             ?>
 
-            <?php foreach ( $footer_menus as $footer_menu ) : ?>
-                <div class="footer__col">
-                    <nav class="extra-nav">
+            <?php foreach ( $footer_menus as $section => $footer_menu ) : ?>
+                <div class="footer__col footer__col--<?php echo esc_attr( $section ); ?>">
+                    <nav class="extra-nav" aria-label="<?php echo esc_attr( $footer_menu['title'] ); ?>">
                         <div class="extra-nav__title"><?php echo esc_html( $footer_menu['title'] ); ?></div>
                         <ul class="extra-nav__list">
                             <?php foreach ( $footer_menu['items'] as $footer_item ) : ?>
@@ -76,7 +76,7 @@
                 © <?php echo esc_html( wp_date( 'Y' ) ); ?> Айтисофт
             </div>
 
-            <nav class="footer__docs docs">
+            <nav class="footer__docs docs" aria-label="<?php esc_attr_e( 'Документы', 'itsoft' ); ?>">
                 <ul class="docs__list">
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/terms/' ) ); ?>"><?php esc_html_e( 'Пользовательское соглашение', 'itsoft' ); ?></a></li>
                     <li class="docs__item"><a class="docs__link" href="<?php echo esc_url( home_url( '/privacy/' ) ); ?>">Политика конфиденциальности</a></li>

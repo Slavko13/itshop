@@ -32,7 +32,8 @@ $shop_url = function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'shop' ) > 0
 
 		<a class="cart-empty-state__button" href="<?php echo esc_url( apply_filters( 'woocommerce_return_to_shop_redirect', $shop_url ) ); ?>">
 			<span><?php esc_html_e( 'Перейти в каталог', 'itsoft' ); ?></span>
-			<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h12m-4.5-4.5 4.5 4.5-4.5 4.5"/></svg>
+			<svg class="cart-action-arrow__desktop" width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h12m-4.5-4.5 4.5 4.5-4.5 4.5"/></svg>
+			<span class="cart-action-arrow__mobile" aria-hidden="true">→</span>
 		</a>
 	</div>
 

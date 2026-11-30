@@ -47,11 +47,7 @@ $date  = $order->get_date_created();
 		</footer>
 	</section>
 
-	<section class="account-order-detail__delivery" aria-labelledby="account-order-delivery-title">
-		<h2 id="account-order-delivery-title">Получение ключа</h2>
-		<p>Ключ доступен в разделе «Лицензионные ключи». Копия отправлена на e-mail из заказа.</p>
-		<a class="button" href="<?php echo esc_url( wc_get_account_endpoint_url( 'licenses' ) ); ?>">Лицензионные ключи →</a>
-	</section>
+	<?php do_action( 'itsoft_account_order_key_controls', $order ); ?>
 
 	<?php if ( $notes ) : ?>
 		<section class="account-order-detail__updates" aria-labelledby="account-order-updates-title">

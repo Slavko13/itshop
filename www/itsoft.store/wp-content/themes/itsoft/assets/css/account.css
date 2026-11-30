@@ -2500,6 +2500,54 @@ body.account-logout-open {
 	margin: 0;
 }
 
+.account-page .account-auth .account-form__consent {
+	gap: 9px;
+	color: #211936 !important;
+	font-size: 14px;
+	font-weight: 400 !important;
+	line-height: 21px;
+}
+
+.account-page .account-auth .account-form__consent input[type="checkbox"] {
+	height: 17px;
+	flex-basis: 17px;
+}
+
+.account-page .account-auth .account-form__consent input:not(:checked) {
+	border-color: #a9a0b8;
+}
+
+.account-page .account-auth .account-form__consent input:focus-visible {
+	outline: 2px solid var(--account-purple);
+	outline-offset: 2px;
+}
+
+.account-page .account-auth .account-form .account-form__consent label {
+	display: inline;
+	margin: 0;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.account-page .account-auth .account-form__consent a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.account-page .account-auth .account-form__consent a:is(:hover, :focus-visible) {
+	color: var(--account-purple);
+}
+
+.account-page .account-auth .woocommerce-form-register > wc-order-attribution-inputs {
+	display: none;
+}
+
+.account-page .woocommerce .account-auth .woocommerce-form-register button.account-form__submit {
+	margin-top: 0;
+}
+
 .account-page .account-auth__forgot {
 	color: #7045e8;
 	font-size: 13px;
@@ -2530,7 +2578,6 @@ body.account-logout-open {
 
 .account-page .account-navigation__icon svg,
 .account-page .account-navigation__arrow svg,
-.account-page .account-navigation__profile-back svg,
 .account-page .account-dashboard-card__empty-mark svg,
 .account-page .account-dashboard-card__edit svg {
 	display: block;
@@ -2583,7 +2630,11 @@ body.account-logout-open {
 }
 
 .account-page .account-navigation__profile-back {
-	gap: 7px;
+	gap: 4px;
+}
+
+.account-navigation__exit-arrow {
+	font: 600 16px/24px Inter, system-ui, sans-serif;
 }
 
 @media (max-width: 820px) {
@@ -2614,6 +2665,33 @@ body.account-logout-open {
 }
 
 @media (max-width: 767px) {
+	.account-page .account-auth .woocommerce-form-register {
+		gap: 13px;
+	}
+
+	.account-page .account-auth .account-form.woocommerce-form-register .form-row label {
+		margin-bottom: 5px;
+		font-size: 13px;
+		font-weight: 550;
+	}
+
+	.account-page .account-auth .woocommerce-form-register .required,
+	.account-page .account-auth .account-form__password-control:has(input:placeholder-shown) .account-form__password-toggle {
+		display: none;
+	}
+
+	.account-page .account-auth .account-form input.input-text {
+		padding-inline-start: 12px !important;
+	}
+
+	.account-page .account-auth .account-form input.input-text:not(:focus):not([aria-invalid="true"]) {
+		border-color: #e6e1eb;
+	}
+
+	.account-page .account-auth .account-form input.input-text::placeholder {
+		font: 400 14px/21px Inter, system-ui, sans-serif;
+	}
+
 	.account-page .account-auth__forgot--desktop,
 	.account-page .account-auth__desktop-copy,
 	.account-page .account-auth__aside-mark .account-auth__aside-mark-desktop {

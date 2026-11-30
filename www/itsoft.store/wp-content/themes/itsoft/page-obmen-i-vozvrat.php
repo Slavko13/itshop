@@ -12,7 +12,7 @@ get_header();
 			<p class="returns-paper__desktop-copy"><?php esc_html_e( 'Условия магазина для лицензионных ключей и дистрибутивов. Каждое обращение мы рассматриваем индивидуально.', 'itsoft' ); ?></p>
 			<p class="returns-paper__mobile-copy"><?php esc_html_e( 'Уточните условия и обратитесь в поддержку.', 'itsoft' ); ?></p>
 		</header>
-		<div class="returns-paper__conditions">
+		<div id="returns-conditions" class="returns-paper__conditions">
 			<section class="returns-paper__card">
 				<h2><?php esc_html_e( 'Условия полного возврата', 'itsoft' ); ?></h2>
 				<ul class="returns-paper__yes">
@@ -31,7 +31,7 @@ get_header();
 			</section>
 		</div>
 		<div class="returns-paper__action-row">
-			<section class="returns-paper__process">
+			<section id="returns-process" class="returns-paper__process">
 				<h2><?php esc_html_e( 'Как оформить обмен или возврат', 'itsoft' ); ?></h2>
 				<ol>
 					<li><span>01</span><p><?php esc_html_e( 'Напишите в онлайн-чат магазина или на support@itsoft.ru.', 'itsoft' ); ?></p></li>
@@ -52,9 +52,10 @@ get_header();
 				<p class="returns-paper__mobile-copy"><?php esc_html_e( 'Подготовьте номер заказа, название программы и e-mail, указанный при покупке.', 'itsoft' ); ?></p>
 				<div><a href="mailto:support@itsoft.ru"><?php esc_html_e( 'Написать на почту', 'itsoft' ); ?></a><a href="https://t.me/itsoft_support" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Написать в Telegram', 'itsoft' ); ?></a></div>
 				<a class="returns-paper__faq returns-paper__mobile-copy" href="<?php echo esc_url( home_url( '/faq/' ) ); ?>"><?php esc_html_e( 'Вопросы и ответы →', 'itsoft' ); ?></a>
+				<button type="button" class="returns-paper__disclosure" data-mobile-disclosure aria-controls="returns-conditions returns-process returns-guarantee" aria-expanded="false" hidden><?php esc_html_e( 'Подробные условия возврата', 'itsoft' ); ?></button>
 			</aside>
 		</div>
-		<section class="returns-paper__guarantee">
+		<section id="returns-guarantee" class="returns-paper__guarantee">
 			<h2><?php esc_html_e( 'Гарантия на ключи', 'itsoft' ); ?></h2>
 			<p><?php esc_html_e( 'Магазин предоставляет гарантию на каждый лицензионный ключ и работает с проверенными поставщиками. Специалисты технической поддержки помогают с установкой и активацией круглосуточно.', 'itsoft' ); ?></p>
 		</section>

@@ -37,6 +37,16 @@ try {
 					await page.route(preview.href, route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: data.email }));
 					await page.goto(preview.href);
 					await expect(page.getByText('DEMO-OFFICE-2024')).toBeVisible();
+					await expect(page.getByText('Демонстрационный ключ')).toBeVisible();
+					await expect(page.getByText('Ваш ключ для Office 2024')).toBeVisible();
+					const logo = page.getByRole('img', { name: 'Айтисофт' });
+					await expect(logo).toHaveAttribute('src', /\/paper\/wordmark-email\.png$/u);
+					await expect(logo).toHaveCSS('height', width === 390 ? '25px' : '35px');
+					const [logoBounds, recipientBounds] = await Promise.all([
+						logo.boundingBox(), page.getByText(/^Кому:/u).boundingBox(),
+					]);
+					expect(recipientBounds.y).toBeCloseTo(logoBounds.y + logoBounds.height, 0);
+					await expect(page.getByText(/^Кому:/u)).toHaveCSS('padding-top', '22px');
 					await expect(page.getByRole('link', { name: 'Скопировать ключ' })).toHaveAttribute('href', /\/checkout\/order-received\//u);
 				} else {
 					await page.goto(fixtureUrl.href);
@@ -46,6 +56,7 @@ try {
 					await expect(body.getByRole('heading', { name: headings[state] })).toBeVisible();
 					if (state === 'failed') await expect(body.getByRole('link', { name: /Повторить оплату/u })).toHaveAttribute('href', /\/order-pay\//u);
 					if (state === 'waiting') await expect(body.getByRole('link', { name: /Обновить статус/u })).toHaveAttribute('href', /\/order-received\//u);
+					if (width === 390) await expect(page.locator('.header-main__user .user-nav__cart')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 					const notice = page.locator('#cn-close-notice');
 					if (await notice.isVisible()) await notice.click();
 					if (state === 'paid') {

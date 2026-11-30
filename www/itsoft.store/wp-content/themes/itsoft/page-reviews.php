@@ -36,6 +36,7 @@ $review_products = array_values(
 		}
 	)
 );
+$single_review_product = 1 === count( $review_products );
 
 $yandex_title = get_field( 'yandex_review_title' ) ?: __( 'Отзывы на Яндексе', 'itsoft' );
 $yandex_desc  = get_field( 'yandex_review_desc' ) ?: __( 'Более 1 000 отзывов о магазине', 'itsoft' );
@@ -112,12 +113,21 @@ $yandex_link  = get_field( 'yandex_review_btn_link' );
 				<?php else : ?>
 					<form class="page-reviews__form" action="<?php echo esc_url( site_url( '/wp-comments-post.php' ) ); ?>" method="post">
 						<div class="page-reviews__form-grid">
+							<label class="page-reviews__field page-reviews__field--author" for="review-author">
+								<span><?php esc_html_e( 'Имя', 'itsoft' ); ?></span>
+								<input id="review-author" type="text" value="<?php echo esc_attr( $current_user->display_name ); ?>" readonly>
+							</label>
+							<label class="page-reviews__field page-reviews__field--email" for="review-email">
+								<span><?php esc_html_e( 'E-mail', 'itsoft' ); ?></span>
+								<input id="review-email" type="email" value="<?php echo esc_attr( $current_user->user_email ); ?>" readonly>
+							</label>
+
 							<label class="page-reviews__field page-reviews__field--product" for="review-product">
 								<span><?php esc_html_e( 'Товар', 'itsoft' ); ?> <b aria-hidden="true">*</b></span>
-								<select id="review-product" name="comment_post_ID" data-review-product required>
+								<select id="review-product" name="comment_post_ID" required>
 									<option value=""><?php esc_html_e( 'Выберите товар', 'itsoft' ); ?></option>
 									<?php foreach ( $review_products as $review_product ) : ?>
-										<option value="<?php echo esc_attr( $review_product->get_id() ); ?>"><?php echo esc_html( $review_product->get_name() ); ?></option>
+										<option value="<?php echo esc_attr( $review_product->get_id() ); ?>" <?php selected( $single_review_product ); ?>><?php echo esc_html( $review_product->get_name() ); ?></option>
 									<?php endforeach; ?>
 								</select>
 							</label>

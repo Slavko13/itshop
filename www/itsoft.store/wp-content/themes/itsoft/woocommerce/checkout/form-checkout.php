@@ -47,9 +47,10 @@ if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_requir
 					</div>
 					<button type="button" data-checkout-coupon-apply><?php esc_html_e( 'Применить', 'itsoft' ); ?></button>
 				</div>
+				<div data-checkout-optional-expanded></div>
 				<div class="paper-checkout__note" id="paper-order-note" data-checkout-note hidden>
 					<label for="order_comments"><?php esc_html_e( 'Примечание', 'itsoft' ); ?></label>
-					<textarea name="order_comments" id="order_comments" rows="3" placeholder="<?php esc_attr_e( 'Комментарий к покупке', 'itsoft' ); ?>"><?php echo esc_textarea( $checkout->get_value( 'order_comments' ) ); ?></textarea>
+					<textarea name="order_comments" id="order_comments" rows="1" placeholder="<?php esc_attr_e( 'Комментарий к покупке', 'itsoft' ); ?>"><?php echo esc_textarea( $checkout->get_value( 'order_comments' ) ); ?></textarea>
 				</div>
 			</section>
 

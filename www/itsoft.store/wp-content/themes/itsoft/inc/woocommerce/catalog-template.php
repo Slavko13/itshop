@@ -398,6 +398,9 @@ if ( ! function_exists( 'itsoft_catalog_get_icon' ) ) {
 				<circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.7"/>
 				<path d="m15 15 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
 			</svg>',
+			'archive-search' => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" xmlns="http://www.w3.org/2000/svg">
+				<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21" stroke-linecap="round"/>
+			</svg>',
 			'arrow-right' => '<svg width="7" height="12" viewBox="0 0 7 12" fill="none" xmlns="http://www.w3.org/2000/svg">
 				<path d="M0.78125 0.624695L4.78125 5.62469L0.78125 10.6247" stroke="#6C4CFF" stroke-width="2" />
 			</svg>',

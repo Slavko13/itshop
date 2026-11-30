@@ -16,7 +16,15 @@
 		if (!panel) return;
 		const coupon = panel.querySelector('[data-checkout-coupon]');
 		const note = panel.querySelector('[data-checkout-note]');
-		panel.hidden = coupon.hidden && note.hidden;
+		const expanded = !coupon.hidden || !note.hidden;
+		const noteToggle = document.querySelector('[data-checkout-note-toggle]');
+		const label = noteToggle?.closest('label');
+		const slot = expanded ? panel.querySelector('[data-checkout-optional-expanded]') : document.querySelector('[data-checkout-optional]');
+		const shouldMove = label && slot && label.parentElement !== slot;
+		const restoreFocus = shouldMove && noteToggle === document.activeElement;
+		if (shouldMove) slot.append(label);
+		panel.hidden = !expanded;
+		if (restoreFocus) noteToggle.focus({ preventScroll: true });
 		document.querySelector('[data-checkout-coupon-toggle]')?.setAttribute('aria-expanded', String(!coupon.hidden));
 	}
 

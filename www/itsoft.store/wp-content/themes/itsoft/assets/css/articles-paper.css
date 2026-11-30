@@ -174,8 +174,13 @@
 	background: #f1ecfc;
 	color: #7045e8;
 	font-size: 12px;
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 18px;
+	text-decoration: none;
+}
+
+.article-paper__meta a:is(:hover, :focus-visible) {
+	text-decoration: underline;
 }
 
 .article-paper__layout {
@@ -532,8 +537,10 @@
 	.articles-paper--index .articles-paper__intro-wide { display: none; }
 	.articles-paper--index .articles-paper__intro-compact { display: block; }
 	.articles-paper--index .articles-paper__grid { gap: 18px; }
+	.articles-paper--index .articles-paper__card { border-radius: 16px; }
 	.articles-paper--index .articles-paper__cover .item-posts__thumb { aspect-ratio: 326 / 214; border-radius: 10px; }
-	.articles-paper--index .articles-paper__content { gap: 10px; padding-bottom: 11px; }
-	.articles-paper--index .articles-paper__title { font-size: 16px !important; line-height: 25px !important; }
-	.articles-paper--index .articles-paper__read { font-size: 14px; line-height: 20px; }
+	.articles-paper--index .articles-paper__content { gap: 8px; padding-block: 10px 12px; }
+	.articles-paper--index .articles-paper__meta { min-height: 20px; line-height: 20px; }
+	.articles-paper--index .articles-paper__title { min-height: 50px; font-size: 17px !important; line-height: 26px !important; letter-spacing: normal; }
+	.articles-paper--index .articles-paper__read { font: 550 14px/21px Inter, system-ui, sans-serif; }
 }

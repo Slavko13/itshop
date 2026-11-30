@@ -35,12 +35,13 @@ $program_marks = array( 'project' => 'P', 'visio' => 'V', 'office-365' => '365',
 		<section class="downloads-paper__hero">
 			<div class="downloads-paper__hero-main">
 				<h1><?php echo esc_html( get_the_title() ?: 'Скачать программы' ); ?></h1>
-				<p>Найдите установочный файл по названию программы или выберите категорию.</p>
+				<p><span class="downloads-paper__wide-copy"><?php esc_html_e( 'Найдите установочный файл по названию программы или выберите категорию.', 'itsoft' ); ?></span><span class="downloads-paper__compact-copy"><?php esc_html_e( 'Найдите дистрибутив для нужной версии.', 'itsoft' ); ?></span></p>
 				<form class="downloads-paper__search" action="<?php echo esc_url( $download_archive_url ); ?>" method="get" role="search" aria-label="<?php esc_attr_e( 'Поиск дистрибутивов', 'itsoft' ); ?>">
 					<label>
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
 						<span class="screen-reader-text"><?php esc_html_e( 'Название программы', 'itsoft' ); ?></span>
-						<input type="search" name="dist" placeholder="Например, Office 2021 или Visio">
+						<input type="search" name="dist" placeholder="<?php esc_attr_e( 'Например, Office 2021 или Visio', 'itsoft' ); ?>">
+						<span class="downloads-paper__compact-hint" aria-hidden="true"><?php esc_html_e( 'Название программы', 'itsoft' ); ?></span>
 					</label>
 					<button type="submit">Найти <span aria-hidden="true">→</span></button>
 				</form>

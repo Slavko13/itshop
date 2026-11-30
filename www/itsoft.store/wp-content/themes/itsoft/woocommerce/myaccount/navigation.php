@@ -35,7 +35,7 @@ do_action( 'woocommerce_before_account_navigation' );
 
 <nav class="woocommerce-MyAccount-navigation account-navigation<?php echo $is_dashboard ? ' account-navigation--dashboard' : ' account-navigation--section'; ?>" aria-label="Разделы личного кабинета">
 	<a class="account-navigation__profile-back" href="<?php echo esc_url( wc_get_account_endpoint_url( 'dashboard' ) ); ?>">
-		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M13.25 8H2.75M7 3.75L2.75 8L7 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+		<span aria-hidden="true">←</span>
 		<span>В личный кабинет</span>
 	</a>
 	<div class="account-navigation__compact">
@@ -75,7 +75,7 @@ do_action( 'woocommerce_before_account_navigation' );
 					<?php if ( 'dashboard' !== $endpoint ) : ?>
 						<span class="account-navigation__arrow" aria-hidden="true">
 							<?php if ( 'customer-logout' === $endpoint ) : ?>
-								<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3.25H4.25C3.56 3.25 3 3.81 3 4.5V13.5C3 14.19 3.56 14.75 4.25 14.75H8M11.25 5.5L14.75 9L11.25 12.5M6.75 9H14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+								<span class="account-navigation__exit-arrow">↪</span>
 							<?php else : ?>
 								<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9H15M10.5 4.5L15 9L10.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
 							<?php endif; ?>

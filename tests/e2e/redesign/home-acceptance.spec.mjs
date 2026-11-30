@@ -24,7 +24,7 @@ async function checkHomeWidth(page, scrollbarWidth) {
 		expect(x).toBe(0);
 		expect(width).toBe(layoutWidth);
 	}
-	if (viewport !== 390) return;
+	if (viewport > 390) return;
 	for (const selector of ['.shop-cats__list', `${productSection} .products-block__viewport`, '.useful-articles__list', '.useful-articles__show-more', '#site-footer .footer__grid']) {
 		expect((await page.locator(selector).boundingBox()).x, selector).toBe(20);
 	}
@@ -64,16 +64,34 @@ test('home acceptance keeps the Paper typography, discounts, article actions and
 	await expect(heading).toHaveText('Перейдите сразу к нужной линейке программ и версий');
 	await expect(heading).toHaveCSS('color', mobile ? 'rgb(101, 94, 112)' : 'rgb(18, 18, 18)');
 
-	const discount = page.locator(`${productSection} .catalog-card__discount`).first();
-	await expect(discount).toHaveText(/^-[1-9]\d*%$/);
-	for (const [property, expected] of Object.entries({
+	const discounts = page.locator(`${productSection} .catalog-card__discount`);
+	const card = page.locator(`${productSection} .catalog-card`).first();
+	if (!await discounts.count()) {
+		// The live-popularity selection can contain no sale items. Exercise the style without changing catalog prices.
+		await card.locator('.catalog-card__media').evaluate((media) => {
+			const labels = document.createElement('div');
+			labels.className = 'catalog-card__labels';
+			labels.setAttribute('data-test-discount', '');
+			const badge = document.createElement('span');
+			badge.className = 'catalog-card__discount';
+			badge.textContent = '-4%';
+			labels.append(badge);
+			media.prepend(labels);
+		});
+		testInfo.annotations.push({ type: 'fixture', description: 'The current selection has no discounts. This check used the component markup in the browser only.' });
+	}
+	const discountStyles = {
 		'background-color': 'rgb(112, 69, 232)', color: 'rgb(255, 255, 255)',
 		'font-size': mobile ? '12px' : '14px', 'font-weight': mobile ? '600' : '500',
 		'line-height': mobile ? '18px' : '20px', 'border-radius': mobile ? '20px' : '8px',
 		'padding-block': mobile ? '3px' : '4px', 'padding-inline': mobile ? '9px' : '8px',
-	})) await expect(discount).toHaveCSS(property, expected);
-	if (!mobile) await expect(discount.locator('..')).toHaveCSS('top', '10px');
-	const card = page.locator(`${productSection} .catalog-card`).first();
+	};
+	for (const discount of await discounts.all()) {
+		await expect(discount).toHaveText(/^-[1-9]\d*%$/);
+		for (const [property, expected] of Object.entries(discountStyles)) await expect(discount).toHaveCSS(property, expected);
+		if (!mobile) await expect(discount.locator('..')).toHaveCSS('top', '10px');
+	}
+	await card.locator('[data-test-discount]').evaluateAll((labels) => labels.forEach((label) => label.remove()));
 	await expect(card.locator('.catalog-card__title .catalog-card__link')).toHaveCSS('color', mobile ? 'rgb(33, 25, 54)' : 'rgb(112, 69, 232)');
 	const quickBuy = card.locator('.catalog-card__home-quick');
 	const details = card.locator('.catalog-card__home-details');
@@ -145,10 +163,13 @@ test('home acceptance follows the available width with a classic Chromium scroll
 	try {
 		const page = await browser.newPage({ baseURL, viewport, isMobile: false, hasTouch: false });
 		await openHome(page, true);
-		await checkHomeWidth(page, 15);
 		const articles = page.locator('.useful-articles');
-		await articles.scrollIntoViewIfNeeded();
-		await testInfo.attach('home-classic-scrollbar', { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+		for (const width of viewport.width === 390 ? [390, 320] : [viewport.width]) {
+			await page.setViewportSize({ ...viewport, width });
+			await checkHomeWidth(page, 15);
+			await articles.scrollIntoViewIfNeeded();
+			await testInfo.attach(`home-classic-scrollbar-${width}`, { body: await page.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
+		}
 	} finally {
 		await browser.close();
 	}

@@ -33,7 +33,7 @@ $assert = static function ( $condition, $label ) use ( &$failures ) {
 try {
 	$assert( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ), 'WooCommerce account registration enabled' );
 	$assert( 'yes' === get_option( 'woocommerce_registration_generate_username' ), 'username generation enabled' );
-	$assert( 'yes' === get_option( 'woocommerce_registration_generate_password' ), 'password setup email mode enabled' );
+	$assert( 'yes' === get_option( 'woocommerce_registration_generate_password' ), 'stored WooCommerce password mode preserved outside the registration form' );
 
 	$account_url = wc_get_page_permalink( 'myaccount' );
 	$reset_url   = wc_lostpassword_url();

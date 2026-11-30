@@ -38,6 +38,8 @@ $product_mark  = function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $let
 $picker_files  = array();
 $languages     = array();
 $architectures = array();
+$is_project_download = 'microsoft-project-2021-professional' === get_post_field( 'post_name', $distribution_id );
+$project_download    = null;
 foreach ( $active_files as $file ) {
 	$language     = trim( (string) $file['language'] );
 	$architecture = trim( (string) $file['architecture'] );
@@ -47,35 +49,59 @@ foreach ( $active_files as $file ) {
 	if ( $architecture ) {
 		$architectures[ strtolower( $architecture ) ] = $architecture;
 	}
-	$picker_files[] = array(
+	$picker_file = array(
 		'label'        => $file['label'] ?: __( 'Установочный файл', 'itsoft' ),
 		'language'     => strtolower( $language ),
 		'architecture' => strtolower( $architecture ),
 		'format'       => strtoupper( (string) $file['file_format'] ),
 		'source'       => (string) $file['source_name'],
-		'url'          => 'temporary' === $file['link_mode'] ? '' : itsoft_dist_get_public_url( $file ),
+		'url'          => 'permanent' === $file['link_mode'] && ! empty( $file['permanent_url'] ) ? itsoft_dist_get_public_url( $file ) : '',
 		'protected'    => 'temporary' === $file['link_mode'],
 	);
+	$picker_files[] = $picker_file;
+
+	if ( $is_project_download && ! $project_download && $picker_file['url'] && empty( $file['last_error'] )
+		&& preg_match( '/^русский$/ui', $language ) && 'x64' === $picker_file['architecture'] && 'IMG' === $picker_file['format'] ) {
+		$project_download = $picker_file;
+	}
+}
+$single_download = ! $is_project_download && 1 === count( $picker_files ) ? $picker_files[0] : null;
+$mobile_download = $project_download ?: $single_download;
+$has_gallery     = is_array( $gallery ) && count( $gallery ) > 1;
+$mobile_image    = $primary_image;
+if ( $is_project_download ) {
+	$mobile_image = wp_get_attachment_image_url( itsoft_dist_get_preview_image_id( $distribution_id ), 'distribution-thumb' ) ?: $primary_image;
 }
 ?>
-<main class="distribution-single distribution-surface">
+<main class="distribution-single distribution-surface<?php echo $is_project_download ? ' distribution-single--project' : ''; ?>">
 	<div class="grid-container distribution-single__shell">
 		<nav class="breadcrumbs distribution-breadcrumbs" aria-label="<?php esc_attr_e( 'Хлебные крошки', 'itsoft' ); ?>">
+			<?php if ( $is_project_download ) : ?>
+				<span class="distribution-breadcrumbs__compact">
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Главная', 'itsoft' ); ?></a>
+					<span aria-hidden="true">/</span>
+					<span aria-current="page"><?php esc_html_e( 'Дистрибутив', 'itsoft' ); ?></span>
+				</span>
+			<?php endif; ?>
 			<?php kama_breadcrumbs( ' ' ); ?>
 		</nav>
 		<h1 class="distribution-single-mobile-title"><?php esc_html_e( 'Дистрибутив', 'itsoft' ); ?></h1>
 		<section class="distribution-mobile-card" aria-labelledby="distribution-mobile-product">
 			<div class="distribution-mobile-card__category">
-				<?php if ( $primary_image ) : ?><img src="<?php echo esc_url( $primary_image ); ?>" width="44" height="44" alt=""><?php endif; ?>
+				<?php if ( $mobile_image ) : ?><img src="<?php echo esc_url( $mobile_image ); ?>" width="44" height="44" alt=""><?php endif; ?>
 				<?php if ( $main_category ) : ?><span><?php echo esc_html( $main_category ); ?></span><?php endif; ?>
 			</div>
 			<h2 id="distribution-mobile-product"><?php echo esc_html( $display_title ); ?></h2>
 			<p><?php esc_html_e( 'Дистрибутив для Windows. Для активации потребуется лицензия.', 'itsoft' ); ?></p>
 			<div class="distribution-mobile-card__actions">
-				<?php if ( 1 === count( $picker_files ) && $picker_files[0]['url'] ) : ?>
-					<?php if ( $picker_files[0]['format'] ) : ?><p><?php echo esc_html( sprintf( __( 'Формат · %s', 'itsoft' ), $picker_files[0]['format'] ) ); ?></p><?php endif; ?>
-					<a class="distribution-mobile-card__primary" href="<?php echo esc_url( $picker_files[0]['url'] ); ?>" rel="nofollow"><?php esc_html_e( 'Скачать дистрибутив ↓', 'itsoft' ); ?></a>
-				<?php elseif ( 1 === count( $picker_files ) && $picker_files[0]['protected'] ) : ?>
+				<?php if ( $mobile_download && $mobile_download['url'] ) : ?>
+					<?php if ( $project_download ) : ?>
+						<p><?php printf( esc_html__( 'Формат · %s · Русский · x64', 'itsoft' ), esc_html( $project_download['format'] ) ); ?></p>
+					<?php elseif ( $mobile_download['format'] ) : ?>
+						<p><?php printf( esc_html__( 'Формат · %s', 'itsoft' ), esc_html( $mobile_download['format'] ) ); ?></p>
+					<?php endif; ?>
+					<a class="distribution-mobile-card__primary" href="<?php echo esc_url( $mobile_download['url'] ); ?>" rel="nofollow"><?php esc_html_e( 'Скачать дистрибутив ↓', 'itsoft' ); ?></a>
+				<?php elseif ( $single_download && $single_download['protected'] ) : ?>
 					<p><?php esc_html_e( 'Ссылка выдаётся администратором на 24 часа.', 'itsoft' ); ?></p>
 				<?php elseif ( $picker_files ) : ?>
 					<a class="distribution-mobile-card__primary" href="#distribution-file-options"><?php esc_html_e( 'Выбрать файл ↓', 'itsoft' ); ?></a>
@@ -84,6 +110,12 @@ foreach ( $active_files as $file ) {
 				<?php endif; ?>
 				<a class="distribution-mobile-card__secondary" href="<?php echo esc_url( $license_url ); ?>"><?php esc_html_e( 'Найти лицензию', 'itsoft' ); ?></a>
 				<a class="distribution-mobile-card__archive" href="<?php echo esc_url( $archive_url ); ?>"><?php esc_html_e( '← Все дистрибутивы', 'itsoft' ); ?></a>
+				<?php if ( $project_download ) : ?>
+					<button type="button" class="distribution-mobile-card__disclosure" data-mobile-disclosure aria-controls="distribution-file-options" aria-expanded="false" hidden><?php esc_html_e( 'Другие варианты скачивания', 'itsoft' ); ?></button>
+				<?php endif; ?>
+				<?php if ( $is_project_download ) : ?>
+					<button type="button" class="distribution-mobile-card__disclosure" data-mobile-disclosure aria-controls="distribution-installation product-reviews<?php echo $has_gallery ? ' distribution-screenshots' : ''; ?>" aria-expanded="false" hidden><?php esc_html_e( 'Установка и отзывы', 'itsoft' ); ?></button>
+				<?php endif; ?>
 			</div>
 		</section>
 
@@ -122,7 +154,7 @@ foreach ( $active_files as $file ) {
 			</section>
 		<?php endif; ?>
 
-		<div class="distribution-single__layout">
+		<div id="distribution-installation" class="distribution-single__layout">
 			<div class="distribution-single__main">
 				<section class="distribution-download-panel distribution-download-panel--fallback" aria-labelledby="distribution-files-title" <?php echo $picker_files ? 'hidden' : ''; ?>>
 					<div class="distribution-download-panel__head">
@@ -206,8 +238,8 @@ foreach ( $active_files as $file ) {
 			</aside>
 		</div>
 
-		<?php if ( is_array( $gallery ) && count( $gallery ) > 1 ) : ?>
-			<section class="distribution-gallery" aria-labelledby="distribution-gallery-title"><h2 id="distribution-gallery-title"><?php esc_html_e( 'Скриншоты', 'itsoft' ); ?></h2><div>
+		<?php if ( $has_gallery ) : ?>
+			<section id="distribution-screenshots" class="distribution-gallery" aria-labelledby="distribution-gallery-title"><h2 id="distribution-gallery-title"><?php esc_html_e( 'Скриншоты', 'itsoft' ); ?></h2><div>
 				<?php foreach ( array_slice( $gallery, 0, 6 ) as $index => $image ) : ?>
 					<?php $image_label = sprintf( __( 'Открыть скриншот %1$d: %2$s', 'itsoft' ), $index + 1, get_the_title() ); ?>
 					<a href="<?php echo esc_url( $image['url'] ); ?>" data-fancybox="distribution" aria-label="<?php echo esc_attr( $image_label ); ?>"><img src="<?php echo esc_url( $image['sizes']['medium_large'] ?? $image['url'] ); ?>" alt="<?php echo esc_attr( ! empty( $image['alt'] ) ? $image['alt'] : $image_label ); ?>" loading="lazy"></a>

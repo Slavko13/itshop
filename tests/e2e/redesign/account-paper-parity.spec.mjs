@@ -19,7 +19,7 @@ async function signIn(page, username, password, { remember = false } = {}) {
 	await expect(page.locator('.account-page--customer')).toBeVisible({ timeout: 25_000 });
 }
 
-test('fixture purchase history keeps status, price and a working order action', async ({ page }) => {
+test('fixture purchase history keeps status, price and a working order action', async ({ page, context }) => {
 	test.skip(!isLocal || !ownerPassword || !/^\d+$/.test(issuedOrder || ''), 'Requires the existing local account-data fixture.');
 	await signIn(page, process.env.ITSOFT_ACCOUNT_USER || 'itsoft-paper-account-owner', ownerPassword);
 	if (page.viewportSize().width > 820) {
@@ -42,7 +42,19 @@ test('fixture purchase history keeps status, price and a working order action', 
 	await view.click();
 	await expect(page).toHaveURL(new RegExp(`/view-order/${issuedOrder}/`));
 	await expect(page.locator('.account-order-detail__head h2')).toHaveText(/^Заказ №\s+\d+/);
-	await expect(page.locator('.account-order-detail__delivery .button')).toHaveAttribute('href', /\/licenses\//);
+	const delivery = page.locator('.account-order-detail__delivery');
+	const code = delivery.locator('[data-account-license-value]');
+	const reveal = delivery.getByRole('button', { name: 'Показать ключ', exact: true });
+	await expect(code).toBeHidden();
+	await expect(reveal).toHaveCSS('min-height', '44px');
+	await reveal.click();
+	await expect(code).toBeVisible();
+	await expect(code).toHaveText(/\S/);
+	await expect(page).toHaveURL(new RegExp(`/view-order/${issuedOrder}/`));
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await delivery.getByRole('button', { name: 'Скопировать ключ', exact: true }).click();
+	await expect(delivery.getByText('Ключ скопирован')).toBeVisible();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.innerText());
 	const longTitle = 'MicrosoftWindows11ProfessionalEnterpriseLTSCCommercialEdition2024';
 	const purchaseTitles = page.locator('.account-order-detail__item strong:visible');
 	await expect(purchaseTitles).not.toHaveCount(0);

@@ -94,6 +94,17 @@ for (const item of cases) {
 		await closeCookieNotice(page);
 		const target = { cart: '.woocommerce-cart-form', 'empty-cart': '.cart-empty-state' };
 		await expect(page.locator(target[item.kind] || 'form.checkout')).toBeVisible();
+		if (item.width === 1440 && item.kind !== 'empty-cart') {
+			const headerCart = page.locator('.header-main__user .user-nav__cart');
+			const count = headerCart.locator('[data-cart-count]');
+			await expect(count).toHaveText(/^\d+$/);
+			await expect(count).toHaveCSS('height', '18px');
+			await expect(count).toHaveCSS('background-color', 'rgb(112, 69, 232)');
+			await expect(headerCart.locator('.user-nav__icon-purchase')).toBeVisible();
+			const [label, badge] = await Promise.all([headerCart.locator('.user-nav__text').boundingBox(), count.boundingBox()]);
+			expect(badge.x - label.x - label.width).toBeCloseTo(7, 0);
+			expect(badge.y + badge.height / 2).toBeCloseTo(label.y + label.height / 2, 0);
+		}
 		if (item.kind === 'cart' && item.width === 390) {
 			const row = page.locator('.cart_totals .order-total');
 			const amount = row.locator('td');
@@ -108,6 +119,9 @@ for (const item of cases) {
 			expect([button.y - coupon.y, button.width, button.height]).toEqual([0, 113, 44]);
 		}
 		if (item.kind === 'checkout') {
+			const confirmation = page.locator('#billing_email_confirm');
+			await expect(confirmation).toHaveAttribute('placeholder', 'Повторите адрес');
+			await expect(confirmation).toHaveCSS('border-radius', '8px');
 			await expect(page.locator('.cart-steps__item--complete .cart-steps__number')).toHaveText('✓');
 			await expect(page.locator('.cart-steps__item--complete .cart-steps__number')).toHaveCSS('background-color', 'rgb(112, 69, 232)');
 			await expect(page.locator('.paper-checkout__summary')).toHaveCSS('height', '318px');
@@ -123,7 +137,11 @@ for (const item of cases) {
 			if (item.width === 390) await expect(catalog).toHaveCSS('height', '44px');
 			await expect(page.locator('.cart-steps')).toHaveCount(0);
 		}
-		if (item.kind === 'account') await expect(page.locator('.paper-checkout__account-badge')).toHaveText('Вы вошли в личный кабинет');
+		if (item.kind === 'account') {
+			const badge = page.locator('.paper-checkout__account-badge');
+			await expect(badge).toHaveText('Вы вошли в личный кабинет');
+			await expect(badge).toHaveCSS('height', '24px');
+		}
 		if (item.kind === 'mismatch') await reproduceEmailMismatch(page, capture);
 		if (item.kind === 'disclosures') {
 			const toggle = page.locator('[data-checkout-coupon-toggle]');
@@ -132,14 +150,37 @@ for (const item of cases) {
 			await expect(panel).toBeHidden();
 			await toggle.click();
 			await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-			await expect(panel.getByRole('textbox', { name: 'Код купона', exact: true })).toBeVisible();
+			const couponInput = panel.getByRole('textbox', { name: 'Код купона', exact: true });
+			await expect(couponInput).toBeVisible();
+			await expect(panel.locator('[data-checkout-note-toggle]')).toBeVisible();
 			await note.check();
 			await expect(page.locator('#order_comments')).toBeVisible();
+			await expect(page.locator('#order_comments')).toHaveCSS('height', '46px');
 			await expect(panel).toBeVisible();
+			const couponButton = panel.getByRole('button', { name: 'Применить', exact: true });
+			const [couponFieldBounds, couponButtonBounds] = await Promise.all([couponInput.boundingBox(), couponButton.boundingBox()]);
+			expect(couponButtonBounds.y).toBeCloseTo(couponFieldBounds.y, 0);
+			expect(couponButtonBounds.height).toBe(couponFieldBounds.height);
+			if (item.width === 390) {
+				const purchaseButton = await page.locator('#place_order').boundingBox();
+				const summary = await page.locator('.paper-checkout__summary').boundingBox();
+				expect(purchaseButton.y + purchaseButton.height).toBeLessThan(summary.y);
+			}
 			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 		}
-		if (!capture) return;
-		await mkdir(directory, { recursive: true });
-		await page.screenshot({ path: nodePath.join(directory, 'actual.png'), animations: 'disabled' });
+		if (capture) {
+			await mkdir(directory, { recursive: true });
+			await page.screenshot({ path: nodePath.join(directory, 'actual.png'), animations: 'disabled' });
+		}
+		if (item.kind === 'disclosures') {
+			await page.locator('[data-checkout-coupon-toggle]').click();
+			const noteToggle = page.locator('[data-checkout-note-toggle]');
+			const panel = page.locator('[data-checkout-disclosures]');
+			await expect(panel).toBeVisible();
+			await noteToggle.focus();
+			await noteToggle.press('Space');
+			await expect(panel).toBeHidden();
+			await expect(page.locator('[data-checkout-optional] [data-checkout-note-toggle]')).toBeFocused();
+		}
 	});
 }

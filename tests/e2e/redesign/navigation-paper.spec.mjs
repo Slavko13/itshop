@@ -6,6 +6,10 @@ test('mobile header aligns the menu, search, account and cart on shared routes',
 	for (const route of ['/', '/shop/', '/articles/', '/faq/', '/my-account/', '/cart/']) {
 		await page.goto(route, { waitUntil: 'domcontentloaded' });
 		const header = page.locator('.header-main__row');
+		const logo = header.locator('.header-main__logo .brand-logo__image');
+		await expect(logo).toHaveAttribute('src', /\/paper\/wordmark\.svg$/u);
+		await expect(logo).toHaveCSS('height', '25px');
+		await expect(logo).toHaveCSS('width', '122px');
 		const boxes = await Promise.all(actions.map((selector) => header.locator(selector).boundingBox()));
 		for (const [index, box] of boxes.entries()) {
 			expect([box.width, box.height], `${route} ${actions[index]}`).toEqual([44, 44]);
@@ -73,10 +77,19 @@ test('header search uses only the selectable suggestions for the current layout'
 	await trigger.click();
 	const input = search.getByRole('combobox');
 	await expect(input).toBeFocused();
-	await input.fill('Windows');
 	const mobile = page.viewportSize().width <= 1024;
+	if (mobile) {
+		await expect(search.getByRole('button', { name: 'Найти' })).toBeDisabled();
+		const categoryArrows = search.locator('.search__category-list a > span');
+		await expect(categoryArrows).toHaveCount(2);
+		for (const arrow of await categoryArrows.all()) {
+			await expect(arrow).toHaveCSS('font-size', '16px');
+		}
+	}
+	await input.fill('Windows');
 	const options = search.getByRole('option');
 	await expect(options).toHaveCount(mobile ? 1 : 3);
+	if (mobile) await expect(search.locator('.search-suggestions__all')).toHaveCSS('font-weight', '550');
 	await input.press('ArrowDown');
 	await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
 	await search.locator('.search-suggestions__all').click();

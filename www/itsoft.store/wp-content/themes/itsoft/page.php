@@ -11,6 +11,19 @@ while ( have_posts() ) :
 	$toc_items  = [];
 	$section_no = 0;
 
+	if ( $is_privacy ) {
+		$site_address = untrailingslashit( home_url() );
+		// The opening paragraph from WordPress can contain the address from when it was first published.
+		$page_html = preg_replace_callback(
+			'~(Наш адрес сайта:\s*)(?:<a\b[^>]*>https?://[^<]+</a>|https?://[^\s<]+?)(?=\.(?:\s|<|$)|\s|<|$)~iu',
+			static function ( $match ) use ( $site_address ) {
+				return $match[1] . sprintf( '<a href="%s">%s</a>', esc_url( $site_address ), esc_html( $site_address ) );
+			},
+			$page_html,
+			1
+		);
+	}
+
 	if ( $is_legal ) {
 		$pattern = false !== stripos( $page_html, '<li' ) ? '/<li\b([^>]*)>(.*?)<\/li>/is' : '/<h2\b([^>]*)>(.*?)<\/h2>/is';
 		$page_html = preg_replace_callback(

@@ -1,6 +1,7 @@
 <form class="search header-main__search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get" role="search">
     <button type="button" class="search__mobile-button" aria-label="Открыть поиск" aria-controls="itsoft-header-search-panel" aria-expanded="false">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.3" stroke="currentColor" stroke-width="1.6"/><path d="M16.2 16.2L21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg class="search__catalog-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16L21 21" stroke-linecap="round"/></svg>
         <svg class="search__compact-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.7"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span class="search__label"><?php esc_html_e( 'Поиск', 'itsoft' ); ?></span>
     </button>

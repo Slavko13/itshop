@@ -617,6 +617,7 @@ class CatalogOrdering {
 			'price-desc': 'Сначала дороже',
 		};
 		this.label.textContent = selectedOption ? (labels[selectedOption.value] || selectedOption.textContent.trim()) : '';
+		this.button.toggleAttribute('data-default-order', selectedOption?.value === 'menu_order');
 		this.button.setAttribute('aria-label', this.label.textContent ? `Сортировка: ${this.label.textContent}` : 'Сортировка');
 		this.items.forEach((item, index) => {
 			item.setAttribute('aria-selected', String(index === selectedIndex));

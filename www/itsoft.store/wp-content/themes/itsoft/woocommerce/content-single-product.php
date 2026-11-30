@@ -170,7 +170,7 @@ $product_page_classes = array_filter( array(
 			<span class="breadcrumbs__separator paper-stock-breadcrumb--product" aria-hidden="true">/</span>
 			<span class="paper-stock-breadcrumb--product"><?php esc_html_e( 'Office 2024 LTSC Professional Plus', 'itsoft' ); ?></span>
 		<?php else : ?>
-			<?php kama_breadcrumbs( ' ', array( 'post_type_archive' => __( 'Каталог', 'itsoft' ) ) ); ?>
+			<?php kama_breadcrumbs( ' ', array( 'post_type_archive' => __( 'Каталог', 'itsoft' ) ), array( 'prefer_deepest_term' => $has_key_choice ) ); ?>
 		<?php endif; ?>
 	</nav>
 
@@ -214,10 +214,12 @@ $product_page_classes = array_filter( array(
 					);
 				}
 				?>
-					<span class="product-stock product-stock--<?php echo esc_attr( $product_out_of_stock ? 'unavailable' : $product_purchase_context['stock_state'] ); ?>">
-						<span class="product-stock__dot" aria-hidden="true"></span>
-						<?php echo esc_html( $product_out_of_stock ? __( 'Нет в наличии', 'itsoft' ) : $product_purchase_context['stock_label'] ); ?>
-					</span>
+					<?php if ( ! $has_key_choice || $product_out_of_stock || 'available' !== $product_purchase_context['stock_state'] ) : ?>
+						<span class="product-stock product-stock--<?php echo esc_attr( $product_out_of_stock ? 'unavailable' : $product_purchase_context['stock_state'] ); ?>">
+							<span class="product-stock__dot" aria-hidden="true"></span>
+							<?php echo esc_html( $product_out_of_stock ? __( 'Нет в наличии', 'itsoft' ) : $product_purchase_context['stock_label'] ); ?>
+						</span>
+					<?php endif; ?>
 					<?php if ( $product_purchase_context['sku'] ) : ?>
 						<span class="product-purchase__sku">Артикул: <?php echo esc_html( $product_purchase_context['sku'] ); ?></span>
 					<?php endif; ?>

@@ -1,0 +1,44 @@
+[data-mobile-disclosure] {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	[data-mobile-collapsed] {
+		display: none !important;
+	}
+
+	[data-mobile-disclosure]:not([hidden]) {
+		display: flex;
+		width: 100%;
+		min-height: 44px;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 4px 4px 4px 0;
+		border: 0;
+		background: transparent;
+		color: #7045e8;
+		font: 550 14px/21px Inter, system-ui, sans-serif;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	[data-mobile-disclosure]::after {
+		width: 7px;
+		height: 7px;
+		flex: none;
+		border: solid currentColor;
+		border-width: 0 1.5px 1.5px 0;
+		content: '';
+		transform: translateY(-2px) rotate(45deg);
+	}
+
+	[data-mobile-disclosure][aria-expanded='true']::after {
+		transform: translateY(2px) rotate(225deg);
+	}
+
+	[data-mobile-disclosure]:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+}

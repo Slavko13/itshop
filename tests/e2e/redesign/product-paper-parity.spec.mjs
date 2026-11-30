@@ -4,10 +4,10 @@ const office2021 = '/product/microsoft-office-2021-professional-plus/';
 const office2024 = '/product/microsoft-office-2024-ltsc-professional-plus/';
 
 test('product breadcrumbs keep their destinations and use the compact Paper trail on mobile', async ({ page }) => {
-	const mobile = page.viewportSize().width < 768;
-	for (const { path, title, homeOnMobile } of [
-		{ path: office2024, title: 'Microsoft Office 2024 LTSC Professional Plus', homeOnMobile: true },
-		{ path: office2021, title: 'Microsoft Office 2021 Professional Plus', homeOnMobile: false },
+	const mobile = page.viewportSize().width <= 767;
+	for (const { path, desktopEnd, homeOnMobile } of [
+		{ path: office2024, desktopEnd: 'Microsoft Office 2024 LTSC Professional Plus', homeOnMobile: true },
+		{ path: office2021, desktopEnd: 'Office 2021', homeOnMobile: false },
 	]) {
 		await page.goto(path);
 		const trail = page.locator('.product-page').getByRole('navigation', { name: 'Хлебные крошки' });
@@ -15,8 +15,11 @@ test('product breadcrumbs keep their destinations and use the compact Paper trai
 		await expect(trail.getByRole('link', { name: 'Microsoft Office', exact: true })).toHaveAttribute('href', /\/microsoft-office\/$/);
 		const expected = mobile
 			? [...(homeOnMobile ? ['Главная'] : []), 'Каталог', 'Microsoft Office']
-			: ['Главная', 'Каталог', 'Microsoft Office', title];
+			: ['Главная', 'Каталог', 'Microsoft Office', desktopEnd];
 		await expect(trail.locator('.breadcrumbs__item:visible')).toHaveText(expected);
+		if (path === office2021 && !mobile) {
+			await expect(trail.getByRole('link', { name: desktopEnd })).toHaveAttribute('href', /\/office-2021\/$/);
+		}
 	}
 });
 
@@ -29,6 +32,9 @@ test('Office key selection updates the real price and enables the two distinct p
 	await expect(add).toBeDisabled();
 	await expect(quick).toHaveCSS('min-height', '46px');
 	await expect(add).toHaveCSS('min-height', '46px');
+	await expect(quick).toHaveCSS('background-color', 'rgb(237, 234, 242)');
+	await expect(add).toHaveCSS('color', 'rgb(100, 93, 112)');
+	await expect(purchase.locator('.product-stock--available')).toHaveCount(0);
 	const width = page.viewportSize().width;
 	const gallery = page.locator('.product-images');
 	if (width === 1440) {
@@ -58,6 +64,8 @@ test('Office key selection updates the real price and enables the two distinct p
 	await expect(purchase.locator('.prices__current')).toHaveText(expectedPrice);
 	await expect(quick).toBeEnabled();
 	await expect(add).toBeEnabled();
+	await expect(add).toHaveCSS('border-top-color', 'rgb(112, 69, 232)');
+	await expect(add).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 	expect((await option.boundingBox()).height).toBe(initialOption.height);
 });
 

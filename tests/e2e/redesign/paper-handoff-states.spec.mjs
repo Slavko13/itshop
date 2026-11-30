@@ -267,6 +267,8 @@ test('catalog sorting preserves the product search and resets pagination', async
 	const selectedLabel = sortButton.locator('.catalog-sort__label');
 	await expect(selectedLabel).toBeVisible();
 	await expect(selectedLabel).toHaveText('Сначала дешевле');
+	await page.evaluate(() => document.fonts.ready);
+	expect(await selectedLabel.evaluate((label) => label.scrollWidth - label.clientWidth)).toBeLessThanOrEqual(1);
 	const count = page.locator('.catalog-filters__results > span');
 	await expect(count).toBeVisible();
 	await expect(count).toHaveText(/^\d+\sтовар(?:а|ов)?$/u);
@@ -289,6 +291,8 @@ test('the Windows category shows the chosen sort after returning from a product'
 	await expect(page).toHaveURL(/orderby=price/u);
 	await expect(label).toBeVisible();
 	await expect(label).toHaveText('Сначала дешевле');
+	await page.evaluate(() => document.fonts.ready);
+	expect(await label.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test('catalog final page keeps product ids unique and restores navigation', async ({ page }) => {

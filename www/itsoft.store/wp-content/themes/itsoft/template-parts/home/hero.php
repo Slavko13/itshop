@@ -66,15 +66,11 @@ $primary_url   = $primary_url ?: $shop_url;
 
 		<div class="home-hero__visual" aria-hidden="true" data-paper-component="10FK-0:hero-illustration">
 			<?php $hero_asset = get_template_directory_uri() . '/assets/images/paper/home-hero/'; ?>
-			<img class="home-hero__pixel-shadow" src="<?php echo esc_url( $hero_asset . 'pixel-shadow.svg' ); ?>" alt="" />
-			<img class="home-hero__envelope-back" src="<?php echo esc_url( $hero_asset . 'envelope-back.png' ); ?>" alt="" />
-			<img class="home-hero__license home-hero__license--windows" src="<?php echo esc_url( $hero_asset . 'license-windows.png' ); ?>" alt="" />
-			<img class="home-hero__license home-hero__license--ai" src="<?php echo esc_url( $hero_asset . 'license-ai.png' ); ?>" alt="" />
-			<img class="home-hero__license home-hero__license--office" src="<?php echo esc_url( $hero_asset . 'license-office.png' ); ?>" alt="" />
-			<img class="home-hero__envelope-front" src="<?php echo esc_url( $hero_asset . 'envelope-front.png' ); ?>" alt="" />
-			<img class="home-hero__envelope-logo" src="<?php echo esc_url( $hero_asset . 'envelope-logo.svg' ); ?>" alt="" />
-			<img class="home-hero__envelope-mark" src="<?php echo esc_url( $hero_asset . 'envelope-mark.png' ); ?>" alt="" />
-			<img class="home-hero__mobile-composition" src="<?php echo esc_url( $hero_asset . 'mobile-composition.png' ); ?>" alt="" />
+			<picture>
+				<source media="(max-width: 575px)" srcset="<?php echo esc_url( $hero_asset . 'envelope-mobile.svg' ); ?>" />
+				<source media="(min-width: 576px)" srcset="<?php echo esc_url( $hero_asset . 'envelope-desktop.svg' ); ?>" />
+				<img class="home-hero__illustration" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1440" height="796" />
+			</picture>
 		</div>
 	</div>
 

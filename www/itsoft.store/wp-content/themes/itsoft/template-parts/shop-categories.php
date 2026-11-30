@@ -103,6 +103,6 @@ $rendered_category_index = 0;
 
     <a class="shop-cats__catalog-link" href="<?php echo esc_url( get_permalink( wc_get_page_id( 'shop' ) ) ); ?>">
         <span><?php esc_html_e( 'Перейти в каталог', 'itsoft' ); ?></span>
-        <span aria-hidden="true">→</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12H20M13 5L20 12L13 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
 </section>

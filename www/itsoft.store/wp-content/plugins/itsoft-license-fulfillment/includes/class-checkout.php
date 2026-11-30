@@ -130,13 +130,19 @@ final class ITSoft_LF_Checkout {
 		$priority = isset( $fields['billing']['billing_email']['priority'] )
 			? (int) $fields['billing']['billing_email']['priority'] + 1
 			: 111;
-		$fields['billing'][ self::CLASSIC_CONFIRM_FIELD ] = array(
-			'type'         => 'email',
-			'label'        => 'Повторите e-mail',
-			'required'     => true,
-			'priority'     => $priority,
-			'autocomplete' => 'email',
-			'class'        => array( 'form-row-wide' ),
+		$fields['billing'][ self::CLASSIC_CONFIRM_FIELD ] = array_replace(
+			array(
+				'label'       => 'Повторите e-mail',
+				'placeholder' => 'Повторите адрес',
+				'class'       => array( 'form-row-wide' ),
+			),
+			$fields['billing'][ self::CLASSIC_CONFIRM_FIELD ] ?? array(),
+			array(
+				'type'         => 'email',
+				'required'     => true,
+				'priority'     => $priority,
+				'autocomplete' => 'email',
+			)
 		);
 
 		$account_email = $this->get_logged_in_account_email();

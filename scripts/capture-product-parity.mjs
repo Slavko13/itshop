@@ -37,6 +37,11 @@ try {
 			try {
 				const page = await context.newPage();
 				await page.goto(new URL(state.path, baseURL).href, { waitUntil: 'load' });
+				const closeCookies = page.locator('#cn-close-notice');
+				if (await closeCookies.isVisible()) {
+					await closeCookies.click();
+					await page.locator('#cookie-notice').waitFor({ state: 'hidden' });
+				}
 				await page.evaluate(() => document.fonts.ready);
 				const reviewItems = page.locator('[data-reviews-list] .review-card');
 				const reviewSection = page.locator('.product-reviews').filter({ has: page.locator('[data-reviews-list]') });

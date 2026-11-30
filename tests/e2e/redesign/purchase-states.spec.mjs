@@ -25,6 +25,13 @@ test('populated cart updates quantity, recalculates and reaches empty state', as
 	await page.goto('/cart/', { waitUntil: 'domcontentloaded' });
 	await waitForStablePage(page);
 	await expect(page.locator('.woocommerce-cart-form')).toBeVisible();
+	const mobile = page.viewportSize().width < 768;
+	const continueShopping = page.getByRole('link', { name: mobile ? 'Продолжить покупки' : 'В каталог', exact: true });
+	await expect(continueShopping).toHaveAttribute('href', /\/shop\/$/u);
+	const checkout = page.getByRole('link', { name: 'Перейти к оформлению', exact: true });
+	await expect(checkout).toHaveCSS('line-height', mobile ? '21px' : '20px');
+	await expect(checkout.locator('.cart-action-arrow__' + (mobile ? 'mobile' : 'desktop'))).toBeVisible();
+	await expect(checkout.locator('.cart-action-arrow__' + (mobile ? 'desktop' : 'mobile'))).toBeHidden();
 	expect(await horizontalOverflow(page)).toBeLessThanOrEqual(1);
 	const itemTitles = page.locator('.paper-cart__name:visible');
 	await expect(itemTitles).not.toHaveCount(0);
@@ -48,6 +55,8 @@ test('populated cart updates quantity, recalculates and reaches empty state', as
 	const removalResponse = await removal;
 	expect(removalResponse.status()).toBeLessThan(400);
 	await expect(page.locator('.cart-page--empty, .cart-empty-state, .cart-empty').first()).toBeVisible();
+	const emptyAction = page.locator('.cart-empty-state').getByRole('link', { name: 'Перейти в каталог', exact: true });
+	await expect(emptyAction.locator('.cart-action-arrow__' + (mobile ? 'mobile' : 'desktop'))).toBeVisible();
 	await saveEvidence(page, testInfo, 'cart-empty-after-remove');
 });
 

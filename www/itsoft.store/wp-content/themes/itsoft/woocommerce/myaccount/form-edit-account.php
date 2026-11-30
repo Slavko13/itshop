@@ -45,7 +45,7 @@ do_action( 'woocommerce_before_edit_account_form' );
 			</p>
 			<p class="woocommerce-form-row form-row form-row-last">
 				<label for="billing_phone">Телефон <span class="account-profile-form__phone-optional">Необязательно</span></label>
-				<input type="tel" class="woocommerce-Input input-text" name="billing_phone" id="billing_phone" autocomplete="tel" value="<?php echo esc_attr( get_user_meta( $user->ID, 'billing_phone', true ) ); ?>" placeholder="+7 999 000-00-00">
+				<input type="tel" class="woocommerce-Input input-text" name="billing_phone" id="billing_phone" autocomplete="tel" value="<?php echo esc_attr( get_user_meta( $user->ID, 'billing_phone', true ) ); ?>" placeholder="+7 (___) ___-__-__">
 			</p>
 			<p class="woocommerce-form-row form-row form-row-first">
 				<label for="account_email">E-mail <span class="required" aria-hidden="true">*</span></label>

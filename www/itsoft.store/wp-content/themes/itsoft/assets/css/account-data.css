@@ -337,7 +337,6 @@
 	line-height: 23px;
 }
 
-.account-page .woocommerce .account-order-detail__delivery .button,
 .account-page .account-data-empty .button {
 	display: inline-flex;
 	align-self: flex-start;
@@ -533,6 +532,25 @@
 	text-decoration: none;
 }
 
+.account-order-detail__delivery .account-license-entry__control[data-state="hidden"] {
+	grid-template-columns: minmax(0, 1fr);
+	padding: 0;
+	border: 0;
+}
+
+.account-order-detail__delivery .account-license-entry__control[data-state="hidden"] :is(code, .account-license-entry__actions a) {
+	display: none;
+}
+
+.account-order-detail__delivery .account-license-entry__control[data-state="hidden"] .account-license-entry__actions {
+	justify-content: flex-start;
+}
+
+.account-order-detail__delivery .account-license-entry__control[data-state="hidden"] button {
+	background: #7045e8;
+	color: #fff;
+}
+
 .account-license-entry__copied {
 	grid-column: 1 / -1;
 	display: flex;
@@ -649,6 +667,15 @@
 
 .itsoft-ui .account-page--profile .woocommerce form.account-profile-form .form-row input.input-text:focus {
 	border-color: #7045e8;
+}
+
+.itsoft-ui .account-page--profile .woocommerce form.account-profile-form .form-row input.input-text::placeholder {
+	color: #716a80;
+	font: 400 14px/21px Inter, system-ui, sans-serif;
+}
+
+.itsoft-ui .account-profile-form .form-row label .required {
+	color: inherit;
 }
 
 .itsoft-ui .account-page--profile .woocommerce form.account-profile-form .account-form__password input.input-text {
@@ -852,9 +879,12 @@
 		flex-wrap: wrap;
 	}
 
-	.account-page .woocommerce .account-order-detail__delivery .button,
 	.account-page .account-data-empty .button {
 		align-self: stretch;
+		width: 100%;
+	}
+
+	.account-order-detail__delivery .account-license-entry__control[data-state="hidden"] button {
 		width: 100%;
 	}
 

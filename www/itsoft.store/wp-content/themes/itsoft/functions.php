@@ -8,6 +8,7 @@ require_once get_template_directory() . '/inc/woocommerce/product-card-controlle
 require_once get_template_directory() . '/inc/woocommerce/product-single-controller.php';
 require_once get_template_directory() . '/inc/woocommerce/product-reviews.php';
 require_once get_template_directory() . '/inc/woocommerce/catalog-template.php';
+require_once get_template_directory() . '/inc/woocommerce/account-registration.php';
 require_once get_template_directory() . '/inc/acf-product-package.php';
 require_once get_template_directory() . '/inc/all-reviews.php';
 require_once get_template_directory() . '/inc/distribution-post-type.php';
@@ -630,6 +631,13 @@ function itsoft_assets() {
 			array( 'itsoft-style' ),
 			file_exists( $information_style_path ) ? (string) filemtime( $information_style_path ) : $ver
 		);
+	}
+
+	if ( is_page( 'obmen-i-vozvrat' ) || ( is_singular( 'distribution' ) && is_single( 'microsoft-project-2021-professional' ) ) ) {
+		$mobile_disclosure_css = '/assets/css/mobile-disclosure.css';
+		$mobile_disclosure_js  = '/assets/js/mobile-disclosure.js';
+		wp_enqueue_style( 'itsoft-mobile-disclosure', get_template_directory_uri() . $mobile_disclosure_css, array( 'itsoft-style' ), (string) filemtime( get_template_directory() . $mobile_disclosure_css ) );
+		wp_enqueue_script( 'itsoft-mobile-disclosure', get_template_directory_uri() . $mobile_disclosure_js, array(), (string) filemtime( get_template_directory() . $mobile_disclosure_js ), true );
 	}
 
 	if ( is_category() || is_page_template( 'page-all-posts.php' ) ) {
@@ -1603,6 +1611,8 @@ class Kama_Breadcrumbs {
 		// 'category' - taxonomy for which priority items are specified: 45 - term ID and 'term_name' - label.
 		// The order of 45 and 'term_name' matters: the earlier, the more important. All specified terms are more important than unspecified ones...
 		'priority_terms'  => [],
+		// Prefer a more specific assigned term when there is no explicit priority.
+		'prefer_deepest_term' => false,
 		// Add rel=nofollow to links?
 		'nofollow'        => false,
 
@@ -1793,6 +1803,16 @@ class Kama_Breadcrumbs {
 							}
 							else{
 								$term = array_shift( $terms );
+								if ( $arg->prefer_deepest_term ) {
+									$depth = count( get_ancestors( $term->term_id, $taxname, 'taxonomy' ) );
+									foreach ( $terms as $candidate ) {
+										$candidate_depth = count( get_ancestors( $candidate->term_id, $taxname, 'taxonomy' ) );
+										if ( $candidate_depth > $depth ) {
+											$term = $candidate;
+											$depth = $candidate_depth;
+										}
+									}
+								}
 							}
 
 							break;
@@ -2023,9 +2043,10 @@ function itsoft_cart_catalogue_action() {
 	}
 
 	printf(
-		'<a class="cart-page__catalog-link" href="%1$s"><span aria-hidden="true">←</span> %2$s</a>',
+		'<a class="cart-page__catalog-link" href="%1$s"><span aria-hidden="true">←</span> <span class="cart-page__catalog-label--desktop">%2$s</span><span class="cart-page__catalog-label--mobile">%3$s</span></a>',
 		esc_url( wc_get_page_permalink( 'shop' ) ),
-		esc_html__( 'В каталог', 'itsoft' )
+		esc_html__( 'В каталог', 'itsoft' ),
+		esc_html__( 'Продолжить покупки', 'itsoft' )
 	);
 }
 add_action( 'woocommerce_cart_actions', 'itsoft_cart_catalogue_action', 5 );
