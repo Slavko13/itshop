@@ -84,10 +84,6 @@
                 </ul>
             </nav>
 
-            <a class="footer__developer" href="https://dualweb.ru/" target="_blank" rel="noopener external">
-                <span>Разработка сайта</span>
-                <strong>DUALWEB</strong>
-            </a>
         </div>
     </div>
 </footer>

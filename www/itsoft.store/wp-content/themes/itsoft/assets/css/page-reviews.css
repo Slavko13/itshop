@@ -15,6 +15,7 @@
 @media(max-width:767px){.reviews-paper__title-desktop{display:none}.reviews-paper__title-mobile{display:inline}}
 
 @media (max-width: 767px) {
+	.reviews-paper .reviews-paper__mobile-summary { margin-block: 12px 16px; }
 	.reviews-paper__layout { display: flex; align-items: stretch; flex-direction: column; gap: 14px; }
 	.reviews-paper__reviews-column { display: block; order: 1; }
 	.reviews-paper__external { display: none; }
@@ -25,6 +26,18 @@
 	.reviews-paper .review-card__star svg { width: 13px; height: 13px; }
 }
 @media (min-width: 768px) {
+	.reviews-paper .reviews-paper__intro {
+		gap: 12px;
+	}
+
+	.reviews-paper .reviews-paper__intro h1 {
+		margin: 0;
+	}
+
+	.reviews-paper .reviews-paper__layout {
+		margin-top: 24px;
+	}
+
 	.page-reviews__field--author,
 	.page-reviews__field--email {
 		order: 1;

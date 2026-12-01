@@ -107,7 +107,6 @@ if ( empty( $image ) ) {
 $price_current = $context['prices']['current_display'] ?? '';
 $price_regular = $context['prices']['regular_display'] ?? '';
 $has_discount  = ! empty( $context['prices']['has_discount'] );
-$discount      = $context['prices']['discount_percent'] ?? 0;
 $price_raw     = isset( $context['prices']['current_raw'] ) ? (float) $context['prices']['current_raw'] : 0.0;
 $variation_items = isset( $context['variations']['items'] ) && is_array( $context['variations']['items'] )
 	? $context['variations']['items']
@@ -251,22 +250,6 @@ $metrika_product    = array(
 
 <article class="<?php echo esc_attr( $card_classes ); ?>" data-product-id="<?php echo esc_attr( $product->get_id() ); ?>" data-product-title="<?php echo esc_attr( $product->get_name() ); ?>" data-product-image="<?php echo esc_url( wp_get_attachment_image_url( $product->get_image_id(), 'thumbnail' ) ?: wc_placeholder_img_src( 'thumbnail' ) ); ?>" data-variation-label="<?php echo esc_attr( $variation_group_label ); ?>"<?php echo $uses_variation_picker ? ' data-product-variations="' . esc_attr( wp_json_encode( $variation_payload, JSON_UNESCAPED_UNICODE ) ) . '"' : ''; ?> data-metrika-product="<?php echo esc_attr( wp_json_encode( $metrika_product, JSON_UNESCAPED_UNICODE ) ); ?>" itemscope itemtype="http://schema.org/Product">
 	<div class="catalog-card__media">
-		<?php if ( $badges || ( $has_discount && $discount ) ) : ?>
-			<div class="catalog-card__labels">
-				<?php if ( $badges ) : ?>
-				<div class="catalog-card__badges">
-					<?php foreach ( $badges as $badge ) : ?>
-						<span class="catalog-card__badge"><?php echo esc_html( $badge['name'] ); ?></span>
-					<?php endforeach; ?>
-				</div>
-				<?php endif; ?>
-
-				<?php if ( $has_discount && $discount ) : ?>
-					<span class="catalog-card__discount">-<?php echo esc_html( $discount ); ?>%</span>
-				<?php endif; ?>
-			</div>
-		<?php endif; ?>
-
 		<a class="catalog-card__image-link" href="<?php echo esc_url( $permalink ); ?>">
 			<?php echo $image; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</a>

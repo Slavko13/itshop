@@ -575,6 +575,11 @@
 	gap: 4px;
 }
 
+.itsoft-ui .checkout-page--form :is(.woocommerce-error > li, .woocommerce-NoticeGroup-checkout)[hidden],
+.itsoft-ui .checkout-page--form .woocommerce-invalid-required-field .checkout-inline-error-message {
+	display: none !important;
+}
+
 .itsoft-ui .checkout-page--form .woocommerce-NoticeGroup-checkout {
 	display: block;
 	box-sizing: border-box;
@@ -3840,7 +3845,7 @@ body .cart-page .cart-benefits__item {
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;
-		height: 284px;
+		min-height: 284px;
 		padding: 24px;
 	}
 
@@ -3852,7 +3857,7 @@ body .cart-page .cart-benefits__item {
 
 	body .cart-page .paper-cart__item {
 		box-sizing: border-box;
-		height: 138px;
+		min-height: 138px;
 		padding: 22px 32px 22px 0;
 	}
 

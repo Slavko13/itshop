@@ -14,7 +14,6 @@ if ( isset( $items['orders'] ) ) {
 }
 $customer_id  = get_current_user_id();
 $order_count  = wc_get_customer_order_count( $customer_id );
-$license_count = (int) apply_filters( 'itsoft_account_license_count', 0, $customer_id );
 $is_dashboard = wc_is_current_account_menu_item( 'dashboard' );
 
 do_action( 'woocommerce_before_account_navigation' );
@@ -43,7 +42,7 @@ do_action( 'woocommerce_before_account_navigation' );
 		<div>
 			<?php foreach ( $items as $endpoint => $label ) : ?>
 				<?php if ( 'customer-logout' === $endpoint ) { continue; } ?>
-				<a href="<?php echo esc_url( wc_get_account_endpoint_url( $endpoint ) ); ?>"><?php echo esc_html( 'dashboard' === $endpoint ? 'Обзор' : ( 'orders' === $endpoint ? 'Мои покупки' : ( 'licenses' === $endpoint ? 'Ключи' : 'Профиль' ) ) ); ?></a>
+				<a href="<?php echo esc_url( wc_get_account_endpoint_url( $endpoint ) ); ?>"><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</div>
 	</div>
@@ -60,8 +59,6 @@ do_action( 'woocommerce_before_account_navigation' );
 							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.25" y="2.25" width="5.25" height="5.25" rx="1.2" stroke="currentColor" stroke-width="1.4" /><rect x="10.5" y="2.25" width="5.25" height="5.25" rx="1.2" stroke="currentColor" stroke-width="1.4" /><rect x="2.25" y="10.5" width="5.25" height="5.25" rx="1.2" stroke="currentColor" stroke-width="1.4" /><rect x="10.5" y="10.5" width="5.25" height="5.25" rx="1.2" stroke="currentColor" stroke-width="1.4" /></svg>
 						<?php elseif ( 'orders' === $endpoint ) : ?>
 							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2.5H14V15.5L12.25 14.25L10.5 15.5L8.75 14.25L7 15.5L5.5 14.25L4 15.5V2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /><path d="M6.5 6H11.5M6.5 9H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
-						<?php elseif ( 'licenses' === $endpoint ) : ?>
-							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6.25" cy="8.25" r="3.5" stroke="currentColor" stroke-width="1.4" /><path d="M9.25 10L15.25 10M13.25 10V12M11.25 10V11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
 						<?php elseif ( 'edit-account' === $endpoint ) : ?>
 							<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="5.25" r="2.75" stroke="currentColor" stroke-width="1.4" /><path d="M3.75 15C3.75 12.1 6.1 10.25 9 10.25C11.9 10.25 14.25 12.1 14.25 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
 						<?php else : ?>
@@ -69,8 +66,8 @@ do_action( 'woocommerce_before_account_navigation' );
 						<?php endif; ?>
 					</span>
 					<span><?php echo esc_html( $label ); ?></span>
-					<?php if ( 'orders' === $endpoint || 'licenses' === $endpoint ) : ?>
-						<small class="account-navigation__count"><?php echo esc_html( 'orders' === $endpoint ? $order_count : $license_count ); ?></small>
+					<?php if ( 'orders' === $endpoint ) : ?>
+						<small class="account-navigation__count"><?php echo esc_html( $order_count ); ?></small>
 					<?php endif; ?>
 					<?php if ( 'dashboard' !== $endpoint ) : ?>
 						<span class="account-navigation__arrow" aria-hidden="true">

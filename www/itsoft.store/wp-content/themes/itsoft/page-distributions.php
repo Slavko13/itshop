@@ -120,7 +120,7 @@ $program_marks = array( 'project' => 'P', 'visio' => 'V', 'office-365' => '365',
 							</a>
 							<div class="downloads-paper__variants"><span><?php echo esc_html( $languages ?: '—' ); ?></span><?php if ( $variant_details ) : ?><small><?php echo esc_html( $variant_details ); ?></small><?php endif; ?></div>
 							<time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( get_the_modified_date( 'd.m.Y' ) ); ?></time>
-							<span class="downloads-paper__availability<?php echo $available ? ' is-available' : ''; ?>"><?php echo $available ? esc_html( sprintf( _n( '%d вариант', '%d вариантов', (int) $summary['file_count'], 'itsoft' ), (int) $summary['file_count'] ) ) : 'Временно недоступно'; ?></span>
+							<span class="downloads-paper__availability<?php echo $available ? ' is-available' : ''; ?>"><?php echo $available ? esc_html( sprintf( '%d %s', (int) $summary['file_count'], itsoft_plural_form( (int) $summary['file_count'], array( 'вариант', 'варианта', 'вариантов' ) ) ) ) : 'Временно недоступно'; ?></span>
 							<a class="downloads-paper__open" href="<?php the_permalink(); ?>">Открыть →</a>
 						</article>
 					<?php endwhile; wp_reset_postdata(); ?>

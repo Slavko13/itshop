@@ -1424,6 +1424,18 @@ function itsoft_force_required_checkout_phone_field( $value ) {
 	return 'required';
 }
 
+// Keep WooCommerce's required-field errors and identify them for the checkout UI.
+add_action( 'woocommerce_after_checkout_validation', 'itsoft_mark_checkout_required_notices', 30, 2 );
+function itsoft_mark_checkout_required_notices( $posted_data, WP_Error $errors ) {
+	foreach ( $errors->get_error_codes() as $code ) {
+		$data = $errors->get_error_data( $code );
+		if ( is_array( $data ) && ! empty( $data['id'] ) && $code === $data['id'] . '_required' ) {
+			$data['itsoft-required'] = 'true';
+			$errors->add_data( $data, $code );
+		}
+	}
+}
+
 add_action( 'woocommerce_checkout_process', 'itsoft_validate_required_checkout_contacts' );
 function itsoft_validate_required_checkout_contacts() {
 	// The fulfillment plugin owns classic checkout e-mail validation when active.

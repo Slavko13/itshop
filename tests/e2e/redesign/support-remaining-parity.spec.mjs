@@ -68,6 +68,8 @@ test('download landing keeps the Paper widths and links to all six local records
 	const hub = page.locator('.downloads-paper');
 	const rows = hub.locator('.downloads-paper__row');
 	await expect(rows).toHaveCount(6);
+	await expect(rows.locator('.downloads-paper__availability').filter({ hasText: /^4 варианта$/u }).first()).toBeAttached();
+	await expect(rows.locator('.downloads-paper__availability').filter({ hasText: /^4 вариантов$/u })).toHaveCount(0);
 	for (const row of await rows.all()) {
 		const program = row.locator('.downloads-paper__program');
 		await expect(program).toHaveAttribute('href', /\/distribution\/[^/]+\/$/);
@@ -201,6 +203,16 @@ test('distribution search submits the archive query and preserves the selected c
 test('visitors can read public reviews and must sign in to submit their purchase review', async ({ page }) => {
 	await page.goto('/reviews/');
 	await expect(page.locator('#all-reviews')).toBeVisible();
+	if (page.viewportSize().width >= 768) {
+		const intro = page.locator('.reviews-paper__intro');
+		const [title, copy, cards] = await Promise.all([
+			intro.locator('h1').boundingBox(),
+			intro.locator('p').boundingBox(),
+			page.locator('.reviews-paper__layout').boundingBox(),
+		]);
+		expect(copy.y - title.y - title.height).toBeGreaterThanOrEqual(12);
+		expect(cards.y - copy.y - copy.height).toBeGreaterThanOrEqual(24);
+	}
 	await expect(page.getByRole('heading', { name: 'Оставить отзыв' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Войдите в аккаунт' })).toHaveAttribute('href', /\/my-account\/?$/);
 	await expect(page.locator('.page-reviews__form')).toHaveCount(0);

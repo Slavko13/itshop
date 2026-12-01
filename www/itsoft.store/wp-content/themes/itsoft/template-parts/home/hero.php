@@ -65,10 +65,16 @@ $primary_url   = $primary_url ?: $shop_url;
 		</div>
 
 		<div class="home-hero__visual" aria-hidden="true" data-paper-component="10FK-0:hero-illustration">
-			<?php $hero_asset = get_template_directory_uri() . '/assets/images/paper/home-hero/'; ?>
+			<?php
+			$hero_asset   = get_template_directory_uri() . '/assets/images/paper/home-hero/';
+			$hero_mobile  = itsoft_theme_asset_cache_buster( $hero_asset . 'envelope-mobile.svg', '' );
+			$hero_desktop = itsoft_theme_asset_cache_buster( $hero_asset . 'envelope-desktop.svg', '' );
+			?>
 			<picture>
-				<source media="(max-width: 575px)" srcset="<?php echo esc_url( $hero_asset . 'envelope-mobile.svg' ); ?>" />
-				<source media="(min-width: 576px)" srcset="<?php echo esc_url( $hero_asset . 'envelope-desktop.svg' ); ?>" />
+				<source media="(prefers-reduced-motion: reduce) and (max-width: 575px)" srcset="<?php echo esc_url( $hero_mobile . '#still' ); ?>" />
+				<source media="(prefers-reduced-motion: reduce) and (min-width: 576px)" srcset="<?php echo esc_url( $hero_desktop . '#still' ); ?>" />
+				<source media="(max-width: 575px)" srcset="<?php echo esc_url( $hero_mobile ); ?>" />
+				<source media="(min-width: 576px)" srcset="<?php echo esc_url( $hero_desktop ); ?>" />
 				<img class="home-hero__illustration" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1440" height="796" />
 			</picture>
 		</div>

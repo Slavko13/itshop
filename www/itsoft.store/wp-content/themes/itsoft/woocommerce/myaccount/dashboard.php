@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
 
 $customer_id  = get_current_user_id();
 $order_count  = wc_get_customer_order_count( $customer_id );
-$license_count = (int) apply_filters( 'itsoft_account_license_count', 0, $customer_id );
 $recent_orders = wc_get_orders(
 	array(
 		'customer_id' => $customer_id,

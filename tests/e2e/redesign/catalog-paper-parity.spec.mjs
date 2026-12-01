@@ -57,13 +57,32 @@ async function capture(page, paperId, options = {}) {
 	});
 }
 
+async function expectUncroppedCovers(page) {
+	const cards = page.locator('.catalog-grid__list .catalog-card');
+	await expect(cards.first()).toBeVisible();
+	await expect(cards.locator('.catalog-card__labels')).toHaveCount(0);
+	const covers = await cards.locator('.catalog-card__image').evaluateAll(images => images.map(image => {
+		const cover = image.getBoundingClientRect();
+		const frame = image.parentElement.getBoundingClientRect();
+		return {
+			fit: getComputedStyle(image).objectFit,
+			overflows: cover.top < frame.top - 1 || cover.bottom > frame.bottom + 1 ||
+				cover.left < frame.left - 1 || cover.right > frame.right + 1,
+		};
+	}));
+	expect(covers.length).toBe(await cards.count());
+	for (const cover of covers) expect(cover).toEqual({ fit: 'contain', overflows: false });
+}
+
 test('Paper 11IK-0 desktop catalogue', async ({ page }) => {
 	await openStableCatalog(page, 1440, 1000);
+	await expectUncroppedCovers(page);
 	await capture(page, '11IK-0');
 });
 
 test('Paper 11S5-0 mobile catalogue', async ({ page }) => {
 	await openStableCatalog(page, 390, 844);
+	await expectUncroppedCovers(page);
 	const sidebar = page.locator('.catalog-sidebar__header');
 	const form = page.locator('.catalog-filters__search');
 	const grid = page.locator('.catalog-grid__list');

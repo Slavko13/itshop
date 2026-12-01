@@ -37,12 +37,11 @@ final class ITSoft_LF_Customer_Account {
 	}
 
 	public function filter_menu_items( array $items ): array {
-		unset( $items['downloads'], $items['edit-address'] );
+		unset( $items['downloads'], $items['edit-address'], $items[ self::ENDPOINT ] );
 
 		$labels = array(
 			'dashboard'       => 'Обзор',
-			'orders'          => 'Мои заказы',
-			self::ENDPOINT    => 'Лицензионные ключи',
+			'orders'          => 'Мои покупки',
 			'edit-account'    => 'Профиль',
 			'customer-logout' => 'Выйти',
 		);
@@ -50,13 +49,6 @@ final class ITSoft_LF_Customer_Account {
 
 		foreach ( $items as $endpoint => $label ) {
 			$result[ $endpoint ] = $labels[ $endpoint ] ?? $label;
-			if ( 'orders' === $endpoint ) {
-				$result[ self::ENDPOINT ] = $labels[ self::ENDPOINT ];
-			}
-		}
-
-		if ( ! isset( $result[ self::ENDPOINT ] ) ) {
-			$result[ self::ENDPOINT ] = $labels[ self::ENDPOINT ];
 		}
 
 		return $result;

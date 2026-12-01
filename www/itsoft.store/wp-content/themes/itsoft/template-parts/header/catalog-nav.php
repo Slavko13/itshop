@@ -1111,7 +1111,9 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const nav = document.querySelector('.catalog__nav');
-            const toggleBtns = document.querySelectorAll('.catalog-nav__toggle-btn');
+            if (!nav) return;
+            const toggleBtns = nav.querySelectorAll('.catalog-nav__toggle-btn');
+			const desktopHover = window.matchMedia('(min-width: 1025px) and (any-hover: hover)');
 
 			const firstParent = nav ? nav.querySelector('.catalog-nav__parent-item.has-children') : null;
 			if (firstParent) firstParent.classList.add('is-default');
@@ -1122,40 +1124,39 @@
 				document.dispatchEvent(new CustomEvent('itsoft:catalog-layout-change'));
 			};
 
-            // Accordion Toggles
-            toggleBtns.forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
+			const setBranch = (parent, open) => {
+				if (parent.classList.contains('open') === open) return;
+				const previous = nav.querySelector('.catalog-nav__parent-item.open');
+				previous?.classList.remove('open');
+				previous?.querySelector('.catalog-nav__toggle-btn')?.setAttribute('aria-expanded', 'false');
+				if (open) {
+					parent.classList.add('open');
+					parent.querySelector('.catalog-nav__toggle-btn').setAttribute('aria-expanded', 'true');
+				}
+				syncLayout();
+			};
 
-                    const parentItem = this.closest('.catalog-nav__parent-item');
-                    if (!parentItem) return;
-
-                    parentItem.parentElement
-                        .querySelectorAll('.catalog-nav__parent-item.open')
-                        .forEach(item => {
-                            if (item === parentItem) return;
-                            item.classList.remove('open');
-                            const itemToggle = item.querySelector('.catalog-nav__toggle-btn');
-                            if (itemToggle) itemToggle.setAttribute('aria-expanded', 'false');
-                        });
-
-                    const isOpen = parentItem.classList.toggle('open');
-                    this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-					syncLayout();
-                    if ( isOpen && window.innerWidth <= 1024 ) {
-                        parentItem.querySelector('.catalog-nav__mobile-back')?.focus();
-                    }
-                });
-            });
+			toggleBtns.forEach((button) => {
+				const parent = button.closest('.catalog-nav__parent-item');
+				parent.querySelector('.catalog-nav__parent-row').addEventListener('pointerenter', (event) => {
+					if (desktopHover.matches && event.pointerType === 'mouse' && nav.classList.contains('active')) {
+						setBranch(parent, true);
+					}
+				});
+				button.addEventListener('click', (event) => {
+					const desktopMouse = desktopHover.matches && event.detail > 0
+						&& (event.pointerType ? event.pointerType === 'mouse' : !event.sourceCapabilities?.firesTouchEvents);
+					const open = desktopMouse || !parent.classList.contains('open');
+					setBranch(parent, open);
+					if (open && window.innerWidth <= 1024) parent.querySelector('.catalog-nav__mobile-back')?.focus();
+				});
+			});
 
 			nav?.querySelectorAll('.catalog-nav__mobile-back').forEach((button) => {
 				button.addEventListener('click', () => {
 					const parentItem = button.closest('.catalog-nav__parent-item');
-					parentItem?.classList.remove('open');
+					setBranch(parentItem, false);
 					const branchToggle = parentItem?.querySelector('.catalog-nav__toggle-btn');
-					branchToggle?.setAttribute('aria-expanded', 'false');
-					syncLayout();
 					branchToggle?.focus();
 				});
 			});

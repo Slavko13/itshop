@@ -72,7 +72,8 @@ test('empty dashboard stays usable through the existing account navigation', asy
 	await expect(page.getByRole('heading', { name: 'Последние покупки' })).toBeVisible();
 	const navigation = page.getByRole('navigation', { name: 'Разделы личного кабинета' });
 	await expect(navigation.getByRole('link', { name: /Мои покупки/ })).toBeVisible();
-	await expect(navigation.locator('a[href*="/licenses/"]:visible')).toHaveCount(1);
+	await expect(navigation.locator('a[href*="/licenses/"]')).toHaveCount(0);
+	await expect(page.locator('#account-nav-select option[value*="/licenses/"]')).toHaveCount(0);
 	const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 	expect(hasOverflow).toBe(false);
 

@@ -37,9 +37,27 @@
 	$(document.body).on('updated_checkout', refreshCheckout);
 
 	$(document.body).on('checkout_error', function () {
-		const noticeGroup = document.querySelector('.woocommerce-NoticeGroup-checkout');
+		const checkout = document.querySelector('form.paper-checkout');
+		const noticeGroup = checkout?.querySelector('.woocommerce-NoticeGroup-checkout');
 		const notice = noticeGroup?.querySelector('.woocommerce-error') || noticeGroup?.querySelector('[role="alert"]');
 		const items = notice?.matches('ul, ol') ? [...notice.children] : [notice];
+		let firstMissingField;
+		for (const item of items) {
+			if (!item?.matches('[data-itsoft-required][data-id]')) continue;
+			const field = document.getElementById(item.dataset.id);
+			const row = field?.closest('.form-row');
+			if (!row || !checkout.contains(row)) continue;
+			item.hidden = true;
+			field.setAttribute('aria-invalid', 'true');
+			row.classList.add('woocommerce-invalid', 'woocommerce-invalid-required-field');
+			firstMissingField ||= field;
+		}
+		if (firstMissingField && items.every(item => item.hidden)) {
+			noticeGroup.hidden = true;
+			$('html, body').stop(true);
+			firstMissingField.focus();
+			return;
+		}
 		const mismatch = items.find(item => /совпада/iu.test(item?.textContent || ''));
 		if (!mismatch) return;
 		const message = mismatch.textContent.trim();

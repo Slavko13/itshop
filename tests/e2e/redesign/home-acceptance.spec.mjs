@@ -48,7 +48,7 @@ async function checkHomeWidth(page, scrollbarWidth) {
 	expect(corners).toEqual([true, true, true, true]);
 }
 
-test('home acceptance keeps the Paper typography, discounts, article actions and footer', async ({ page }, testInfo) => {
+test('home acceptance keeps clean product covers, typography, article actions and footer', async ({ page }, testInfo) => {
 	const width = page.viewportSize().width;
 	test.skip(width !== 1440 && width !== 390, 'Native Paper viewport');
 	const mobile = width === 390;
@@ -64,34 +64,12 @@ test('home acceptance keeps the Paper typography, discounts, article actions and
 	await expect(heading).toHaveText('Перейдите сразу к нужной линейке программ и версий');
 	await expect(heading).toHaveCSS('color', mobile ? 'rgb(101, 94, 112)' : 'rgb(18, 18, 18)');
 
-	const discounts = page.locator(`${productSection} .catalog-card__discount`);
+	await expect(page.locator('.catalog-card__labels')).toHaveCount(0);
+	const subscriptionCover = page.locator('.shop-cats__item[href$="/microsoft-365/"] img');
+	await expect(subscriptionCover).toHaveAttribute('src', /\/home-categories\/microsoft-365\.svg$/u);
+	await subscriptionCover.scrollIntoViewIfNeeded();
+	await expect.poll(() => subscriptionCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
 	const card = page.locator(`${productSection} .catalog-card`).first();
-	if (!await discounts.count()) {
-		// The live-popularity selection can contain no sale items. Exercise the style without changing catalog prices.
-		await card.locator('.catalog-card__media').evaluate((media) => {
-			const labels = document.createElement('div');
-			labels.className = 'catalog-card__labels';
-			labels.setAttribute('data-test-discount', '');
-			const badge = document.createElement('span');
-			badge.className = 'catalog-card__discount';
-			badge.textContent = '-4%';
-			labels.append(badge);
-			media.prepend(labels);
-		});
-		testInfo.annotations.push({ type: 'fixture', description: 'The current selection has no discounts. This check used the component markup in the browser only.' });
-	}
-	const discountStyles = {
-		'background-color': 'rgb(112, 69, 232)', color: 'rgb(255, 255, 255)',
-		'font-size': mobile ? '12px' : '14px', 'font-weight': mobile ? '600' : '500',
-		'line-height': mobile ? '18px' : '20px', 'border-radius': mobile ? '20px' : '8px',
-		'padding-block': mobile ? '3px' : '4px', 'padding-inline': mobile ? '9px' : '8px',
-	};
-	for (const discount of await discounts.all()) {
-		await expect(discount).toHaveText(/^-[1-9]\d*%$/);
-		for (const [property, expected] of Object.entries(discountStyles)) await expect(discount).toHaveCSS(property, expected);
-		if (!mobile) await expect(discount.locator('..')).toHaveCSS('top', '10px');
-	}
-	await card.locator('[data-test-discount]').evaluateAll((labels) => labels.forEach((label) => label.remove()));
 	await expect(card.locator('.catalog-card__title .catalog-card__link')).toHaveCSS('color', mobile ? 'rgb(33, 25, 54)' : 'rgb(112, 69, 232)');
 	const quickBuy = card.locator('.catalog-card__home-quick');
 	const details = card.locator('.catalog-card__home-details');

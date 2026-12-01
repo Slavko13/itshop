@@ -158,11 +158,13 @@ final class ITSoft_LF_Checkout {
 	public function validate_classic_checkout( array $data, WP_Error $errors ): void {
 		$email   = $this->get_checkout_email( $data['billing_email'] ?? '' );
 		$confirm = $this->sanitize_email_value( $data[ self::CLASSIC_CONFIRM_FIELD ] ?? '' );
-		if ( '' === $email || ! is_email( $email ) ) {
+		if ( ! is_email( $email ) && ! $errors->get_error_message( 'billing_email_required' ) ) {
 			$errors->add( 'itsoft_invalid_billing_email', 'Введите корректный e-mail.' );
 		}
-		if ( '' === $confirm || ! is_email( $confirm ) ) {
-			$errors->add( 'itsoft_invalid_confirm_email', 'Введите корректный e-mail повторно.' );
+		if ( ! is_email( $confirm ) ) {
+			if ( ! $errors->get_error_message( self::CLASSIC_CONFIRM_FIELD . '_required' ) ) {
+				$errors->add( 'itsoft_invalid_confirm_email', 'Введите корректный e-mail повторно.' );
+			}
 		} elseif ( $email !== $confirm ) {
 			$errors->add(
 				'itsoft_checkout_email_mismatch',

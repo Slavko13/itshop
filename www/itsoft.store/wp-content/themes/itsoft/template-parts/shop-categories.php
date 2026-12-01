@@ -13,7 +13,7 @@ if( !$cats ) {
 $category_icons = array(
     'microsoft-office'     => 'microsoft-office.png',
     'microsoft-windows'    => 'microsoft-windows.png',
-    'microsoft-365'        => 'microsoft-365.png',
+    'microsoft-365'        => 'microsoft-365.svg',
     'microsoft-visio'      => 'microsoft-visio.png',
     'microsoft-project'    => 'microsoft-project.png',
     'windows-server-rds'   => 'windows-server.png',
@@ -56,7 +56,7 @@ $rendered_category_index = 0;
             
             $cat_obj = $cat['shop_category'];
             
-            // Use transparent vector artwork for the featured category set.
+            // Use the branded covers for featured categories.
             if ( isset( $category_icons[ $cat_obj->slug ] ) ) {
                 $image_url = get_template_directory_uri() . '/assets/images/paper/home-categories/' . $category_icons[ $cat_obj->slug ];
                 $image_alt = $cat['shop_category_name'] ?: $cat_obj->name;

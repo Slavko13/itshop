@@ -4454,7 +4454,7 @@ body:has(> .downloads-paper) .header .header-main {
 
 	.single-product .product-upsells .catalog-card__image {
 		padding: 0;
-		object-fit: cover;
+		object-fit: contain;
 	}
 
 	.single-product .product-upsells .catalog-card__badges,
@@ -8632,6 +8632,7 @@ body.search .header-main__search .search__mobile-button {
 
 .catalog--with-sidebar .catalog-card__image {
 	padding: 0;
+	object-fit: contain;
 }
 
 .catalog--with-sidebar .catalog-card__labels,

@@ -63,6 +63,55 @@ test('desktop loads only its own vector hero composition', async ({ page }, test
 	await checkHeroImage(page, 'desktop');
 });
 
+test('hero uses a still SVG when reduced motion is requested', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	const image = page.locator('.home-hero__illustration');
+	const source = await image.evaluate(async element => {
+		await element.decode();
+		return element.currentSrc;
+	});
+	expect(new URL(source).hash).toBe('#still');
+	await page.goto(source);
+	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('hero loops a continuous light wave inside the pixel field', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/');
+	const source = await page.locator('.home-hero__illustration').evaluate(async image => {
+		await image.decode();
+		return image.currentSrc;
+	});
+	await page.goto(source);
+	const result = await page.evaluate(async () => {
+		const beam = document.querySelector('.hero-signal__beam');
+		const [animation] = beam.getAnimations();
+		animation.pause();
+		await animation.ready;
+		const { duration } = animation.effect.getTiming();
+		const positions = [0, duration / 2, duration - 1].map(time => {
+			animation.currentTime = time;
+			return new DOMMatrix(getComputedStyle(beam).transform).m41;
+		});
+		const gradient = document.querySelector('#hero-signal-fill');
+		return {
+			positions,
+			offsets: animation.effect.getKeyframes().map(keyframe => keyframe.computedOffset),
+			clipping: beam.parentElement.getAttribute('clip-path'),
+			gradientRepeat: gradient.getAttribute('spreadMethod'),
+			period: Number(gradient.getAttribute('x2')) - Number(gradient.getAttribute('x1')),
+			activeAnimations: document.getAnimations().length,
+		};
+	});
+	expect(result.activeAnimations).toBe(1);
+	expect(result.clipping).toBe('url(#hero-signal-pixels)');
+	expect(result.gradientRepeat).toBe('repeat');
+	expect(result.offsets).toEqual([0, 1]);
+	expect(result.positions[1] - result.positions[0]).toBeCloseTo(result.period / 2, 0);
+	expect(result.positions[2] - result.positions[0]).toBeCloseTo(result.period, 0);
+});
+
 test('mobile Safari fits the full store note above the footer', async ({}, testInfo) => {
 	test.skip(testInfo.project.name !== 'mobile-chromium', 'Dedicated mobile WebKit check.');
 	const executablePath = process.env.ITSOFT_WEBKIT_EXECUTABLE || webkit.executablePath();
@@ -116,7 +165,7 @@ test('footer shares the Paper wordmark and layout on the homepage and legal page
 		const links = footer.locator('.footer__docs .docs__link');
 		const boxes = await Promise.all((await links.all()).map((link) => link.boundingBox()));
 		expect(boxes.map(({ x }) => Math.round(x))).toEqual(mobile ? [20, 20, 20] : [408, 905, 1316]);
-		await expect(footer.getByRole('link', { name: /Разработка сайта DUALWEB/u })).toHaveAttribute('href', 'https://dualweb.ru/');
+		await expect(footer.getByText(/DUALWEB/u)).toHaveCount(0);
 		if (route === '/') {
 			const cookie = page.locator('#cn-close-notice');
 			if (await cookie.isVisible()) await cookie.click();

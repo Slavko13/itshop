@@ -24,13 +24,21 @@ test('catalog menu shows the default branch and real archive links', async ({ pa
 	const menu = page.locator('.catalog__nav');
 	const mobile = page.viewportSize().width <= 1024;
 	const trigger = page.locator(mobile ? '.mobile-nav__burger' : '.catalog-btn');
-	await trigger.click();
+	if (mobile) await trigger.click();
+	else await trigger.hover();
+	await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	await expect(menu.locator('.is-default .catalog-nav__parent-link')).toHaveText('Microsoft Office');
 	await expect(menu.getByRole('link', { name: 'Microsoft SQL Server' })).toHaveAttribute('href', /microsoft-sql-server/);
 	await expect(menu.getByRole('link', { name: 'Весь каталог' })).toBeVisible();
 
 	for (const branch of ['Microsoft Office', 'Microsoft Windows']) {
-		await menu.getByRole('button', { name: `Показать подкатегории: ${branch}` }).click();
+		const branchToggle = menu.locator(`button[aria-label="Показать подкатегории: ${branch}"]`);
+		if (mobile) {
+			await branchToggle.click();
+		} else {
+			await menu.getByRole('link', { name: branch, exact: true }).hover();
+		}
+		await expect(branchToggle).toHaveAttribute('aria-expanded', 'true');
 		await expect(menu.locator('.open .catalog-nav__children-title')).toHaveText(branch);
 		await expect(menu.locator('.open .catalog-nav__children-panel').getByRole('link', { name: `Все продукты ${branch}` })).toBeVisible();
 		if (page.viewportSize().width === 390) {
@@ -46,13 +54,20 @@ test('catalog menu shows the default branch and real archive links', async ({ pa
 	await expect(trigger).toBeFocused();
 	await trigger.click();
 	await expect(menu.locator('.open')).toHaveCount(0);
+	if (!mobile) {
+		const branchToggle = menu.getByRole('button', { name: 'Показать подкатегории: Microsoft Office' });
+		await branchToggle.focus();
+		await page.keyboard.press('Enter');
+		await expect(branchToggle).toHaveAttribute('aria-expanded', 'true');
+	}
 });
 
 test('help panel stays above the backdrop and closes back to its trigger', async ({ page }) => {
 	await page.goto('/');
 	const mobile = page.viewportSize().width <= 1024;
 	const rootTrigger = page.locator(mobile ? '.mobile-nav__burger' : '.header-help__toggle');
-	await rootTrigger.click();
+	if (mobile) await rootTrigger.click();
+	else await rootTrigger.hover();
 	if (mobile) await page.locator('.catalog-nav__help-toggle').click();
 	const menu = page.locator(mobile ? '#itsoft-mobile-help' : '#itsoft-desktop-help');
 	await expect(menu.getByRole('link')).toHaveCount(4);
@@ -68,6 +83,36 @@ test('help panel stays above the backdrop and closes back to its trigger', async
 	await menu.getByRole('button', { name: 'Закрыть помощь' }).click();
 	await expect(menu).toBeHidden();
 	await expect(rootTrigger).toBeFocused();
+});
+
+test('desktop header menus stay open through the pointer gap and switch on hover', async ({ page }) => {
+	test.skip(page.viewportSize().width <= 1024, 'Desktop pointer interaction');
+	await page.goto('/shop/');
+	const catalog = page.locator('.catalog-btn');
+	const catalogPanel = page.locator('#itsoft-catalog-navigation');
+	const help = page.locator('.header-help__toggle');
+	const helpPanel = page.locator('#itsoft-desktop-help');
+	await catalog.hover();
+	const branch = catalogPanel.getByRole('link', { name: 'Microsoft Office', exact: true });
+	await branch.hover();
+	await expect(catalogPanel.getByRole('link', { name: 'Все продукты Microsoft Office' })).toBeVisible();
+	await help.hover();
+	await expect(catalogPanel).toBeHidden();
+	await expect(catalog).toHaveAttribute('aria-expanded', 'false');
+	await expect(help).toHaveAttribute('aria-expanded', 'true');
+	const faq = helpPanel.getByRole('link', { name: /Вопросы и ответы/ });
+	await faq.hover();
+	await expect(faq).toBeVisible();
+	await page.mouse.move(12, 580);
+	await expect(helpPanel).toBeHidden();
+	await expect(help).toHaveAttribute('aria-expanded', 'false');
+	await expect(page.locator('body')).not.toHaveClass(/header-help-open|catalog-menu-open/u);
+	await help.focus();
+	await page.keyboard.press('Space');
+	await expect(helpPanel).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(helpPanel).toBeHidden();
+	await expect(help).toBeFocused();
 });
 
 test('header search uses only the selectable suggestions for the current layout', async ({ page }) => {

@@ -244,38 +244,80 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     })();
 
+	const desktopMenuHover = window.matchMedia('(min-width: 1025px) and (any-hover: hover)');
+	let closeActiveHeaderMenu = null;
+
+	const isDesktopMouseClick = (event) => desktopMenuHover.matches && event.detail > 0
+		&& (event.pointerType ? event.pointerType === 'mouse' : !event.sourceCapabilities?.firesTouchEvents);
+
+	function bindHeaderMenu(trigger, panel, show, hide) {
+		let closeTimer;
+		const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+		const close = () => {
+			window.clearTimeout(closeTimer);
+			if (closeActiveHeaderMenu === close) closeActiveHeaderMenu = null;
+			if (isOpen()) hide();
+		};
+		const open = () => {
+			window.clearTimeout(closeTimer);
+			if (closeActiveHeaderMenu !== close) closeActiveHeaderMenu?.();
+			closeActiveHeaderMenu = close;
+			if (!isOpen()) show();
+		};
+
+		for (const element of [trigger, panel]) {
+			element.addEventListener('pointerenter', (event) => {
+				if (!desktopMenuHover.matches || event.pointerType !== 'mouse') return;
+				window.clearTimeout(closeTimer);
+				if (element === trigger) open();
+			});
+			element.addEventListener('pointerleave', (event) => {
+				if (!desktopMenuHover.matches || event.pointerType !== 'mouse' || !isOpen()) return;
+				if (trigger.contains(event.relatedTarget) || panel.contains(event.relatedTarget)) return;
+				window.clearTimeout(closeTimer);
+				// Both menus are separated from their header buttons by a visual gap.
+				closeTimer = window.setTimeout(() => {
+					if (!trigger.matches(':hover') && !panel.matches(':hover') && !panel.contains(document.activeElement)) close();
+				}, 280);
+			});
+		}
+
+		return { open, close, isOpen };
+	}
+
 	(() => {
 		const help = document.querySelector('.header-help');
 		const toggle = help?.querySelector('.header-help__toggle');
+		const panel = help?.querySelector('.header-help__menu');
 
-		if (!help || !toggle) return;
+		if (!toggle || !panel) return;
 
-		const close = () => {
+		const menu = bindHeaderMenu(toggle, panel, () => {
+			help.classList.add('is-open');
+			document.body.classList.add('header-help-open');
+			toggle.setAttribute('aria-expanded', 'true');
+		}, () => {
 			help.classList.remove('is-open');
 			document.body.classList.remove('header-help-open');
 			toggle.setAttribute('aria-expanded', 'false');
-		};
-
+		});
 		toggle.addEventListener('click', event => {
-			event.stopPropagation();
-			const isOpen = help.classList.toggle('is-open');
-			document.body.classList.toggle('header-help-open', isOpen);
-			toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+			if (!menu.isOpen() || isDesktopMouseClick(event)) menu.open();
+			else menu.close();
 		});
 
-		help.querySelector('.header-help__close')?.addEventListener('click', () => {
-			close();
+		const dismiss = () => {
+			menu.close();
 			toggle.focus();
-		});
+		};
+		help.querySelector('.header-help__close')?.addEventListener('click', dismiss);
 
-		help.addEventListener('keydown', event => {
-			if (event.key !== 'Escape') return;
-			close();
-			toggle.focus();
+		document.addEventListener('keydown', event => {
+			if (event.key === 'Escape' && menu.isOpen()) dismiss();
 		});
 
 		document.addEventListener('pointerdown', event => {
-			if (!help.contains(event.target)) close();
+			if (!help.contains(event.target)) menu.close();
 		});
 	})();
 
@@ -317,7 +359,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (catalogBtn && popNav) {
-		const closeCatalog = () => {
+		const menu = bindHeaderMenu(catalogBtn, popNav, () => {
+			popNav.classList.add('active');
+			catalogBtn.classList.add('active');
+			catalogTriggers.forEach((button) => {
+				button.setAttribute('aria-expanded', 'true');
+				if (button.classList.contains('mobile-nav__burger')) button.setAttribute('aria-label', 'Закрыть каталог');
+			});
+			document.body.classList.add('catalog-menu-open');
+			document.body.classList.toggle('no-scroll', window.innerWidth <= 1024);
+			positionCatalogMenu();
+		}, () => {
 			popNav.classList.remove('active');
 			popNav.querySelector('.catalog-nav__parent-item.open')?.classList.remove('open');
 			popNav.querySelector('.catalog-nav__toggle-btn[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
@@ -332,29 +384,21 @@ document.addEventListener('DOMContentLoaded', () => {
 			document.body.classList.remove('no-scroll');
 			document.body.classList.remove('catalog-menu-open');
 			document.body.style.overflowY = '';
-			const returnTarget = lastCatalogTrigger;
 			lastCatalogTrigger = null;
-			returnTarget?.focus();
+		});
+		const dismissCatalog = () => {
+			const returnTarget = lastCatalogTrigger || catalogBtn;
+			menu.close();
+			returnTarget.focus();
 		};
 
-		catalogTriggers.forEach((trigger) => trigger.addEventListener('click', function() {
-			const isOpen = !popNav.classList.contains('active');
-			if (!isOpen) {
-				closeCatalog();
+		catalogTriggers.forEach((trigger) => trigger.addEventListener('click', (event) => {
+			lastCatalogTrigger = trigger;
+			if (menu.isOpen() && !isDesktopMouseClick(event)) {
+				dismissCatalog();
 				return;
 			}
-
-			lastCatalogTrigger = this;
-			popNav.classList.add('active');
-			catalogBtn.classList.add('active');
-			catalogTriggers.forEach((button) => {
-				button.setAttribute('aria-expanded', 'true');
-				if (button.classList.contains('mobile-nav__burger')) button.setAttribute('aria-label', 'Закрыть каталог');
-			});
-			document.body.classList.toggle('catalog-menu-open', isOpen);
-			document.body.classList.toggle('no-scroll', isOpen && window.innerWidth <= 1024);
-
-			positionCatalogMenu();
+			menu.open();
 			if (window.innerWidth <= 1024) {
 				window.requestAnimationFrame(() => {
 					popNav.querySelector('.catalog-nav__close')?.focus();
@@ -363,14 +407,14 @@ document.addEventListener('DOMContentLoaded', () => {
 		}));
 
 		popNav.querySelectorAll('[data-catalog-close]').forEach((button) => {
-			button.addEventListener('click', closeCatalog);
+			button.addEventListener('click', dismissCatalog);
 		});
 
 		document.addEventListener('keydown', (event) => {
 			if (!popNav.classList.contains('active')) return;
 
 			if ('Escape' === event.key) {
-				closeCatalog();
+				dismissCatalog();
 				return;
 			}
 
@@ -398,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (popNav.contains(event.target) || catalogBtn.contains(event.target)) return;
 			if (event.target.closest('.mobile-nav__burger')) return;
 
-			closeCatalog();
+			menu.close();
 		});
 
         window.addEventListener('resize', () => {

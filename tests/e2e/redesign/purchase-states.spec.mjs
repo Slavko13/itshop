@@ -71,8 +71,11 @@ test('populated checkout renders Paper state and blocks incomplete submit', asyn
 	const placeOrder = page.locator('#place_order');
 	await expect(placeOrder).toBeVisible();
 	await placeOrder.click();
-	const invalid = page.locator('[aria-invalid="true"], .woocommerce-invalid, .woocommerce-error');
-	await expect(invalid.first()).toBeVisible();
+	const missing = page.locator('#billing_email_confirm');
+	await expect(missing).toHaveAttribute('aria-invalid', 'true');
+	await expect(page.locator('.woocommerce-error li[data-itsoft-required]').first()).toBeAttached();
+	await expect(page.locator('.woocommerce-error li[data-itsoft-required]:visible')).toHaveCount(0);
+	await expect(page.locator('.checkout-inline-error-message:visible').filter({ hasText: /обязательное поле/u })).toHaveCount(0);
 	await expect(page).toHaveURL(/\/checkout\/?$/);
 });
 
@@ -122,6 +125,12 @@ test('three guest add flows share the same cart and checkout, even after a stale
 	for (const quantity of await rows.locator('.qty').all()) await expect(quantity).toHaveValue('1');
 	await page.reload();
 	await expect(rows).toHaveCount(3);
+	const actions = await page.locator('.paper-cart__actions').boundingBox();
+	const lastItem = await rows.last().boundingBox();
+	expect(actions.y).toBeGreaterThanOrEqual(lastItem.y + lastItem.height - 1);
+	const lastTitle = rows.last().locator('.paper-cart__name');
+	await lastTitle.scrollIntoViewIfNeeded();
+	await expect(lastTitle).toBeInViewport();
 	const names = await rows.locator('.paper-cart__name').allTextContents();
 	const total = await page.locator('.cart_totals .order-total .woocommerce-Price-amount').innerText();
 	await page.locator('.wc-proceed-to-checkout .checkout-button').click();
