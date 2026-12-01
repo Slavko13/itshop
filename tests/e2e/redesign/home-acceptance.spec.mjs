@@ -65,10 +65,23 @@ test('home acceptance keeps clean product covers, typography, article actions an
 	await expect(heading).toHaveCSS('color', mobile ? 'rgb(101, 94, 112)' : 'rgb(18, 18, 18)');
 
 	await expect(page.locator('.catalog-card__labels')).toHaveCount(0);
-	const subscriptionCover = page.locator('.shop-cats__item[href$="/microsoft-365/"] img');
-	await expect(subscriptionCover).toHaveAttribute('src', /\/home-categories\/microsoft-365\.svg$/u);
-	await subscriptionCover.scrollIntoViewIfNeeded();
-	await expect.poll(() => subscriptionCover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+	const categories = [
+		'microsoft-office', 'microsoft-windows', 'microsoft-365', 'microsoft-visio',
+		'microsoft-project', 'windows-server-rds', 'microsoft-sql-server',
+	];
+	await expect(page.locator('.shop-cats__item .shop-cats__img img')).toHaveCount(categories.length);
+	for (const slug of categories) {
+		const cover = page.locator(`.shop-cats__item[href$="/${slug}/"] img`);
+		const asset = slug === 'windows-server-rds' ? 'windows-server' : slug;
+		const source = await cover.getAttribute('src');
+		expect(new URL(source).pathname).toMatch(new RegExp(`/home-categories/${asset}\\.svg$`, 'u'));
+		await cover.scrollIntoViewIfNeeded();
+		await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+		const response = await page.request.get(source);
+		expect(response.ok()).toBe(true);
+		expect(response.headers()['content-type']).toContain('image/svg+xml');
+		expect(await response.text()).not.toMatch(/<(?:image|foreignObject)\b|data:image\//iu);
+	}
 	const card = page.locator(`${productSection} .catalog-card`).first();
 	await expect(card.locator('.catalog-card__title .catalog-card__link')).toHaveCSS('color', mobile ? 'rgb(33, 25, 54)' : 'rgb(112, 69, 232)');
 	const quickBuy = card.locator('.catalog-card__home-quick');

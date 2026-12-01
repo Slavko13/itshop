@@ -11,13 +11,13 @@ if( !$cats ) {
 }
 
 $category_icons = array(
-    'microsoft-office'     => 'microsoft-office.png',
-    'microsoft-windows'    => 'microsoft-windows.png',
+    'microsoft-office'     => 'microsoft-office.svg',
+    'microsoft-windows'    => 'microsoft-windows.svg',
     'microsoft-365'        => 'microsoft-365.svg',
-    'microsoft-visio'      => 'microsoft-visio.png',
-    'microsoft-project'    => 'microsoft-project.png',
-    'windows-server-rds'   => 'windows-server.png',
-    'microsoft-sql-server' => 'microsoft-sql-server.png',
+    'microsoft-visio'      => 'microsoft-visio.svg',
+    'microsoft-project'    => 'microsoft-project.svg',
+    'windows-server-rds'   => 'windows-server.svg',
+    'microsoft-sql-server' => 'microsoft-sql-server.svg',
 );
 
 $category_descriptions = array(
