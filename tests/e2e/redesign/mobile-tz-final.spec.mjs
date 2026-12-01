@@ -14,6 +14,8 @@ async function checkHeroImage(page, layout) {
 	await page.goto('/');
 	const art = page.locator('.home-hero__illustration');
 	await expect(art).toBeVisible();
+	await expect(art).toHaveAttribute('loading', 'eager');
+	await expect(art).toHaveAttribute('fetchpriority', 'high');
 	const image = await art.evaluate(async (element) => {
 		await element.decode();
 		const { width, height } = element.getBoundingClientRect();
@@ -22,6 +24,9 @@ async function checkHeroImage(page, layout) {
 	const { pathname } = new URL(image.url);
 	expect(pathname).toMatch(new RegExp(`/envelope-${layout}\\.svg$`, 'u'));
 	expect(artworkRequests).toEqual([pathname]);
+	if (layout === 'mobile') {
+		await expect(page.locator('head link[rel="preload"][as="image"][href*="envelope-mobile.svg"][media*="no-preference"]')).toHaveAttribute('href', image.url);
+	}
 	const dimensions = layout === 'mobile' ? { width: 390, height: 526 } : { width: 1440, height: 796 };
 	expect(image).toMatchObject(dimensions);
 	const response = await page.request.get(image.url);

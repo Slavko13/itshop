@@ -894,6 +894,31 @@ add_action(
 	1
 );
 
+function itsoft_home_hero_envelope_url( string $layout ): string {
+	$asset = get_template_directory_uri() . '/assets/images/paper/home-hero/envelope-' . $layout . '.svg';
+	return itsoft_theme_asset_cache_buster( $asset, '' );
+}
+
+add_action(
+	'wp_head',
+	static function () {
+		if ( ! is_front_page() ) {
+			return;
+		}
+
+		$mobile = itsoft_home_hero_envelope_url( 'mobile' );
+		foreach ( array( 'no-preference' => $mobile, 'reduce' => $mobile . '#still' ) as $motion => $source ) {
+			printf(
+				'<link rel="preload" as="image" href="%1$s" media="(prefers-reduced-motion: %2$s) and (max-width: 575px)" type="image/svg+xml" fetchpriority="high">%3$s',
+				esc_url( $source ),
+				esc_attr( $motion ),
+				"\n"
+			);
+		}
+	},
+	2
+);
+
 /**
  * Preload only the image that can become LCP on catalogue and product pages.
  * Responsive preload attributes mirror the rendered image, preventing a

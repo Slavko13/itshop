@@ -84,7 +84,7 @@ $rendered_category_index = 0;
                         <img
                             src="<?php echo esc_url( $image_url ); ?>"
                             alt="<?php echo esc_attr( $image_alt ); ?>"
-                            width="381"
+                            width="273"
                             height="174"
                             loading="<?php echo 0 === $rendered_category_index ? 'eager' : 'lazy'; ?>"
                             decoding="async"

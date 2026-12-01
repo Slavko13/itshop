@@ -76,11 +76,18 @@ test('home acceptance keeps clean product covers, typography, article actions an
 		const source = await cover.getAttribute('src');
 		expect(new URL(source).pathname).toMatch(new RegExp(`/home-categories/${asset}\\.svg$`, 'u'));
 		await cover.scrollIntoViewIfNeeded();
-		await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+		await expect.poll(() => cover.evaluate(img => [img.naturalWidth, img.naturalHeight])).toEqual([273, 174]);
 		const response = await page.request.get(source);
 		expect(response.ok()).toBe(true);
 		expect(response.headers()['content-type']).toContain('image/svg+xml');
 		expect(await response.text()).not.toMatch(/<(?:image|foreignObject)\b|data:image\//iu);
+	}
+	if (mobile) {
+		const widths = await page.locator('.shop-cats__img img').evaluateAll(images => images.map(image => {
+			const { paddingLeft, paddingRight } = getComputedStyle(image);
+			return image.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight);
+		}));
+		expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
 	}
 	const card = page.locator(`${productSection} .catalog-card`).first();
 	await expect(card.locator('.catalog-card__title .catalog-card__link')).toHaveCSS('color', mobile ? 'rgb(33, 25, 54)' : 'rgb(112, 69, 232)');

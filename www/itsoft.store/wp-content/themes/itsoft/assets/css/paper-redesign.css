@@ -7327,8 +7327,10 @@ body.search .header-main__search .search__mobile-button {
 	}
 
 	.shop-cats__list {
+		--category-card-gap: 12px;
+		--category-card-padding: 10px;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
+		gap: var(--category-card-gap);
 	}
 
 	.shop-cats__item,
@@ -7336,7 +7338,7 @@ body.search .header-main__search .search__mobile-button {
 		min-height: 179px;
 		grid-column: span 1;
 		gap: 8px;
-		padding: 10px;
+		padding: var(--category-card-padding);
 		border-radius: 14px;
 	}
 
@@ -7351,6 +7353,12 @@ body.search .header-main__search .search__mobile-button {
 	.shop-cats__img {
 		height: 105px;
 		border-radius: 10px;
+	}
+
+	/* Keep the same artwork size when the last card spans both columns. */
+	.shop-cats__item:last-child:nth-child(odd) .shop-cats__img img {
+		box-sizing: border-box;
+		padding-inline: calc(25% + var(--category-card-gap) / 4 + var(--category-card-padding) / 2);
 	}
 
 	.shop-cats__name {
